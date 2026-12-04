@@ -352,7 +352,7 @@ function buildGrid() {
   if (catalogHeading) catalogHeading.hidden = detail;
   grid.setAttribute("aria-label", detail ? "Beat details" : "Available beats");
 
-  document.title = detail && list.length ? `${list[0].title} — KYROIII` : "KYROIII — FREE BEATS & ORIGINAL PRODUCTION";
+  document.title = "KYROlll";
 
   if (!list.length) {
     const panel = document.createElement("article");

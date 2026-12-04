@@ -645,7 +645,7 @@ try {
   // Direct beat link: the card carries one "DOWNLOAD FREE" trigger.
   const direct = await setupPage({ viewport: { width: 1024, height: 800 }, reducedMotion: 'reduce', acceptDownloads: true });
   await direct.goto(`${url}/?beat=flesh`);
-  assert.match(await direct.title(), /FLESH/);
+  assert.equal(await direct.title(), "KYROlll");
   assert.equal(await direct.locator('#grid .beat-detail').count(), 1);
   assert.match(await direct.locator(CARD).innerText(), /130 BPM \/\/ AM/i);
   assert.equal(await direct.locator(`${CARD} audio`).getAttribute('src'), 'assets/previews/flesh.mp3');
@@ -1132,7 +1132,7 @@ try {
   assert.equal(mp3Post.sourcePage, 'index.html', 'the record carries the source page');
   assert.match(mp3Post.timestampLocal, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/, 'the record carries a local timestamp');
   assert.match(mp3Post._subject, /^KYROIII STORE — \[MP3 LEASE\] FLESH \(Jordan Vega\)$/, 'the subject is human-readable and complete');
-  assert.match(await mp3Page.title(), /MP3 LEASE/);
+  assert.equal(await mp3Page.title(), "KYROlll");
   assert.equal(await mp3Page.locator('.dl-hero__flower').count(), 1); // the 3D flower branding
   assert.equal(await mp3Page.locator('.download-item').count(), 1); // the tagged MP3 (license is its own panel)
   assert.equal(await mp3Page.locator('.gate-panel').count(), 0);
