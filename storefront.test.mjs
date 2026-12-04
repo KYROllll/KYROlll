@@ -1567,8 +1567,8 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
   assert.equal(shelf.license, 1, 'the PDF license sits beside the files');
   assert.deepEqual(shelf.handover, [
     'assets/previews/love-goes-on.mp3',
-    'assets/previews/love-goes-on.wav',
-    'assets/previews/love-goes-on-stems.zip',
+    'https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on.wav',
+    'https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on-stems.zip',
   ], 'the delivered paths are the audio, the WAV and the stems archive only');
   shelf.files.forEach((row) => assert.doesNotMatch(row.name, /\.(png|jpe?g|webp|gif|svg)$/i,
     `${row.name} is not the artwork`));

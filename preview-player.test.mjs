@@ -46,8 +46,8 @@ test("the fifth release is scheduled, packaged and pointed at the free-download 
   assert.equal(window.KYROlll_NEWSLETTER.endpoint, "https://formspree.io/f/mvkkkoew");
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.file), [
     "assets/previews/just-do-it.mp3",
-    "assets/previews/just-do-it.wav",
-    "assets/previews/just-do-it-stems.zip",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it.wav",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - JUST D0 IT (135 BPM - AM).mp3",
@@ -80,8 +80,8 @@ test("the re-ingested ADLL beat is scheduled for today at 19:00 with its graffit
   assert.equal(beat.exclusiveLocked, undefined, "ADLL ships free, not pre-claimed");
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.file), [
     "assets/previews/adll.mp3",
-    "assets/previews/adll.wav",
-    "assets/previews/adll-stems.zip",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll.wav",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - A.D.L (124 BPM - C#).mp3",
@@ -92,8 +92,6 @@ test("the re-ingested ADLL beat is scheduled for today at 19:00 with its graffit
   assert.match(marquee, /YEAT TYPE BEAT - A\.D\.L/, "the ticker announces the ADLL drop");
   [
     "assets/previews/adll.mp3",
-    "assets/previews/adll.wav",
-    "assets/previews/adll-stems.zip",
     "assets/adll.webp",
   ]
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
@@ -120,8 +118,8 @@ test("the GUNNA drop is scheduled for 22:00 today and every record keeps the ori
   assert.equal(helpers.formatCountdown(3661 * 1000), "01:01:01", "the countdown rolls over hours, minutes and seconds separately");
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.file), [
     "assets/previews/gunna-type.mp3",
-    "assets/previews/gunna-type.wav",
-    "assets/previews/gunna-type-stems.zip",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type.wav",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).mp3",
@@ -131,8 +129,6 @@ test("the GUNNA drop is scheduled for 22:00 today and every record keeps the ori
   [
     "assets/beat-cover.webp",
     "assets/previews/gunna-type.mp3",
-    "assets/previews/gunna-type.wav",
-    "assets/previews/gunna-type-stems.zip",
   ]
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
 
@@ -176,8 +172,8 @@ test("the TEXAS TAPE drop is scheduled for tonight at 23:00 and never hands over
   assert.equal(helpers.coverArtFor(beat), null);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.file), [
     "assets/previews/love-goes-on.mp3",
-    "assets/previews/love-goes-on.wav",
-    "assets/previews/love-goes-on-stems.zip",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on.wav",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - TEXAS TAPE (119 BPM - D).mp3",
@@ -193,8 +189,6 @@ test("the TEXAS TAPE drop is scheduled for tonight at 23:00 and never hands over
   [
     "assets/texas-tape.webp",
     "assets/previews/love-goes-on.mp3",
-    "assets/previews/love-goes-on.wav",
-    "assets/previews/love-goes-on-stems.zip",
   ]
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
 });
@@ -218,8 +212,8 @@ test("the WHITE NIGHT drop is scheduled for 20:00 today with its cover, MP3, WAV
   assert.equal(helpers.isReleased(beat, releaseAt), true, "the beat unlocks on the clock");
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.file), [
     "assets/previews/white-night.mp3",
-    "assets/previews/white-night.wav",
-    "assets/previews/white-night-stems.zip",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night.wav",
+    "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - WHITE NIGHT (142 BPM - A).mp3",
@@ -229,8 +223,6 @@ test("the WHITE NIGHT drop is scheduled for 20:00 today with its cover, MP3, WAV
   [
     "assets/white-night.webp",
     "assets/previews/white-night.mp3",
-    "assets/previews/white-night.wav",
-    "assets/previews/white-night-stems.zip",
   ]
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
 });
@@ -356,9 +348,11 @@ test("every beat is audited for one uniform license, package set and secured loc
     const files = helpers.deliverablesFor(beat.id, "exclusive");
     assert(files.length > 0, `${beat.slug}: the exclusive license hands over at least one file`);
     files.forEach((item) => {
-      assert.match(item.file, /^assets\//, `${beat.slug}: the exclusive license hands over a same-origin file`);
-      const fpath = decodeURIComponent(new URL(`./${item.file}`, import.meta.url).pathname);
-      assert(readFileSync(fpath).length > 0, `${beat.slug}: ${item.file} is present`);
+      assert.match(item.file, /^(assets\/|https:\/\/github\.com\/)/, `${beat.slug}: the exclusive license hands over a file`);
+      if (!/^https?:/.test(item.file)) {
+        const fpath = decodeURIComponent(new URL(`./${item.file}`, import.meta.url).pathname);
+        assert(readFileSync(fpath).length > 0, `${beat.slug}: ${item.file} is present`);
+      }
     });
     assert.equal(helpers.deliverablesFor(beat.id, "mp3").length, 0, `${beat.slug}: the MP3 lease is retired`);
     assert.equal(helpers.deliverablesFor(beat.id, "wav").length, 0, `${beat.slug}: the WAV lease is retired`);

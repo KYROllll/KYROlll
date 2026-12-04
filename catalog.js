@@ -164,8 +164,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/flesh.mp3", name: "KYROIII - FLESH (130 BPM - AM).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/flesh.wav", name: "KYROIII - FLESH (130 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/flesh-stems.zip", name: "KYROIII - FLESH (130 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/flesh.wav", name: "KYROIII - FLESH (130 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/flesh-stems.zip", name: "KYROIII - FLESH (130 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -182,8 +182,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/the-flow.mp3", name: "KYROIII - THE FLOW (124 BPM - C#M).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/the-flow.wav", name: "KYROIII - THE FLOW (124 BPM - C#M).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/the-flow-stems.zip", name: "KYROIII - THE FLOW (124 BPM - C#M) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/the-flow.wav", name: "KYROIII - THE FLOW (124 BPM - C#M).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/the-flow-stems.zip", name: "KYROIII - THE FLOW (124 BPM - C#M) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -201,8 +201,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/steam.mp3", name: "KYROIII - GREEN FLESH (138 BPM - B).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/steam.wav", name: "KYROIII - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/steam-stems.zip", name: "KYROIII - GREEN FLESH - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam.wav", name: "KYROIII - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam-stems.zip", name: "KYROIII - GREEN FLESH - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -220,8 +220,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/squish.mp3", name: "KYROIII - SQUISH! (124 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/squish.wav", name: "KYROIII - SQUISH! (124 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/squish-stems.zip", name: "KYROIII - SQUISH! - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish.wav", name: "KYROIII - SQUISH! (124 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish-stems.zip", name: "KYROIII - SQUISH! - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -239,8 +239,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/just-do-it.mp3", name: "KYROIII - JUST D0 IT (135 BPM - AM).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/just-do-it.wav", name: "KYROIII - JUST D0 IT (135 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/just-do-it-stems.zip", name: "KYROIII - JUST D0 IT - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it.wav", name: "KYROIII - JUST D0 IT (135 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip", name: "KYROIII - JUST D0 IT - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -258,8 +258,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/adll.mp3", name: "KYROIII - A.D.L (124 BPM - C#).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/adll.wav", name: "KYROIII - A.D.L (124 BPM - C#).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/adll-stems.zip", name: "KYROIII - A.D.L - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll.wav", name: "KYROIII - A.D.L (124 BPM - C#).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip", name: "KYROIII - A.D.L - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -278,8 +278,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/gunna-type.mp3", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/gunna-type.wav", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/gunna-type-stems.zip", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type.wav", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -299,8 +299,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/white-night.mp3", name: "KYROIII - WHITE NIGHT (142 BPM - A).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/white-night.wav", name: "KYROIII - WHITE NIGHT (142 BPM - A).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/white-night-stems.zip", name: "KYROIII - WHITE NIGHT (142 BPM - A) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night.wav", name: "KYROIII - WHITE NIGHT (142 BPM - A).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night-stems.zip", name: "KYROIII - WHITE NIGHT (142 BPM - A) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -322,8 +322,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/BEAT 0009.mp3", name: "KYROIII - BEAT 0009 (150 BPM - C).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/BEAT 0009.wav", name: "KYROIII - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/BEAT 0009-stems.zip", name: "KYROIII - BEAT 0009 - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009.wav", name: "KYROIII - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009-stems.zip", name: "KYROIII - BEAT 0009 - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -355,8 +355,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/love-goes-on.mp3", name: "KYROIII - TEXAS TAPE (119 BPM - D).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/love-goes-on.wav", name: "KYROIII - TEXAS TAPE (119 BPM - D).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/love-goes-on-stems.zip", name: "KYROIII - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on.wav", name: "KYROIII - TEXAS TAPE (119 BPM - D).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on-stems.zip", name: "KYROIII - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -377,8 +377,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/no-cap.mp3", name: "KYROIII - NO CAP (100 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "assets/previews/no-cap.wav", name: "KYROIII - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "assets/previews/no-cap-stems.zip", name: "KYROIII - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap.wav", name: "KYROIII - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap-stems.zip", name: "KYROIII - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     }

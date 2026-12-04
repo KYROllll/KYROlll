@@ -11,3 +11,7 @@ wrangler.jsonc
 # macOS junk + dependencies
 .DS_Store
 node_modules/
+
+# Heavy media assets live in the media-v1 GitHub Release
+assets/previews/*.wav
+assets/previews/*-stems.zip
