@@ -937,6 +937,34 @@
   /* A local reset is a developer/test convenience: it clears this browser's
      cache and pending outbox. The authoritative, store-wide reset is the
      GitHub Action's `reset` input, which bumps the shared generation. */
+  /* Release a single beat's exclusive claim for testing. This is the safe,
+     convenient way to re-open VVS MOTION / GREEN FLESH (or any beat) without
+     wiping every other claim: it drops only that beat from this browser's
+     cache and pending outbox, then re-projects the catalog. */
+  function releaseExclusiveClaim(beatId) {
+    const beat = (window.KYROlll_HELPERS && window.KYROlll_HELPERS.beatById)
+      ? window.KYROlll_HELPERS.beatById(beatId)
+      : null;
+    const id = beat ? beat.id : beatId;
+    if (!id) return false;
+    if (exclusiveClaims.claims && exclusiveClaims.claims[id]) {
+      delete exclusiveClaims.claims[id];
+    }
+    if (Array.isArray(exclusiveClaims.outbox)) {
+      exclusiveClaims.outbox = exclusiveClaims.outbox.filter((entry) => entry && entry.beatId !== id);
+    }
+    if (exclusiveBus && exclusiveBus.seen && exclusiveBus.seen[id]) delete exclusiveBus.seen[id];
+    saveExclusiveClaims();
+    projectExclusiveClaims();
+    announceExclusiveClaims();
+    return true;
+  }
+  function resetExclusiveClaim(beatId) { return releaseExclusiveClaim(beatId); }
+  function reopenBeat(beatId) { return releaseExclusiveClaim(beatId); }
+  function releaseBeat(beatId) { return releaseExclusiveClaim(beatId); }
+  function unlockBeat(beatId) { return releaseExclusiveClaim(beatId); }
+  function clearExclusiveClaim(beatId) { return releaseExclusiveClaim(beatId); }
+
   function resetExclusiveClaims() {
     exclusiveClaims.claims = {};
     exclusiveClaims.outbox = [];
@@ -1130,7 +1158,24 @@
     exclusiveClaim(beatId) { return exclusiveClaim(beatId); },
     lockExclusive(beatId, meta) { return lockExclusive(beatId, meta); },
     syncExclusiveClaims(options) { return syncExclusiveClaims(options); },
-    resetExclusiveClaims() { return resetExclusiveClaims(); }
+    resetExclusiveClaims() { return resetExclusiveClaims(); },
+    /* Developer/test helpers to re-open a single beat's exclusive claim. */
+    releaseExclusiveClaim(beatId) { return releaseExclusiveClaim(beatId); },
+    resetExclusiveClaim(beatId) { return resetExclusiveClaim(beatId); },
+    reopenBeat(beatId) { return reopenBeat(beatId); },
+    releaseBeat(beatId) { return releaseBeat(beatId); },
+    unlockBeat(beatId) { return unlockBeat(beatId); },
+    clearExclusiveClaim(beatId) { return clearExclusiveClaim(beatId); }
+  };
+
+  /* A small developer/test convenience for the two beats used most often in
+     manual claim/sign/download/PDF testing. */
+  window.KYROlll_DEV = {
+    releaseVvsMotion() { return releaseExclusiveClaim("gunna-type"); },
+    releaseGreenFlesh() { return releaseExclusiveClaim("green-flesh"); },
+    releaseTestBeats() {
+      return [releaseExclusiveClaim("gunna-type"), releaseExclusiveClaim("green-flesh")];
+    }
   };
 
   /* The bus starts after the helpers exist, so the seed and any cached bus

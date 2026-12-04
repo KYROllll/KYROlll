@@ -1345,6 +1345,14 @@
       '<div class="sign-terms" data-sign-terms role="region" tabindex="0" aria-label="License terms">' +
         termsHTML(beat, pack) +
       '</div>' +
+      /* A guided nudge for a stalled visitor: if the terms have not been read
+         (scrolled to the end) after a short delay, the card explains why
+         SIGN & UNLOCK is still locked and offers one tap that scrolls the
+         terms pane straight to the end. */
+      '<div class="sign-help" data-sign-help data-sign-nudge data-contract-help hidden aria-live="polite">' +
+        '<span class="sign-help__text">READ &amp; SCROLL THROUGH THE TERMS TO CONTINUE</span>' +
+        '<button type="button" class="sign-help__btn" data-sign-help-scroll data-sign-scroll data-sign-help-button>SCROLL TO TERMS</button>' +
+      '</div>' +
       /* The FULL NAME field sits directly above the signature pad: the typed
          name attributes the license and is always required, with no mode to
          switch through. */
@@ -1377,6 +1385,8 @@
     const errEl = card.querySelector("#gate-error");
     const hint = card.querySelector("#gate-hint");
     const submitBtn = card.querySelector("[data-sign-submit]");
+    const helpBanner = card.querySelector("[data-sign-help]");
+    const helpScrollBtn = card.querySelector("[data-sign-help-scroll]");
 
     let strokes = [];
     let current = null;
@@ -1492,6 +1502,31 @@
       applyState();
       if (errEl) hideGateError(errEl);
     }
+    /* Guided nudge for a stalled sign stage: after a short delay with the terms
+       still unread, explain why SIGN & UNLOCK is locked and offer a one-tap
+       scroll to the end of the terms pane. */
+    let helpTimer = null;
+    function hideHelp() {
+      if (helpBanner) helpBanner.hidden = true;
+    }
+    function showHelp() {
+      if (!helpBanner) return;
+      if (termsRead()) { hideHelp(); return; }
+      helpBanner.hidden = false;
+    }
+    function armHelp() {
+      if (helpTimer) clearTimeout(helpTimer);
+      helpTimer = setTimeout(() => {
+        if (terms && !termsRead()) showHelp();
+      }, 5000);
+    }
+    if (helpScrollBtn) helpScrollBtn.addEventListener("click", () => {
+      if (!terms) return;
+      try { terms.scrollTo({ top: terms.scrollHeight, behavior: "smooth" }); } catch (err) { terms.scrollTop = terms.scrollHeight; }
+      try { terms.focus(); } catch (err) { /* ignore */ }
+      hideHelp();
+      if (helpTimer) clearTimeout(helpTimer);
+    });
 
     /* ----------------------------------------------------------- the pad */
     function paint() {
@@ -1524,6 +1559,7 @@
         strokes.push(current);
         paint();
         refresh();
+        if (!termsRead()) armHelp();
       });
       canvas.addEventListener("pointermove", (event) => {
         if (!current) return;
@@ -1537,6 +1573,7 @@
         current.push(point);
         paint();
         refresh();
+        if (!termsRead()) armHelp();
       });
       /* A stroke ends when the pen lifts. On touch it must NOT end because the
          finger slid past an edge (the pointer is captured, so the drawing keeps
@@ -1564,10 +1601,11 @@
       current = null;
       paint();
       refresh();
+      if (!termsRead()) armHelp();
     });
 
     if (nameInput) {
-      nameInput.addEventListener("input", refresh);
+      nameInput.addEventListener("input", () => { refresh(); if (!termsRead()) armHelp(); });
       nameInput.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();
@@ -1577,12 +1615,16 @@
     }
     /* Reading the terms is not an edit: it moves the button's state and nothing
        else. `refresh` here is what made a scroll dismiss a refusal. */
-    if (terms) terms.addEventListener("scroll", applyState, { passive: true });
+    if (terms) terms.addEventListener("scroll", () => {
+      applyState();
+      if (termsRead()) { hideHelp(); if (helpTimer) clearTimeout(helpTimer); }
+    }, { passive: true });
     /* The first pass is deferred by one frame, because the sheet has to be laid
        out before its terms pane can report whether it scrolls. */
-    requestAnimationFrame(applyState);
+    requestAnimationFrame(() => { applyState(); armHelp(); });
 
     if (submitBtn) submitBtn.addEventListener("click", () => {
+      if (helpTimer) clearTimeout(helpTimer);
       if (submitted) return;
       if (!termsRead()) { showGateError(errEl, "READ THE TERMS TO THE END FIRST"); return; }
       /* The full name is enforced again here — the one thing a script can do is

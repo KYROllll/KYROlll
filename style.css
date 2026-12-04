@@ -3231,6 +3231,41 @@ html.vinyl-dragging * {
   color: var(--gray);
 }
 
+/* Guided nudge shown when the sign stage stalls on an unread terms pane. */
+.sign-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .04);
+  color: var(--white);
+}
+.sign-help[hidden] { display: none; }
+.sign-help__text {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  line-height: 1.4;
+}
+.sign-help__btn {
+  flex: 0 0 auto;
+  background: var(--white);
+  color: #000000;
+  border: none;
+  font-family: inherit;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: opacity .15s ease;
+}
+.sign-help__btn:hover,
+.sign-help__btn:focus-visible { opacity: .82; }
+
 /* The email gate posts through a real <form> (Buttondown's embed needs one), so
    keep it margin-free inside the card. */
 .gate-form { display: block; margin: 0; }
