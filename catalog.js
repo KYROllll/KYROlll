@@ -359,6 +359,28 @@
           { file: "assets/previews/love-goes-on-stems.zip", name: "KYROIII - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
+    },
+    // NBA YOUNGBOY TYPE BEAT - NO CAP. Melody credit: nickzbeatz.
+    {
+      id: "no-cap",
+      slug: "no-cap",
+      title: "[FREE 100%] NBA YOUNGBOY TYPE BEAT - NO CAP",
+      shortTitle: "NO CAP",
+      img: "assets/no-cap.webp",
+      bpm: 100,
+      key: "Fm",
+      preview: "assets/previews/no-cap.mp3",
+      youtube: "https://www.youtube.com/@KYROlll00",
+      loopCredit: "nickzbeatz",
+      // Scheduled drop today at 22:00 (Israel time).
+      releaseAt: "2026-12-04T22:00:00+02:00",
+      deliverables: {
+        exclusive: [
+          { file: "assets/previews/no-cap.mp3", name: "KYROIII - NO CAP (100 BPM - FM).mp3", label: "UNTAGGED MP3" },
+          { file: "assets/previews/no-cap.wav", name: "KYROIII - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "assets/previews/no-cap-stems.zip", name: "KYROIII - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+        ]
+      }
     }
   ];
 

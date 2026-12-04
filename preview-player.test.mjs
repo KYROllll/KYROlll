@@ -30,7 +30,7 @@ const catalogContextFor = (sharedStorage) => {
 test("the fifth release is scheduled, packaged and pointed at the free-download form", () => {
   const { window } = catalogContextFor();
   const catalog = window.KYROlll_CATALOG;
-  assert.equal(catalog.length, 10, "the catalog carries ten releases");
+  assert.equal(catalog.length, 11, "the catalog carries eleven releases");
   const beat = window.KYROlll_HELPERS.beatById("just-d0-it");
   assert.equal(beat.title, "[FREE 100%] YEAT TYPE BEAT - JUST D0 IT");
   assert.equal(beat.shortTitle, "JUST D0 IT");
@@ -59,10 +59,10 @@ test("the fifth release is scheduled, packaged and pointed at the free-download 
 test("the re-ingested ADLL beat is scheduled for today at 19:00 with its graffiti-splatter pressing", () => {
   const { window } = catalogContextFor();
   const catalog = window.KYROlll_CATALOG;
-  assert.equal(catalog.length, 10, "the catalog carries ten releases");
+  assert.equal(catalog.length, 11, "the catalog carries eleven releases");
   assert.deepEqual(Array.from(catalog, (beat) => beat.slug),
-    ["flesh", "the-flow", "green-flesh", "squish", "just-d0-it", "adll", "gunna-type", "white-night", "beat-0009", "texas-tape"],
-    "the ten beats are intact, in order, with TEXAS TAPE as the newest entry");
+    ["flesh", "the-flow", "green-flesh", "squish", "just-d0-it", "adll", "gunna-type", "white-night", "beat-0009", "texas-tape", "no-cap"],
+    "the eleven beats are intact, in order, with NO CAP as the newest entry");
   const beat = window.KYROlll_HELPERS.beatById("adll");
   assert(beat, "ADLL resolves from its id and slug");
   assert.equal(beat.title, "[FREE 100%] YEAT TYPE BEAT - A.D.L");
@@ -449,7 +449,7 @@ test("every beat is pressed from its own cover, and the beat page keeps a sticky
   const catalogContext = vm.createContext({ window });
   vm.runInContext(readFileSync(new URL("./catalog.js", import.meta.url), "utf8"), catalogContext);
   const beats = window.KYROlll_CATALOG;
-  assert.equal(beats.length, 10, "the ten pressings come from the ten beats");
+  assert.equal(beats.length, 11, "the eleven pressings come from the eleven beats");
   beats.forEach((beat) => {
     assert.equal(beat.vinylVariant, undefined, `${beat.slug}: no hand-assigned variant — the cover is the pressing`);
     assert.match(beat.img, /^assets\/.+\.(?:png|jpe?g|webp)$/i, `${beat.slug}: the beat carries the cover the palette is read from`);
