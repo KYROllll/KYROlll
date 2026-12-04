@@ -29,20 +29,19 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   not asked for twice, and the map dies with the page, so a reload, a new tab or a shared
   link always asks again from scratch. The one thing that can leave the browser is the
   address the visitor submits, which is posted to the newsletter provider (below).
-- **Brand casing.** The wordmark is `KYROIII` (K-Y-R-O-I-I-I) and it is itself all caps, so
-  the page-wide uppercase does not change it. Every other visible string — headlines, buttons,
-  labels, gate copy, form fields and their placeholders, catalog blurbs and package names, file
-  names, the support page — is authored in ALL CAPS as well, and `html { text-transform:
-  uppercase }` is the backstop for every text node (`input`/`textarea`/`select`/`button` and
-  `::placeholder` are set explicitly too, because Safari does not reliably inherit the casing
-  into form controls). There are **no casing opt-outs** left: the two `text-transform: none`
-  rules that survive are the wordmark's own layer (its text is already `KYROIII` and the
-  transform would only be a no-op) and the preloader name, for the same reason. Only the
-  *value* a visitor types keeps its own casing — it is what travels to the provider and into
-  the flow URL — while everything rendered is shouted in the brand voice. The PDF is forced
-  again in `toAscii` (`license-pdf.js`), which uppercases before it sanitises; `KYROlll`
-  survives only as an API name (`window.KYROlll_*`), an asset path (`assets/kyrolll-*.png`)
-  and the YouTube handle.
+- **Brand casing.** The wordmark is `KYROlll` (K-Y-R-O-L-L-L — five caps, then three
+  lowercase ells) and it is **not** subject to the page-wide uppercase. Every other visible
+  string — headlines, buttons, labels, gate copy, form fields and their placeholders, catalog
+  blurbs and package names, file names, the support page — is authored in ALL CAPS, and `html
+  { text-transform: uppercase }` is the backstop for every text node
+  (`input`/`textarea`/`select`/`button` and `::placeholder` are set explicitly too, because
+  Safari does not reliably inherit the casing into form controls). `.brand-name`, `.site-brand`
+  and `.site-footer__brand` are the casing opt-outs: each declares `text-transform: none` so the
+  transform can never shout the ells into `KYROLLL`. Only the *value* a visitor types keeps its
+  own casing — it is what travels to the provider and into the flow URL — while everything
+  rendered is shouted in the brand voice. The PDF is forced again in `toAscii`
+  (`license-pdf.js`), which uppercases before it sanitises, so the certificate and the
+  `PROD. KYROIII` credit keep their own caps contract while the page wordmark is `KYROlll`.
 - **One typeface: the storefront is set in a code monospace.** `--font-mono`
   (`JetBrains Mono` → `Space Mono` → `Fira Code` → `IBM Plex Mono` → `ui-monospace` → the
   platform mono) on `:root` is the only family in `style.css`; `body` sets it and every
@@ -680,6 +679,82 @@ mark is the spinning flower in the header.
   `marquee.js`, `marquee-items.js`, `preloader.js` and the falling-X bundle are no
   longer loaded by `index.html`. The files may remain for reference, but no page
   should start depending on them again without a deliberate re-introduction.
+
+## The studio tools view (`studio.js`)
+
+`TOOLS` is the third top-level category (`?view=tools`, a view of the home page like
+`ARTWORK`, not a new route). It shows the two software products — the `KYROlll SOUL`
+plug-in and the `KYROlll MANAGER` desktop app — as two 3D tilt cards, followed by the
+macOS first-launch unblock panel. `storefront.js` only gained the third view branch
+(`normalizeView` / `setView` / `syncFromUrl` / startup); the cards themselves are static
+markup in `index.html` and `studio.js` adds only the behaviour markup cannot.
+
+- **The store-root `catalog.json` is the offline seed, and GitHub is the live source.**
+  The file mirrors the `KYROllll/KYROlll-MANAGER` catalog (`app.latestVersion`,
+  `app.releasedAt`, `app.downloads.{macArm64,macIntel,win}`, the plug-in version and its
+  `repository` block). `studio.js` fetches it first (`catalog.json?v=2`) so the versions,
+  sizes, release date and asset URLs paint with no network at all, holding the three asset
+  URLs in a closure map (`downloadUrls`, seeded with the same last-known URLs as
+  `DOWNLOAD_FALLBACKS`). When the tools view is first shown it also reads two public,
+  CORS-enabled GitHub endpoints — the repo's raw `catalog.json` (plug-in version) and
+  `releases/latest` (desktop app, assets and sizes, matched by asset name: `arm64`/
+  `aarch64` → Apple chip, `x64`/`intel` → Intel chip, `.exe` → Windows). Versions only move
+  forwards: a stale local file or an older release can never pull a newer page back down,
+  and any failed or rate-limited request leaves the committed values in place. Publishing a
+  release is therefore the whole update; the local catalog and markup fallbacks only need
+  touching when the seed should match a release for offline visitors.
+- **The three download rows are buttons, and nothing links out.** Apple chip `.dmg`, Intel
+  chip `.dmg` and the Windows `.exe` are pulled from the MANAGER release assets by a
+  detached, invisible `.studio-dl-frame` iframe that starts the transfer while the visible
+  tab stays on the store. No `href`, `target` or GitHub link is emitted anywhere in the tools
+  view, and the old `RELEASE NOTES ↗` redirect is gone. The plug-in has no standalone
+  installer — the card's CTA lights the MANAGER rows, where the app delivers and updates it.
+- **The plug-in CTA sweeps the rows in place, never moving the page.** Clicking
+  `GET IT IN KYROlll MANAGER` keeps the visitor exactly where they are (no
+  `scrollIntoView`) and adds `.is-swept` to the three rows in order — `studioSweep` (`.56s`)
+  per row, one row every 220 ms — a hairline/glow pulse that settles back to rest. Reduced
+  motion skips the sweep entirely; `motion-paused` and the section being hidden cancel it.
+- **A clicked download row wears the turning flower.** While the transfer is handed to the
+  browser the row swaps its platform glyph for `assets/kyrolll-flower-rest.png`, turning on
+  `studioFlowerSpin` (`.9s` linear) on a lit row, with `aria-busy` set; it settles back about
+  1.1 s after the trigger (420 ms under reduced motion, where the mark is shown still). A
+  second click while the mark is up is ignored, so a double tap cannot start two transfers.
+  The flower rides inside `.studio-dl__icon`, so the row never changes size.
+- **The cards tilt in depth, and only the pointer moves them.** `studio.js` writes
+  `--rx` / `--ry` / `--px` / `--py` / `--mx` / `--my` / `--glow` on pointer move; CSS
+  composes a `perspective` rotation on `.studio-card__inner` with a small parallax on the
+  visual, header and body plus a radial glare. The layout box never changes. Skip all of
+  it on `(hover: none), (pointer: coarse)` and under `prefers-reduced-motion` (the cards
+  then rest fully opaque with `animation: none` and no transition); `motion-paused` also
+  holds the console meter/live dot. The `studioRise` entrance is CSS and is likewise
+  dropped under reduced motion.
+- **The macOS unblock command is literal.** The visible `<code>` is
+  `xattr -dr com.apple.quarantine "/Applications/KYROlll"* && open -a "/Applications/KYROlll MANAGER.app"`,
+  and the copy button hands over `textContent` byte-for-byte (Clipboard API, with a
+  hidden-textarea `execCommand` fallback); the button reads `COPIED` and the status line
+  confirms for ~2.6 s. `.studio-command__code` is the one deliberate
+  `text-transform: none`: a terminal command is not brand copy, and showing it in the
+  page's uppercase voice would misrepresent what will run.
+- `assets/studio/kyrolll-soul-plugin.webp` is the supplied clean faceplate render
+  (`KYROlll - SOUL.png` on the Desktop: 769 × 915 after the transparent margin is cropped,
+  alpha kept so the card's black field shows through instead of a boxed mock-up frame; the
+  `.png` beside it is the same cut at 640 px for reference), and
+  `assets/studio/kyrolll-manager-icon.webp` is its 1024 px app icon. Both are product art:
+  like beat covers they keep their own pixels, while every CSS literal around them stays
+  black / white / silver. The MANAGER "console" is a schematic of the app's real
+  capabilities (plug-in library, release feed, one-click updates, clean uninstall), not a
+  screenshot claim.
+- `storefront.test.mjs` opens the category from the nav, checks the catalog-driven
+  versions and asset names, that the download rows are buttons and no GitHub link or label
+  survives, the `KYROlll` wordmark casing (computed `text-transform: none`), the sequential
+  row sweep (with the page scroll proven unchanged by the CTA), the flower mark that a
+  clicked row shows and then settles, the 3D transform and pointer tilt, the exact clipboard
+  bytes and the `COPIED` feedback, reduced-motion rest (sweep skipped, flower held still),
+  and the 390 px single-column layout. A separate test stubs a newer GitHub release and the
+  repo catalog to prove the page adopts the higher app/plug-in versions, sizes, names and
+  asset targets, while the rest of the suite stubs GitHub away and runs from the seed.
+  `download.html` and `support.html` carry the static `TOOLS` link (they have no
+  `storefront.js`), so it always lands on `index.html?view=tools`.
 
 ## Preview responsiveness in this sandbox
 

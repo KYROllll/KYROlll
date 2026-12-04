@@ -225,7 +225,7 @@
     modal.innerHTML = ''
       + '<div class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="support-title">'
       + '  <div class="support-sheet__head">'
-      + '    <span class="support-sheet__kicker">KYROIII SUPPORT</span>'
+      + '    <span class="support-sheet__kicker">KYROlll SUPPORT</span>'
       + '    <h2 class="support-sheet__title" id="support-title">HOW CAN WE HELP?</h2>'
       + '    <p class="support-sheet__sub">NO ACCOUNT NEEDED — TELL US WHAT YOU NEED, AND WE\'LL REPLY BY EMAIL.</p>'
       + "  </div>"

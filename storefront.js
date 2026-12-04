@@ -27,8 +27,9 @@
   const ARTWORKS = window.KYROlll_ARTWORKS || [];
   const HELPERS = window.KYROlll_HELPERS || {};
   const grid = document.getElementById("yx-grid");
-  const home = document.querySelector(".yx-home:not(.yx-art)");
+  const home = document.querySelector(".yx-home:not(.yx-art):not(.yx-tools)");
   const artView = document.getElementById("yx-artwork");
+  const toolsView = document.getElementById("yx-tools");
   const artGrid = document.getElementById("yx-art-grid");
   const artCount = document.querySelector("[data-yx-art-count]");
   const focus = document.getElementById("yx-focus");
@@ -525,7 +526,10 @@
 
   /* ------------------------------------------------------------------ views */
 
-  const normalizeView = (kind) => (kind === "art" || kind === "artwork" ? "art" : "beats");
+  const normalizeView = (kind) => {
+    if (kind === "tools") return "tools";
+    return (kind === "art" || kind === "artwork") ? "art" : "beats";
+  };
 
   function setView(kind, push, scroll) {
     let next = normalizeView(kind);
@@ -533,6 +537,7 @@
     if (state.kind) closeFocus(false, true);
     state.view = next;
     document.documentElement.classList.toggle("view-artwork", next === "art");
+    document.documentElement.classList.toggle("view-tools", next === "tools");
     if (home) {
       home.hidden = next !== "beats";
       home.inert = next !== "beats";
@@ -540,6 +545,10 @@
     if (artView) {
       artView.hidden = next !== "art";
       artView.inert = next !== "art";
+    }
+    if (toolsView) {
+      toolsView.hidden = next !== "tools";
+      toolsView.inert = next !== "tools";
     }
     navLinks.forEach((link) => {
       const active = normalizeView(link.getAttribute("data-yx-view")) === next;
@@ -551,6 +560,10 @@
       const url = new URL(location.href);
       if (next === "art") {
         url.searchParams.set("view", "artwork");
+        url.searchParams.delete("focus");
+      } else if (next === "tools") {
+        url.searchParams.set("view", "tools");
+        url.searchParams.delete("artwork");
         url.searchParams.delete("focus");
       } else {
         url.searchParams.delete("view");
@@ -574,6 +587,11 @@
       return;
     }
     if (state.art) closeFocus(false, true);
+    if (query.get("view") === "tools") {
+      if (state.beat) closeFocus(false, true);
+      if (state.view !== "tools") setView("tools", false, false);
+      return;
+    }
     if (state.view !== "beats") setView("beats", false, false);
     const id = query.get("focus");
     if (id) openItem(id, false);
@@ -820,9 +838,10 @@
   renderGrid();
   renderArtGrid();
   const startInArt = params.get("view") === "artwork" || params.has("artwork");
-  setView(startInArt ? "art" : "beats", false, false);
+  const startInTools = !startInArt && params.get("view") === "tools";
+  setView(startInArt ? "art" : startInTools ? "tools" : "beats", false, false);
   if (startInArt && params.get("artwork")) openArtwork(params.get("artwork"), false);
-  else if (!startInArt && params.get("focus")) openItem(params.get("focus"), false);
+  else if (!startInArt && !startInTools && params.get("focus")) openItem(params.get("focus"), false);
 
   // Exposed for the smoke check and for the room's old callers, without making
   // any of this a public contract.

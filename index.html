@@ -20,16 +20,17 @@
     document.documentElement.classList.add("js");
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/kyrolll-metal.svg?v=5">
-  <link rel="stylesheet" href="style.css?v=220">
+  <link rel="stylesheet" href="style.css?v=224">
   <script src="header-offset.js?v=1" defer></script>
 </head>
 <body>
   <div class="viewport">
 
     <header class="site-header">
-      <a class="site-brand" href="index.html" aria-label="KYROIII home">KYROIII</a>
+      <a class="site-brand" href="index.html" aria-label="KYROlll home">KYROlll</a>
       <nav class="site-nav" aria-label="Store categories">
         <a class="site-nav__link is-active" href="index.html" data-yx-view="beats" aria-current="page">FREE BEATS</a>
+        <a class="site-nav__link" href="index.html?view=tools" data-yx-view="tools">TOOLS</a>
       </nav>
       <div class="site-header__end">
         <button class="site-header__support" type="button" data-support-open>SUPPORT</button>
@@ -41,22 +42,174 @@
 
     <section class="yx-home" id="catalog" aria-labelledby="yx-title">
       <div class="yx-home__head">
-        <p class="yx-eyebrow"><span class="brand-name">KYROIII</span> — ORIGINAL SOUND <span>/</span> ARCHIVE 001</p>
+        <p class="yx-eyebrow"><span class="brand-name">KYROlll</span> — ORIGINAL SOUND <span>/</span> ARCHIVE 001</p>
         <h1 class="yx-title" id="yx-title">FREE BEATS</h1>
         <p class="yx-lede">EVERY RECORD IS FREE. NO CART, NO PAYWALL.<br>SELECT A COVER TO OPEN THE FILES.</p>
       </div>
       <div class="yx-grid" id="yx-grid" aria-label="Free beats"></div>
-      <p class="yx-home__foot"><span data-yx-count>09</span> RELEASES <span>/</span> ALL BEATS PRODUCED BY <span class="brand-name">KYROIII</span></p>
+      <p class="yx-home__foot"><span data-yx-count>09</span> RELEASES <span>/</span> ALL BEATS PRODUCED BY <span class="brand-name">KYROlll</span></p>
     </section>
 
     <section class="yx-home yx-art" id="yx-artwork" hidden aria-labelledby="yx-art-title">
       <div class="yx-home__head">
-        <p class="yx-eyebrow"><span class="brand-name">KYROIII</span> — ORIGINAL COVER ART <span>/</span> COLLECTION 001</p>
+        <p class="yx-eyebrow"><span class="brand-name">KYROlll</span> — ORIGINAL COVER ART <span>/</span> COLLECTION 001</p>
         <h1 class="yx-title" id="yx-art-title">ARTWORK</h1>
         <p class="yx-lede">ORIGINAL HAND-DRAWN COVER STUDIES — ONE OF ONE.<br>COLLECTOR PIECES; PRINTS, DROPS &amp; APPAREL OPEN 2028–2029.</p>
       </div>
       <div class="yx-grid yx-grid--art" id="yx-art-grid" aria-label="Original hand-drawn cover artwork"></div>
       <p class="yx-home__foot"><span data-yx-art-count>01</span> ORIGINAL ARTWORK <span>/</span> 1 OF 1 · LOCKED UNTIL 2028–2029</p>
+    </section>
+
+    <section class="yx-home yx-tools" id="yx-tools" hidden aria-labelledby="yx-tools-title">
+      <div class="yx-home__head yx-tools__head">
+        <p class="yx-eyebrow"><span class="brand-name">KYROlll</span> — SOFTWARE &amp; INSTRUMENTS <span>/</span> STUDIO 001</p>
+        <h1 class="yx-title" id="yx-tools-title">STUDIO TOOLS</h1>
+        <p class="yx-lede">THE AUDIO PLUGIN AND THE DESKTOP APP.<br>ENGINEERED IN THE SAME ROOM AS THE RECORDS.</p>
+      </div>
+
+      <div class="studio-lock" data-studio-lock hidden aria-live="polite">
+        <p class="studio-lock__kicker">CATALOG // LOCKED</p>
+        <h2 class="studio-lock__title">OPENS IN <span data-studio-countdown>00:00:00</span></h2>
+        <p class="studio-lock__note">THE STUDIO CATALOG OPENS AT 23:00 — DECEMBER 4, 2026.</p>
+      </div>
+
+      <div class="yx-tools__grid">
+        <article class="studio-card studio-card--plugin" data-studio-tilt>
+          <div class="studio-card__inner">
+            <header class="studio-card__top">
+              <p class="studio-card__kicker">AUDIO PLUGIN <span>/</span> AU + VST3</p>
+              <p class="studio-card__version">V<span data-studio-plugin-version>1.4.2</span></p>
+            </header>
+            <figure class="studio-card__visual studio-card__visual--plugin">
+              <img src="assets/studio/kyrolll-soul-plugin.webp" alt="KYROlll SOUL plug-in interface — a rusted metal faceplate with the flower mark, one large SOUL wheel, an OUTPUT trim and BYPASS." width="769" height="915" loading="lazy" decoding="async">
+              <span class="studio-card__reflection" aria-hidden="true"></span>
+            </figure>
+            <div class="studio-card__body">
+              <p class="studio-card__eyebrow">ONE KNOB. ONE CHARACTER.</p>
+              <h2 class="studio-card__title"><span class="brand-name">KYROlll</span> SOUL</h2>
+              <p class="studio-card__tagline">VINTAGE SAMPLE CHARACTER — TAPE DRIVE AND GLUE, THE LOW-MID BODY OF A VINTAGE CONSOLE, A SMOOTHLY CLOSED TOP END AND A SUBTLE TRANSPORT DRIFT.</p>
+              <ul class="studio-features">
+                <li><span class="studio-features__index">01</span><p>0% IS BIT-FOR-BIT THE DRY TAKE, AND COMPLETELY SILENT WHEN NOTHING IS PLAYING.</p></li>
+                <li><span class="studio-features__index">02</span><p>A REAL AUDIO UNIT AND VST3 — UNIVERSAL ON macOS, VST3 ON WINDOWS.</p></li>
+                <li><span class="studio-features__index">03</span><p>PLUG-IN STATE SURVIVES SAVE AND RELOAD.</p></li>
+              </ul>
+              <ul class="studio-chips" aria-label="Plugin formats and platforms">
+                <li>AU</li>
+                <li>VST3</li>
+                <li>APPLE SILICON + INTEL</li>
+                <li>WINDOWS VST3</li>
+              </ul>
+              <a class="studio-cta" href="#studio-manager-card" data-studio-jump>
+                <span>GET IT IN <span class="brand-name">KYROlll</span> MANAGER</span>
+                <span class="studio-cta__arrow" aria-hidden="true">↓</span>
+              </a>
+              <p class="studio-card__note">NO STANDALONE INSTALLERS — THE MANAGER DELIVERS AND UPDATES THE PLUG-IN.</p>
+            </div>
+            <span class="studio-card__glare" aria-hidden="true"></span>
+          </div>
+        </article>
+
+        <article class="studio-card studio-card--manager" id="studio-manager-card" data-studio-tilt>
+          <div class="studio-card__inner">
+            <header class="studio-card__top">
+              <p class="studio-card__kicker">DESKTOP APP <span>/</span> macOS + WINDOWS</p>
+              <p class="studio-card__version">V<span data-studio-version>1.0.16</span></p>
+            </header>
+            <figure class="studio-card__visual studio-card__visual--manager">
+              <div class="studio-console" role="img" aria-label="Schematic of the KYROlll MANAGER console — app core up to date, KYROlll SOUL installed at version 1.4.2, stable release feed, one-click updates and clean uninstall.">
+                <div class="studio-console__bar">
+                  <span>KYROlll MANAGER</span>
+                  <span data-studio-version>1.0.16</span>
+                </div>
+                <div class="studio-console__screen">
+                  <img class="studio-console__icon" src="assets/studio/kyrolll-manager-icon.webp" alt="" width="512" height="512" loading="lazy" decoding="async">
+                  <div class="studio-console__rows">
+                    <div class="studio-console__row is-live"><span>APP CORE</span><b>LATEST</b></div>
+                    <div class="studio-console__row"><span>KYROlll SOUL</span><b><span data-studio-plugin-version>1.4.2</span> / INSTALLED</b></div>
+                    <div class="studio-console__row"><span>RELEASE FEED</span><b>STABLE</b></div>
+                    <div class="studio-console__row"><span>PLUG-IN UPDATES</span><b>ON</b></div>
+                  </div>
+                </div>
+                <div class="studio-console__meter"><span></span></div>
+                <p class="studio-console__status">PLUG-IN LIBRARY // ONE-CLICK UPDATES // CLEAN UNINSTALL</p>
+              </div>
+              <span class="studio-card__reflection" aria-hidden="true"></span>
+            </figure>
+            <div class="studio-card__body">
+              <p class="studio-card__eyebrow">THE CONTROL ROOM.</p>
+              <h2 class="studio-card__title"><span class="brand-name">KYROlll</span> MANAGER</h2>
+              <p class="studio-card__tagline">ONE DESKTOP HOME FOR EVERY <span class="brand-name">KYROlll</span> PLUG-IN — INSTALL, UPDATE AND UNINSTALL WITHOUT TOUCHING A FOLDER.</p>
+              <ul class="studio-features">
+                <li><span class="studio-features__index">01</span><p><span class="brand-name">KYROlll</span> SOUL IS DELIVERED AND UPDATED INSIDE THE APP.</p></li>
+                <li><span class="studio-features__index">02</span><p>LIVE CATALOG AND RELEASE FEED, WITH VERSION DELTAS AND CHANGELOGS.</p></li>
+                <li><span class="studio-features__index">03</span><p>ONE-CLICK UPDATES AND A CLEAN UNINSTALL.</p></li>
+              </ul>
+              <p class="studio-downloads__label" id="studio-downloads-title">DOWNLOAD FOR</p>
+              <div class="studio-downloads" role="group" aria-labelledby="studio-downloads-title">
+                <button class="studio-dl" type="button" data-studio-download="macArm64" data-studio-file="KYROlll-MANAGER-1.0.16-arm64.dmg">
+                  <span class="studio-dl__icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 19" focusable="false"><path d="M13.1 10.1c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9 1-3.7 2.6-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.7-1-2.7-3.9zM10.9 3.6c.6-.8 1.1-1.9 1-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2-.5 2.7-1.3z"/></svg>
+                    <span class="studio-dl__load" aria-hidden="true"><img src="assets/kyrolll-flower-rest.png" alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+                  </span>
+                  <span class="studio-dl__copy">
+                    <span class="studio-dl__os">MACOS</span>
+                    <span class="studio-dl__arch">APPLE CHIP · ARM64</span>
+                  </span>
+                  <span class="studio-dl__file">DMG <span class="studio-dl__size" data-studio-size="macArm64">130 MB</span></span>
+                </button>
+                <button class="studio-dl" type="button" data-studio-download="macIntel" data-studio-file="KYROlll-MANAGER-1.0.16-x64.dmg">
+                  <span class="studio-dl__icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 19" focusable="false"><path d="M13.1 10.1c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9 1-3.7 2.6-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.7-1-2.7-3.9zM10.9 3.6c.6-.8 1.1-1.9 1-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2-.5 2.7-1.3z"/></svg>
+                    <span class="studio-dl__load" aria-hidden="true"><img src="assets/kyrolll-flower-rest.png" alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+                  </span>
+                  <span class="studio-dl__copy">
+                    <span class="studio-dl__os">MACOS</span>
+                    <span class="studio-dl__arch">INTEL CHIP · X64</span>
+                  </span>
+                  <span class="studio-dl__file">DMG <span class="studio-dl__size" data-studio-size="macIntel">135 MB</span></span>
+                </button>
+                <button class="studio-dl" type="button" data-studio-download="win" data-studio-file="KYROlll-MANAGER-Setup-1.0.16.exe">
+                  <span class="studio-dl__icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" focusable="false"><path d="M1 2.7 6.8 1.9v5.2H1zM8.2 1.6 15 0v7.1H8.2zM1 8.1h5.8v5.2L1 12.5zM8.2 8.1H15V16l-6.8-.9z"/></svg>
+                    <span class="studio-dl__load" aria-hidden="true"><img src="assets/kyrolll-flower-rest.png" alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+                  </span>
+                  <span class="studio-dl__copy">
+                    <span class="studio-dl__os">WINDOWS</span>
+                    <span class="studio-dl__arch">64-BIT · EXE</span>
+                  </span>
+                  <span class="studio-dl__file">EXE <span class="studio-dl__size" data-studio-size="win">117 MB</span></span>
+                </button>
+              </div>
+              <p class="studio-downloads__meta">V<span data-studio-version>1.0.16</span> · RELEASED <span data-studio-released>01 DEC 2026</span></p>
+            </div>
+            <span class="studio-card__glare" aria-hidden="true"></span>
+          </div>
+        </article>
+      </div>
+
+      <aside class="studio-unblock" aria-labelledby="studio-unblock-title">
+        <div class="studio-unblock__intro">
+          <p class="studio-unblock__kicker">macOS // FIRST LAUNCH</p>
+          <h2 class="studio-unblock__title" id="studio-unblock-title">UNBLOCK IN ONE COMMAND</h2>
+          <p class="studio-unblock__copy">macOS QUARANTINES APPS DOWNLOADED OUTSIDE THE APP STORE. DRAG <span class="brand-name">KYROlll MANAGER</span> INTO APPLICATIONS, THEN RUN THE COMMAND ONCE — THE APP OPENS AND STAYS CLEAN.</p>
+        </div>
+        <ol class="studio-steps">
+          <li><span>01</span><p>OPEN THE .DMG AND DRAG <b>KYROlll MANAGER</b> INTO <b>APPLICATIONS</b>.</p></li>
+          <li><span>02</span><p>OPEN <b>TERMINAL</b> — PRESS <kbd>⌘</kbd> <kbd>SPACE</kbd>, TYPE <b>TERMINAL</b>, PRESS RETURN.</p></li>
+          <li><span>03</span><p>PASTE THE COMMAND BELOW AND PRESS RETURN. THE APP OPENS.</p></li>
+        </ol>
+        <div class="studio-command">
+          <code class="studio-command__code" data-studio-command>xattr -dr com.apple.quarantine "/Applications/KYROlll"* &amp;&amp; open -a "/Applications/KYROlll MANAGER.app"</code>
+          <button class="studio-command__copy" type="button" data-studio-copy aria-describedby="studio-copy-status">
+            <span class="studio-command__copy-icon" aria-hidden="true">⧉</span>
+            <span data-studio-copy-label>COPY COMMAND</span>
+          </button>
+          <p class="studio-command__status" id="studio-copy-status" data-studio-copy-status role="status" aria-live="polite">ONE CLICK — READY TO PASTE IN TERMINAL</p>
+        </div>
+        <p class="studio-unblock__note">THE COMMAND CLEARS APPLE'S QUARANTINE FLAG ON <b>KYROlll MANAGER</b> AND OPENS IT. YOU ONLY NEED IT ONCE.</p>
+      </aside>
+
+      <p class="yx-home__foot"><span>02</span> PRODUCTS <span>/</span> RECORDS, PLUG-INS &amp; SOFTWARE — MADE BY <span class="brand-name">KYROlll</span></p>
     </section>
 
     <section class="yx-focus" id="yx-focus" hidden aria-labelledby="yx-focus-title" tabindex="-1">
@@ -174,14 +327,14 @@
     <div class="drawer-stage" aria-hidden="true"></div>
 
     <footer class="site-footer">
-      <p class="site-footer__brand">KYROIII</p>
+      <p class="site-footer__brand">KYROlll</p>
       <nav class="site-footer__links" aria-label="Official social profiles">
         <a href="https://www.youtube.com/@KYROlll00" target="_blank" rel="noopener noreferrer">YOUTUBE</a>
         <a href="https://www.instagram.com/kyrolll00/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
         <a href="https://www.tiktok.com/@kyrolll00" target="_blank" rel="noopener noreferrer">TIKTOK</a>
         <a href="https://x.com/KYROlll00" target="_blank" rel="noopener noreferrer">X</a>
       </nav>
-      <p class="site-footer__legal"><span>© 2026 <span class="brand-name">KYROIII</span></span> <span>ALL RIGHTS RESERVED</span></p>
+      <p class="site-footer__legal"><span>© 2026 <span class="brand-name">KYROlll</span></span> <span>ALL RIGHTS RESERVED</span></p>
       <button class="site-footer__support" type="button" data-support-open>SUPPORT</button>
     </footer>
   </div>
@@ -194,8 +347,9 @@
   <script src="license-pdf.js?v=26"></script>
   <script src="preview-player.js?v=11"></script>
   <script src="script.js?v=92"></script>
-  <script src="storefront.js?v=16"></script>
+  <script src="storefront.js?v=17"></script>
+  <script src="studio.js?v=5"></script>
   <script src="vinyl-deck.js?v=1"></script>
-  <script src="support.js?v=6"></script>
+  <script src="support.js?v=7"></script>
 </body>
 </html>

@@ -77,13 +77,15 @@ html, body, main, .viewport, .grid, .beat-detail, .beat-detail__content {
   box-sizing: border-box;
 }
 
-/* ALL-CAPS BRAND IDENTITY. The wordmark is KYROIII (K-Y-R-O-I-I-I) and it is
-   itself all caps, so the transform leaves it exactly as authored. Every other
-   string is authored in caps as well — the transform is the belt to the source's
-   braces, and it covers the whole storefront: headings, buttons, labels, form
-   fields, their placeholders, gate copy, menus and the download page. Inputs are
-   included on purpose (only the *value* a visitor types keeps its own casing in
-   the submitted data — what is rendered is shouted in the brand voice). */
+/* ALL-CAPS BRAND IDENTITY. The wordmark is KYROlll (K-Y-R-O-L-L-L) — five caps
+   then three lowercase ells — and it must never be shouted into KYROLLL. Every
+   other string is authored in caps as well — the transform is the belt to the
+   source's braces, and it covers the whole storefront: headings, buttons, labels,
+   form fields, their placeholders, gate copy, menus and the download page. Inputs
+   are included on purpose (only the *value* a visitor types keeps its own casing
+   in the submitted data — what is rendered is shouted in the brand voice). The
+   wordmark is the one opt-out: its own rules below turn the transform off so the
+   three lowercase ells survive it. */
 html { text-transform: uppercase; }   /* every text node inherits it */
 /* Form controls do not reliably inherit the casing (Safari), so the fields,
    buttons and their placeholders are set explicitly. */
@@ -99,7 +101,20 @@ input::placeholder, textarea::placeholder { text-transform: uppercase; }
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-weight: 800;
   letter-spacing: .3em;
+  /* The name is authored KYROlll; the page-wide uppercase must not
+     turn its lowercase ells into glyph soup. */
+  text-transform: none;
 }
+/* The brand in plain-text runs (small mono print, navigation, console rows and
+   the certificate note) keeps the same exact casing — these surfaces are
+   authored in caps already, so lifting the transform changes nothing else. */
+.studio-console__bar span:first-child,
+.studio-console__row span,
+.studio-steps b,
+.studio-unblock__note b,
+.page-nav a,
+.license-cert__copy,
+.support-sheet__kicker { text-transform: none; }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
@@ -4888,6 +4903,7 @@ html { --yx-header-h: 64px; }
   letter-spacing: .3em;
   text-indent: .3em;
   text-decoration: none;
+  text-transform: none; /* KYROlll, not KYROLLL */
 }
 .site-nav {
   display: flex;
@@ -5661,6 +5677,599 @@ html { --yx-header-h: 64px; }
 .yx-focus.is-art .yx-focus__note { display: none; }
 .yx-focus.is-art .yx-focus__player-lock { display: none; }
 
+/* ---------- studio tools -------------------------------------------------- */
+
+/* The plugin and the MANAGER are the only product surfaces on the store. The
+   chrome stays black / white / silver; the plug-in faceplate is product art and
+   keeps its own colour, exactly like a beat cover. */
+.yx-tools__head { max-width: 1180px; }
+.yx-tools__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(18px, 2.4vw, 32px);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.studio-card {
+  position: relative;
+  min-width: 0;
+  perspective: 1500px;
+  opacity: 0;
+  translate: 0 26px;
+  animation: studioRise .9s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.studio-card:nth-child(2) { animation-delay: .12s; }
+/* The plug-in CTA jumps down to the MANAGER card, so the fixed category bar
+   must not cover the card it lands on. */
+#studio-manager-card { scroll-margin-top: calc(var(--yx-header-h, 64px) + 18px); }
+@keyframes studioRise { to { opacity: 1; translate: 0 0; } }
+.studio-card__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, 0) 32%),
+    #050505;
+  box-shadow: 0 34px 70px -40px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .7);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, var(--lift, 0px), 0);
+  transition: transform .65s cubic-bezier(.16, 1, .3, 1), border-color .3s ease, box-shadow .4s ease;
+  will-change: transform;
+}
+.studio-card.is-tilting .studio-card__inner {
+  transition: transform .1s linear, border-color .3s ease, box-shadow .4s ease;
+}
+.studio-card:hover .studio-card__inner,
+.studio-card:focus-within .studio-card__inner {
+  border-color: rgba(255, 255, 255, .38);
+  box-shadow: 0 44px 82px -38px rgba(0, 0, 0, .98), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.studio-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-bottom: 1px solid #1c1c1c;
+  color: #8a8a8a;
+  font-size: 8px;
+  letter-spacing: .18em;
+  transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 5px), 0);
+  transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+}
+.studio-card__kicker span { color: #3a3a3a; margin: 0 5px; }
+.studio-card__version {
+  flex: none;
+  padding: 4px 6px;
+  border: 1px solid #2b2b2b;
+  color: #fff;
+  white-space: nowrap;
+}
+.studio-card__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin: 0;
+  border-bottom: 1px solid #1c1c1c;
+  background: #000;
+  transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 8px), 0);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+}
+.studio-card__visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, transparent 52%, rgba(0, 0, 0, .46) 100%);
+}
+.studio-card__visual--plugin {
+  display: block;
+  aspect-ratio: 1 / 1;
+  background:
+    radial-gradient(90% 80% at 50% 15%, #1a1a1a 0%, #070707 58%, #000 100%);
+}
+.studio-card__visual--plugin img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: clamp(16px, 2.2vw, 28px);
+  object-fit: contain;
+}
+.studio-card__reflection {
+  position: absolute;
+  right: 12%;
+  bottom: 8%;
+  left: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent);
+  opacity: .5;
+}
+.studio-card__visual--manager {
+  aspect-ratio: 1 / .82;
+  padding: clamp(16px, 2.4vw, 30px);
+  background:
+    radial-gradient(100% 100% at 50% 0%, #191919 0%, #070707 56%, #000 100%);
+}
+.studio-console {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid #2d2d2d;
+  background: #080808;
+  box-shadow: 0 26px 48px -24px rgba(0, 0, 0, .98), 0 0 0 1px rgba(0, 0, 0, .8);
+}
+.studio-console__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border-bottom: 1px solid #232323;
+  color: #777;
+  font-size: 7px;
+  letter-spacing: .16em;
+}
+.studio-console__bar span:last-child { color: #fff; }
+.studio-console__screen {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+  padding: clamp(14px, 2vw, 20px);
+}
+.studio-console__icon {
+  flex: none;
+  width: clamp(58px, 7vw, 82px);
+  height: auto;
+  background: #000;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, .16));
+}
+.studio-console__rows {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-top: 1px solid #1e1e1e;
+}
+.studio-console__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #1e1e1e;
+  color: #747474;
+  font-size: 7px;
+  letter-spacing: .12em;
+}
+.studio-console__row b { color: #d8d8d8; font-weight: 400; white-space: nowrap; }
+.studio-console__row.is-live b {
+  color: #fff;
+  animation: studioLive 2.2s ease-in-out infinite alternate;
+}
+@keyframes studioLive { from { opacity: .56; } to { opacity: 1; } }
+.studio-console__meter {
+  height: 2px;
+  margin: 0 11px;
+  background: #1c1c1c;
+  overflow: hidden;
+}
+.studio-console__meter span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #4a4a4a, #fff);
+  transform: scaleX(.62);
+  transform-origin: left center;
+  animation: studioMeter 4.8s ease-in-out infinite alternate;
+}
+@keyframes studioMeter { to { transform: scaleX(.88); } }
+.studio-console__status {
+  padding: 10px 11px 11px;
+  color: #565656;
+  font-size: 7px;
+  letter-spacing: .12em;
+}
+.studio-card__body {
+  padding: clamp(20px, 2.4vw, 30px);
+  transform: translate3d(calc(var(--px, 0) * 4px), calc(var(--py, 0) * 3px), 0);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+}
+.studio-card__eyebrow {
+  color: #5f5f5f;
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+.studio-card__title {
+  margin: 12px 0;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 700;
+  line-height: .92;
+  letter-spacing: -.02em;
+}
+/* The name inside the lockup keeps its bespoke cut; at display size the
+   wordmark's .3em tracking would open a hole in the title, so it tightens
+   to the line's own display tracking. */
+.studio-card__title .brand-name { letter-spacing: -.01em; }
+.studio-card__tagline {
+  max-width: 48ch;
+  color: #8f8f8f;
+  font-size: 9px;
+  line-height: 2;
+  letter-spacing: .13em;
+}
+.studio-features {
+  margin: 22px 0 0;
+  border-top: 1px solid #1d1d1d;
+}
+.studio-features li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #1d1d1d;
+}
+.studio-features__index { color: #4a4a4a; font-size: 8px; letter-spacing: .12em; }
+.studio-features p {
+  color: #b3b3b3;
+  font-size: 8px;
+  line-height: 1.85;
+  letter-spacing: .12em;
+}
+.studio-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.studio-chips li {
+  padding: 5px 7px;
+  border: 1px solid #2a2a2a;
+  color: #8a8a8a;
+  font-size: 7px;
+  letter-spacing: .14em;
+}
+.studio-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 15px 16px;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #000;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+.studio-cta:hover,
+.studio-cta:focus-visible { background: #000; color: #fff; }
+.studio-cta__arrow { font-size: 13px; }
+.studio-card__note {
+  margin-top: 12px;
+  color: #5a5a5a;
+  font-size: 7px;
+  line-height: 1.9;
+  letter-spacing: .12em;
+}
+.studio-card__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: var(--glow, 0);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .11), transparent 65%);
+  mix-blend-mode: screen;
+  transition: opacity .4s ease;
+}
+.studio-downloads__label {
+  margin: 24px 0 10px;
+  color: #5c5c5c;
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+.studio-downloads { display: flex; flex-direction: column; gap: 8px; }
+/* The catalog is visible before it opens, but locked: a live countdown shows
+   when it goes live, and the download rows are disabled until then. */
+.studio-lock {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid #2d2d2d;
+  background: rgba(255, 255, 255, .02);
+  text-align: center;
+}
+.studio-lock__kicker {
+  margin: 0 0 6px;
+  color: #888;
+  font-size: 9px;
+  letter-spacing: .22em;
+}
+.studio-lock__title {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.studio-lock__note {
+  margin: 0;
+  color: #888;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+.studio-dl[disabled], .studio-dl[aria-disabled="true"] {
+  opacity: .45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+/* A download row is a button: the release asset is pulled through a detached
+   frame, so nothing here is a link and the tab never leaves the store. */
+.studio-dl {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #2d2d2d;
+  background: rgba(255, 255, 255, .02);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease;
+}
+.studio-dl:hover,
+.studio-dl:focus-visible {
+  border-color: #fff;
+  background: rgba(255, 255, 255, .07);
+}
+/* The plug-in CTA's sweep: the three rows light in sequence, one OS at a time,
+   so the eye is pointed at the choice rather than the whole block. */
+.studio-dl.is-swept { animation: studioSweep .56s cubic-bezier(.2, .8, .2, 1); }
+@keyframes studioSweep {
+  0% { border-color: #2d2d2d; background: rgba(255, 255, 255, .02); box-shadow: none; }
+  22% {
+    border-color: #fff;
+    background: rgba(255, 255, 255, .12);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 26px rgba(255, 255, 255, .18);
+  }
+  100% { border-color: #2d2d2d; background: rgba(255, 255, 255, .02); box-shadow: none; }
+}
+/* The detached transfer frame: alive, invisible and out of the layout. */
+.studio-dl-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.studio-dl__icon { position: relative; display: block; width: 20px; color: #fff; }
+.studio-dl__icon svg { display: block; width: 100%; height: auto; fill: currentColor; transition: opacity .18s ease; }
+/* While a manager file is handed to the browser the row swaps its platform
+   glyph for the brand flower, turning on its own axis; the row settles back
+   the moment the transfer has been triggered. */
+.studio-dl__load { position: absolute; inset: 0; display: none; place-items: center; }
+.studio-dl__load img { display: block; width: 100%; height: auto; }
+.studio-dl.is-downloading { border-color: #fff; background: rgba(255, 255, 255, .07); }
+.studio-dl.is-downloading .studio-dl__icon > svg { opacity: 0; }
+.studio-dl.is-downloading .studio-dl__load { display: grid; animation: studioFlowerSpin .9s linear infinite; }
+@keyframes studioFlowerSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.studio-dl__os {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .18em;
+}
+.studio-dl__arch {
+  display: block;
+  margin-top: 4px;
+  color: #777;
+  font-size: 7px;
+  letter-spacing: .14em;
+}
+.studio-dl__file {
+  color: #777;
+  font-size: 7px;
+  letter-spacing: .14em;
+  text-align: right;
+  white-space: nowrap;
+}
+.studio-dl__size {
+  display: block;
+  margin-top: 4px;
+  color: #bdbdbd;
+}
+.studio-downloads__meta {
+  margin-top: 12px;
+  color: #5a5a5a;
+  font-size: 7px;
+  line-height: 1.9;
+  letter-spacing: .12em;
+}
+.studio-downloads__meta span { color: #cfcfcf; }
+.studio-unblock {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: clamp(20px, 3vw, 42px);
+  max-width: 1180px;
+  margin: clamp(32px, 4.6vw, 60px) auto 0;
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid #242424;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .03), transparent 46%),
+    #040404;
+  scroll-margin-top: calc(var(--yx-header-h, 64px) + 24px);
+}
+.studio-unblock__kicker {
+  color: #6a6a6a;
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+.studio-unblock__title {
+  margin: 14px 0;
+  color: #fff;
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 700;
+  line-height: .96;
+  letter-spacing: -.02em;
+}
+.studio-unblock__copy {
+  max-width: 52ch;
+  color: #8a8a8a;
+  font-size: 8px;
+  line-height: 2;
+  letter-spacing: .12em;
+}
+.studio-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #1b1b1b;
+}
+.studio-steps span { color: #5a5a5a; font-size: 8px; letter-spacing: .12em; }
+.studio-steps p {
+  color: #8a8a8a;
+  font-size: 8px;
+  line-height: 1.9;
+  letter-spacing: .12em;
+}
+.studio-steps b { color: #fff; font-weight: 400; }
+.studio-steps kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  border: 1px solid #333;
+  color: #ddd;
+  font: inherit;
+}
+.studio-command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  align-items: start;
+  gap: 12px;
+  margin-top: 4px;
+  border: 1px solid #2a2a2a;
+  background: #000;
+}
+/* A terminal command is the one string that must keep its own case: the
+   visitor sees exactly what will run, and the copy hands over the same bytes. */
+.studio-command__code {
+  display: block;
+  padding: 14px 16px;
+  color: #f2f2f2;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: .02em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  font-variant-ligatures: none;
+}
+.studio-command__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 8px;
+  letter-spacing: .16em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.studio-command__copy:hover,
+.studio-command__copy:focus-visible { background: #000; color: #fff; }
+.studio-command__copy[data-copied="true"] { background: #fff; color: #000; }
+.studio-command__copy-icon { font-size: 11px; line-height: 1; }
+.studio-command__status {
+  grid-column: 1 / -1;
+  padding: 0 16px 12px;
+  color: #5d5d5d;
+  font-size: 7px;
+  line-height: 1.8;
+  letter-spacing: .12em;
+  transition: color .2s ease;
+}
+.studio-command__status.is-live { color: #fff; }
+.studio-unblock__note {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  color: #5a5a5a;
+  font-size: 7px;
+  line-height: 1.9;
+  letter-spacing: .12em;
+}
+.studio-unblock__note b { color: #fff; font-weight: 400; }
+
+@media (max-width: 980px) {
+  .yx-tools__grid { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  .studio-unblock { grid-template-columns: minmax(0, 1fr); }
+  /* One wide column would make the square visuals enormous; hold them to a
+     product-frame ratio and give the console the extra width. */
+  .studio-card__visual--plugin { aspect-ratio: 4 / 3; }
+  .studio-card__visual--manager { aspect-ratio: 16 / 10; }
+  .studio-console { max-width: 520px; }
+}
+
+@media (max-width: 640px) {
+  .studio-card__body { padding: 18px 16px 20px; }
+  .studio-card__top { padding: 13px 14px; }
+  .studio-card__title { font-size: clamp(28px, 8vw, 36px); }
+  .studio-dl { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; padding: 11px; }
+  .studio-dl__os { font-size: 9px; }
+  .studio-card__visual--plugin { aspect-ratio: 1 / 1; }
+  .studio-card__visual--manager { aspect-ratio: 4 / 3; }
+  .studio-command { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .studio-command__copy { margin: 0 12px 12px; justify-self: start; }
+  .studio-command__status { padding: 0 12px 12px; }
+  .studio-unblock { padding: 20px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-card { opacity: 1; translate: 0 0; animation: none; }
+  .studio-card__inner,
+  .studio-card__top,
+  .studio-card__visual,
+  .studio-card__body,
+  .studio-card__glare,
+  .studio-command__status { transition: none; }
+  .studio-console__meter span,
+  .studio-console__row.is-live b { animation: none; }
+  .studio-dl.is-swept { animation: none; }
+  .studio-dl.is-downloading .studio-dl__load { animation: none; }
+}
+.motion-paused .studio-card { opacity: 1; translate: 0 0; animation: none; }
+.motion-paused .studio-dl.is-swept { animation: none; }
+.motion-paused .studio-dl.is-downloading .studio-dl__load { animation: none; }
+.motion-paused .studio-console__meter span,
+.motion-paused .studio-console__row.is-live b { animation-play-state: paused; }
+
 /* ---------- minimal footer ------------------------------------------------ */
 
 .site-footer {
@@ -5683,6 +6292,7 @@ html { --yx-header-h: 64px; }
   font-weight: 800;
   letter-spacing: .3em;
   color: #fff;
+  text-transform: none; /* KYROlll, not KYROLLL */
 }
 .site-footer__links {
   display: flex;

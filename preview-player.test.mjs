@@ -529,7 +529,8 @@ test("the built-in support desk is wired on every page and posts only the three 
 test("the footer carries the four official profiles as quiet text links", () => {
   ["index.html", "download.html", "support.html"].forEach((name) => {
     const html = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
-    const anchors = html.match(/<a href="https:\/\/[^"]+"[^>]*target="_blank"[^>]*>[^<]+<\/a>/g) || [];
+    const footer = (html.match(/<footer[\s\S]*?<\/footer>/) || [""])[0];
+    const anchors = footer.match(/<a href="https:\/\/[^"]+"[^>]*target="_blank"[^>]*>[^<]+<\/a>/g) || [];
     assert.equal(anchors.length, 4, `${name}: four official profiles are linked`);
     ["youtube", "instagram", "tiktok", "x"].forEach((network) => {
       assert(anchors.some(anchor => anchor.includes(`${network}.com`)), `${name}: the ${network} link is present`);

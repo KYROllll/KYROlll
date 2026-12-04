@@ -51,6 +51,26 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const NOW = '2026-11-10T12:00:00Z';
 const homeUrl = `${base}/?now=${encodeURIComponent(NOW)}`;
 
+/* The suite never talks to GitHub. The tools view's live release sync is
+   stubbed per page (offline answers fall back to catalog.json), and any
+   release asset answers from memory as an attachment. */
+async function stubStudioNetwork(page) {
+  await page.route('https://api.github.com/**', (route) => route.fulfill({
+    status: 503, contentType: 'application/json', body: '{}',
+  }));
+  await page.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({
+    status: 503, contentType: 'text/plain', body: '',
+  }));
+  await page.route('https://github.com/**', (route) => route.fulfill({
+    status: 200,
+    headers: {
+      'content-disposition': 'attachment; filename="KYROlll-MANAGER-test.dmg"',
+      'content-type': 'application/octet-stream',
+    },
+    body: 'test',
+  }));
+}
+
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => {
@@ -68,7 +88,7 @@ async function openHome(options = {}) {
     // The shipped register is empty on purpose (no artwork until the first
     // official upload). Register one piece for this check so the gallery, the
     // live nav link and the collector focus zoom are exercised end to end.
-    await page.route('**/catalog.js*', async (route) => {
+    await page.route(/\/catalog\.js(?:\?|$)/, async (route) => {
       const response = await route.fetch();
       const source = await response.text();
       const body = source.replace(
@@ -152,7 +172,8 @@ test('the home is a solid black compact grid with the category menu', async () =
   assert.equal(home.active, 'FREE BEATS', 'FREE BEATS is the active category');
   assert.deepEqual(home.nav, [
     { text: 'FREE BEATS', disabled: false },
-  ], 'FREE BEATS is the only category in the top navigation');
+    { text: 'TOOLS', disabled: false },
+  ], 'FREE BEATS and TOOLS are the top-level categories');
 
   // With no registered artwork the collection is absent, not an empty shell.
   const locked = await page.evaluate(() => ({
@@ -197,6 +218,313 @@ test('the home is a solid black compact grid with the category menu', async () =
   assert(pinned.flowerTop >= 0 && pinned.flowerTop < pinned.height, 'the flower stays inside the bar');
   assert(pinned.brandTop >= 0 && pinned.brandTop < pinned.height, 'the wordmark stays inside the bar');
   assert(pinned.z >= 50, 'the bar paints above the archive');
+
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
+test('the TOOLS category shows the plug-in and MANAGER with live downloads and the unblock command', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await stubStudioNetwork(page);
+  await page.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !document.querySelector('#yx-tools').hidden);
+  await page.waitForTimeout(260);
+
+  const tools = await page.evaluate(() => ({
+    url: location.search,
+    active: document.querySelector('.site-nav__link.is-active').textContent.trim(),
+    title: document.querySelector('#yx-tools-title').textContent,
+    homeDisplay: getComputedStyle(document.querySelector('#catalog')).display,
+    toolsDisplay: getComputedStyle(document.querySelector('#yx-tools')).display,
+    cards: document.querySelectorAll('.studio-card').length,
+    plugin: Boolean(document.querySelector('.studio-card--plugin')),
+    manager: Boolean(document.querySelector('.studio-card--manager')),
+    pluginArt: document.querySelector('.studio-card--plugin img')?.getAttribute('src'),
+    managerArt: document.querySelector('.studio-card--manager .studio-console__icon')?.getAttribute('src'),
+    versions: [...document.querySelectorAll('[data-studio-version]')].map((node) => node.textContent),
+    pluginVersion: document.querySelector('[data-studio-plugin-version]')?.textContent,
+    downloads: [...document.querySelectorAll('[data-studio-download]')].map((row) => ({
+      key: row.getAttribute('data-studio-download'),
+      tag: row.tagName,
+      file: row.getAttribute('data-studio-file'),
+    })),
+    githubLinks: document.querySelectorAll('a[href*="github" i]').length,
+    githubText: /GITHUB/i.test(document.querySelector('#yx-tools').innerText),
+    releaseNotes: /RELEASE NOTES/i.test(document.querySelector('#yx-tools').innerText),
+    brand: document.querySelector('.site-brand').textContent,
+    brandTransform: getComputedStyle(document.querySelector('.site-brand')).textTransform,
+    brandNoteTransform: getComputedStyle(document.querySelector('.brand-name')).textTransform,
+    brandNote: document.querySelector('.studio-card__title .brand-name').textContent,
+    pluginAlt: document.querySelector('.studio-card--plugin img').getAttribute('alt'),
+    consoleBrand: document.querySelector('.studio-console__bar span').textContent,
+    consoleBrandTransform: getComputedStyle(document.querySelector('.studio-console__bar span')).textTransform,
+    command: document.querySelector('[data-studio-command]').textContent,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    perspective: getComputedStyle(document.querySelector('.studio-card')).perspective,
+    entrance: getComputedStyle(document.querySelector('.studio-card')).animationName,
+  }));
+
+  assert.match(tools.url, /view=tools/, 'the studio tools view is addressable');
+  assert.equal(tools.active, 'TOOLS', 'TOOLS is the active category');
+  assert.equal(tools.title, 'STUDIO TOOLS');
+  assert.equal(tools.homeDisplay, 'none', 'the beats archive yields to the tools view');
+  assert.equal(tools.toolsDisplay, 'block', 'the tools view is the page, not a new route');
+  assert.equal(tools.cards, 2, 'the plug-in and the MANAGER are the two showcase cards');
+  assert.equal(tools.plugin, true);
+  assert.equal(tools.manager, true);
+  assert.match(tools.pluginArt, /assets\/studio\/kyrolll-soul-plugin\.webp/, 'the plug-in wears its real faceplate');
+  assert.match(tools.managerArt, /assets\/studio\/kyrolll-manager-icon\.webp/, 'the MANAGER card carries the app mark');
+  assert.deepEqual(tools.versions, ['1.0.16', '1.0.16', '1.0.16'], 'the release number comes from catalog.json');
+  assert.equal(tools.pluginVersion, '1.4.2', 'the plug-in version comes from catalog.json');
+  assert.deepEqual(tools.downloads.map((item) => item.key), ['macArm64', 'macIntel', 'win']);
+  assert.deepEqual(tools.downloads.map((item) => item.tag), ['BUTTON', 'BUTTON', 'BUTTON'],
+    'the download rows are buttons, not links out to the release page');
+  assert.match(tools.downloads[0].file, /KYROlll-MANAGER-1\.0\.16-arm64\.dmg$/, 'Apple chip DMG');
+  assert.match(tools.downloads[1].file, /KYROlll-MANAGER-1\.0\.16-x64\.dmg$/, 'Intel chip DMG');
+  assert.match(tools.downloads[2].file, /KYROlll-MANAGER-Setup-1\.0\.16\.exe$/, 'Windows installer');
+  assert.equal(tools.githubLinks, 0, 'no link points at GitHub');
+  assert.equal(tools.githubText, false, 'the tools view never names GitHub');
+  assert.equal(tools.releaseNotes, false, 'the release-notes redirect is gone');
+  assert.equal(tools.brand, 'KYROlll', 'the wordmark carries the exact KYROlll casing');
+  assert.equal(tools.brandTransform, 'none', 'no uppercase transform rewrites the wordmark');
+  assert.equal(tools.brandNoteTransform, 'none', 'inline brand mentions keep their casing too');
+  assert.equal(tools.brandNote, 'KYROlll', 'the card title wears the same wordmark');
+  assert.match(tools.pluginAlt, /^KYROlll SOUL/, 'the artwork description uses the same casing');
+  assert.equal(tools.consoleBrand, 'KYROlll MANAGER', 'the console header keeps the exact casing');
+  assert.equal(tools.consoleBrandTransform, 'none', 'the console header is not shouted into KYROLLL');
+  assert.equal(
+    tools.command.trim(),
+    'xattr -dr com.apple.quarantine "/Applications/KYROlll"* && open -a "/Applications/KYROlll MANAGER.app"',
+    'the unblock guide carries the exact Terminal command'
+  );
+  assert.equal(tools.overflow, 0, 'the tools view never scrolls sideways');
+  assert.equal(tools.perspective, '1500px', 'the cards sit in a 3D perspective');
+  assert.equal(tools.entrance, 'studioRise', 'the cards animate in');
+
+  // The pointer tilts the card in depth without moving its layout box.
+  const card = page.locator('.studio-card--manager');
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + box.width * .82, box.y + box.height * .18);
+  await page.waitForTimeout(160);
+  const tilt = await page.evaluate(() => {
+    const node = document.querySelector('.studio-card--manager');
+    return {
+      rx: node.style.getPropertyValue('--rx'),
+      ry: node.style.getPropertyValue('--ry'),
+      glow: node.style.getPropertyValue('--glow'),
+      transform: getComputedStyle(node.querySelector('.studio-card__inner')).transform,
+    };
+  });
+  assert.match(tilt.rx, /deg$/, 'the card takes a depth angle');
+  assert.match(tilt.ry, /deg$/, 'the card takes a depth angle on both axes');
+  assert.notEqual(tilt.transform, 'none', 'the card surface is transformed in 3D');
+  assert.equal(tilt.glow, '1', 'the pointer lights the card');
+
+  // The plug-in CTA sweeps the MANAGER rows in OS order and never moves the page.
+  const jump = page.locator('[data-studio-jump]');
+  await jump.scrollIntoViewIfNeeded();
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  await jump.click();
+  await page.waitForTimeout(90);
+  const sweepStart = await page.evaluate(() => document.querySelectorAll('.studio-dl.is-swept').length);
+  assert.equal(sweepStart, 1, 'the sweep lights the first download row alone');
+  assert.equal(await page.evaluate(() => window.scrollY), scrollBefore,
+    'the CTA sweeps in place and never jumps the page');
+  await page.waitForTimeout(220);
+  const sweepSecond = await page.evaluate(() => [...document.querySelectorAll('.studio-dl')]
+    .map((row) => row.classList.contains('is-swept')));
+  assert.deepEqual(sweepSecond, [true, true, false], 'the sweep advances to the second row');
+  await page.waitForTimeout(260);
+  const sweepThird = await page.evaluate(() => [...document.querySelectorAll('.studio-dl')]
+    .map((row) => row.classList.contains('is-swept')));
+  assert.deepEqual(sweepThird, [true, true, true], 'the sweep reaches the Windows row');
+  await page.waitForTimeout(900);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.studio-dl.is-swept').length), 0,
+    'the sweep settles back to rest');
+
+  // A download row wears the turning flower while the transfer is handed over.
+  const appleRow = page.locator('[data-studio-download="macArm64"]');
+  await appleRow.click();
+  await page.waitForTimeout(120);
+  const loading = await page.evaluate(() => {
+    const row = document.querySelector('[data-studio-download="macArm64"]');
+    const mark = row.querySelector('.studio-dl__load');
+    return {
+      busy: row.classList.contains('is-downloading'),
+      ariaBusy: row.getAttribute('aria-busy'),
+      display: getComputedStyle(mark).display,
+      animation: getComputedStyle(mark).animationName,
+      mark: mark.querySelector('img')?.getAttribute('src'),
+    };
+  });
+  assert.equal(loading.busy, true, 'the clicked row shows the download mark');
+  assert.equal(loading.ariaBusy, 'true', 'the row reports the transfer as busy');
+  assert.equal(loading.display, 'grid', 'the flower replaces the platform glyph');
+  assert.equal(loading.animation, 'studioFlowerSpin', 'the flower turns while the file is handed over');
+  assert.match(loading.mark, /assets\/kyrolll-flower-rest\.png/, 'the mark is the brand flower');
+  await page.waitForTimeout(1150);
+  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').classList.contains('is-downloading')), false,
+    'the row settles once the download has been triggered');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').hasAttribute('aria-busy')), false,
+    'the busy state is released');
+
+  // The copy control hands over the exact bytes and confirms visually.
+  await page.locator('[data-studio-copy]').click();
+  await page.waitForTimeout(120);
+  const copied = await page.evaluate(async () => ({
+    label: document.querySelector('[data-studio-copy-label]').textContent,
+    status: document.querySelector('[data-studio-copy-status]').textContent,
+    clipboard: await navigator.clipboard.readText(),
+  }));
+  assert.equal(copied.label, 'COPIED', 'the button confirms the copy');
+  assert.match(copied.status, /COPIED TO CLIPBOARD/, 'the status line confirms the copy');
+  assert.equal(copied.clipboard, tools.command.trim(), 'the clipboard holds the exact command');
+
+  // Reduced motion keeps the cards at rest and never starts the pointer tilt.
+  const reducedContext = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: 'reduce',
+  });
+  const reducedPage = await reducedContext.newPage();
+  await stubStudioNetwork(reducedPage);
+  await reducedPage.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
+  await reducedPage.waitForSelector('#yx-tools:not([hidden])');
+  const reducedBox = await reducedPage.locator('.studio-card').first().boundingBox();
+  await reducedPage.mouse.move(reducedBox.x + reducedBox.width * .8, reducedBox.y + reducedBox.height * .2);
+  await reducedPage.waitForTimeout(160);
+  const reduced = await reducedPage.evaluate(() => ({
+    entrance: getComputedStyle(document.querySelector('.studio-card')).animationName,
+    transition: getComputedStyle(document.querySelector('.studio-card__inner')).transitionDuration,
+    rx: document.querySelector('.studio-card').style.getPropertyValue('--rx'),
+    meter: getComputedStyle(document.querySelector('.studio-console__meter span')).animationName,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  await reducedPage.locator('[data-studio-jump]').click();
+  await reducedPage.waitForTimeout(420);
+  assert.equal(await reducedPage.evaluate(() => document.querySelectorAll('.studio-dl.is-swept').length), 0,
+    'reduced motion skips the download sweep');
+  await reducedPage.locator('[data-studio-download="macArm64"]').click();
+  await reducedPage.waitForTimeout(90);
+  const reducedMark = await reducedPage.evaluate(() => {
+    const row = document.querySelector('[data-studio-download="macArm64"]');
+    return {
+      busy: row.classList.contains('is-downloading'),
+      animation: getComputedStyle(row.querySelector('.studio-dl__load')).animationName,
+    };
+  });
+  assert.equal(reducedMark.busy, true, 'reduced motion still marks the clicked row');
+  assert.equal(reducedMark.animation, 'none', 'reduced motion holds the flower still');
+  await reducedPage.waitForTimeout(500);
+  assert.equal(await reducedPage.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').classList.contains('is-downloading')), false,
+    'the reduced-motion mark settles cleanly');
+  assert.equal(reduced.entrance, 'none', 'reduced motion skips the entrance animation');
+  assert.equal(reduced.transition, '0s', 'reduced motion removes the tilt transition');
+  assert.equal(reduced.rx, '', 'reduced motion never writes a tilt angle');
+  assert.equal(reduced.meter, 'none', 'the console meter holds still under reduced motion');
+  assert.equal(reduced.overflow, 0, 'reduced motion keeps the layout contained');
+
+  // A phone fits the whole tools view without sideways scroll.
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const phonePage = await phoneContext.newPage();
+  await phonePage.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
+  await phonePage.waitForSelector('#yx-tools:not([hidden])');
+  const phone = await phonePage.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    columns: getComputedStyle(document.querySelector('.yx-tools__grid')).gridTemplateColumns.split(' ').length,
+    nav: document.querySelector('.site-nav').getBoundingClientRect(),
+    command: document.querySelector('.studio-command').getBoundingClientRect(),
+  }));
+  assert.equal(phone.overflow, 0, 'the tools view never scrolls sideways on a phone');
+  assert.equal(phone.columns, 1, 'the showcase stacks to one column on a phone');
+  assert.ok(phone.nav.left >= 0 && phone.nav.right <= 390, 'the category menu stays on screen');
+  assert.ok(phone.command.left >= 0 && phone.command.right <= 390, 'the Terminal command panel fits the phone');
+
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await phoneContext.close();
+  await reducedContext.close();
+  await context.close();
+});
+
+test('the tools catalog adopts a newer GitHub release without a site edit', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({
+      app: { latestVersion: '1.0.16' },
+      plugins: [{ id: 'kyrolll-soul', version: '1.5.0' }],
+    }),
+  }));
+  await page.route('https://api.github.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({
+      tag_name: 'v1.0.17',
+      published_at: '2027-01-05T10:00:00Z',
+      assets: [
+        {
+          name: 'KYROlll-MANAGER-1.0.17-arm64.dmg',
+          size: 128000000,
+          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.17/KYROlll-MANAGER-1.0.17-arm64.dmg',
+        },
+        {
+          name: 'KYROlll-MANAGER-1.0.17-x64.dmg',
+          size: 133000000,
+          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.17/KYROlll-MANAGER-1.0.17-x64.dmg',
+        },
+        {
+          name: 'KYROlll-MANAGER-Setup-1.0.17.exe',
+          size: 118000000,
+          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.17/KYROlll-MANAGER-Setup-1.0.17.exe',
+        },
+      ],
+    }),
+  }));
+  await page.route('https://github.com/**', (route) => route.fulfill({
+    status: 200,
+    headers: { 'content-disposition': 'attachment; filename="KYROlll-MANAGER-1.0.17.exe"' },
+    body: 'test',
+  }));
+  await page.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#yx-tools:not([hidden])');
+  await page.waitForFunction(() => document.querySelector('[data-studio-version]').textContent === '1.0.17');
+
+  const synced = await page.evaluate(() => ({
+    versions: [...document.querySelectorAll('[data-studio-version]')].map((node) => node.textContent),
+    plugin: document.querySelector('[data-studio-plugin-version]').textContent,
+    released: document.querySelector('[data-studio-released]').textContent,
+    sizes: [...document.querySelectorAll('[data-studio-size]')].map((node) => node.textContent),
+    files: [...document.querySelectorAll('[data-studio-download]')].map((row) => row.getAttribute('data-studio-file')),
+  }));
+  assert.deepEqual(synced.versions, ['1.0.17', '1.0.17', '1.0.17'],
+    'a newer release raises every app version');
+  assert.equal(synced.plugin, '1.5.0', 'the repo catalog raises the plug-in version independently');
+  assert.equal(synced.released, '05 JAN 2027', 'the release date follows the GitHub release');
+  assert.deepEqual(synced.sizes, ['128 MB', '133 MB', '118 MB'],
+    'file sizes follow the release assets');
+  assert.deepEqual(synced.files, [
+    'KYROlll-MANAGER-1.0.17-arm64.dmg',
+    'KYROlll-MANAGER-1.0.17-x64.dmg',
+    'KYROlll-MANAGER-Setup-1.0.17.exe',
+  ], 'the row file names follow the release assets');
+
+  const target = await page.evaluate(() => {
+    document.querySelector('[data-studio-download="win"]').click();
+    return document.querySelector('.studio-dl-frame')?.getAttribute('src');
+  });
+  assert.match(target, /releases\/download\/v1\.0\.17\/KYROlll-MANAGER-Setup-1\.0\.17\.exe$/,
+    'the download button targets the newer release asset');
 
   for (const failure of errors) assert.fail(`page error: ${failure}`);
   await context.close();
