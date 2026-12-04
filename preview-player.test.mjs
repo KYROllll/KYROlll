@@ -280,24 +280,34 @@ test("the exclusive license claims the beat globally and retires its public leas
   assert.match(page, /exclusive-lock__stamp/, "the download page's secured archive carries the same flower seal");
 });
 
-test("the old local-only register is retired and a local reset reopens the beat", () => {
+test("the old local-only register is retired and no client-side unlock helper is exposed", () => {
   const stale = new Map();
   stale.set("kyrolll_exclusive_claims", JSON.stringify({
     version: 1,
     buyerId: "buyer-old",
     claims: { adll: { at: "2026-11-02T19:00:00.000Z", ownerId: "buyer-old" } },
   }));
-  const retired = catalogContextFor(stale).window.KYROlll_HELPERS;
+  const retiredContext = catalogContextFor(stale);
+  const retired = retiredContext.window.KYROlll_HELPERS;
   assert.equal(retired.isExclusiveLocked("adll"), false, "the version-1 test claim is retired");
   assert.equal(retired.isExclusiveOwned("adll"), false, "the old buyer marker is retired too");
   assert.equal(stale.has("kyrolll_exclusive_claims"), false, "the stale local register is removed");
 
   const storage = new Map();
-  const helpers = catalogContextFor(storage).window.KYROlll_HELPERS;
+  const context = catalogContextFor(storage);
+  const helpers = context.window.KYROlll_HELPERS;
   assert.equal(helpers.lockExclusive("adll"), true);
   assert.equal(helpers.isExclusiveLocked("adll"), true);
-  assert.equal(helpers.resetExclusiveClaims(), true, "the developer reset clears this browser's cache");
-  assert.equal(helpers.isExclusiveLocked("adll"), false, "the beat is open again after a reset");
+  // A claim can only be released store-wide through the GitHub Action's
+  // `reset` input. Nothing in the browser can reopen or unclaim a beat.
+  for (const name of [
+    "releaseExclusiveClaim", "resetExclusiveClaim", "reopenBeat",
+    "releaseBeat", "unlockBeat", "clearExclusiveClaim", "resetExclusiveClaims",
+  ]) {
+    assert.equal(helpers[name], undefined, `${name} is not exposed to visitors`);
+  }
+  assert.equal(context.window.KYROlll_DEV, undefined, "no developer unlock shortcuts are exposed");
+  assert.equal(helpers.isExclusiveLocked("adll"), true, "the beat stays claimed in the browser");
 });
 
 test("every beat is audited for one uniform license, package set and secured lock state", () => {

@@ -919,9 +919,8 @@ payment gateway.
   Enable it for a manual cross-device test with `?globalsync=1` (optionally
   `&claimstopic=<throwaway topic>`), or set
   `window.KYROlll_EXCLUSIVE_SYNC = { enabled: true, topic: "…" }` before `catalog.js` loads.
-  `KYROlll_HELPERS.syncExclusiveClaims()` and ``.resetExclusiveClaims()` are exposed for
-  diagnostics and tests; the latter only clears the local cache/outbox (the authoritative reset
-  is the Action's `reset` input).
+  `KYROlll_HELPERS.syncExclusiveClaims()` is exposed for diagnostics. There is deliberately no
+  browser-callable unlock/reset helper: only the Action's `reset` input reopens a beat.
   **The claimed card's download area is a signature badge, not a disabled button.** The action
   slot renders `.exclusive-badge` — a hairline plate with a small captured-flower mark
   (`assets/kyrolll-flower-rest.png`, no ring or tile), a silver `PRIVATE MASTER // YOURS` kicker
@@ -1430,8 +1429,7 @@ Reopening a test beat store-wide is the GitHub Action, not a local edit: run
 **Actions → Sync exclusive claims → Run workflow** with `reset` ticked (or, from a checkout,
 `node scripts/sync-exclusive-claims.mjs --reset` and commit `data/exclusive-claims.json`). That
 bumps the seed generation, so every browser ignores its cached claim and every older bus message
-on the next seed fetch. A purely local reset is `KYROlll_HELPERS.resetExclusiveClaims()`, which
-only clears the cache/outbox. To exercise the live bus on `localhost`, load the store with
+on the next seed fetch. There is no client-side unlock path. To exercise the live bus on `localhost`, load the store with
 `?globalsync=1` (and a throwaway `&claimstopic=…`), or set
 `window.KYROlll_EXCLUSIVE_SYNC = { enabled: true, topic: "…" }` before `catalog.js` runs.
 
