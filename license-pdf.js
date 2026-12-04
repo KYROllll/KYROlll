@@ -62,7 +62,7 @@
 (function () {
   "use strict";
 
-  const FLOWER_SRC = "assets/kyrolll-flower-rest.png?v=3";
+  const FLOWER_SRC = "assets/kyrolll-flower-label.png?v=1";
   const SERIAL_PREFIX = "KYRO";
   const SUPPORT_EMAIL = "kyrolll00@gmail.com";
   const STORE_URL = "WWW.KYROLLL.STORE";
@@ -197,6 +197,18 @@
           ctx.fillStyle = "#0b0b0b";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(image, 0, 0);
+          /* Flatten the mark onto the field: any near-black background pixel is
+             snapped to the page's own #0B0B0B so the flat logo floats instead of
+             carrying a shaded square behind it. */
+          try {
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const px = data.data;
+            for (let i = 0; i < px.length; i += 4) {
+              const lum = (px[i] + px[i + 1] + px[i + 2]) / 3;
+              if (lum < 40) { px[i] = 11; px[i + 1] = 11; px[i + 2] = 11; }
+            }
+            ctx.putImageData(data, 0, 0);
+          } catch (err) { /* leave as drawn if the canvas is tainted */ }
           const base64 = canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
           const binary = atob(base64);
           const bytes = new Uint8Array(binary.length);

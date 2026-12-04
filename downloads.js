@@ -79,7 +79,46 @@
     const query = "dl=1" + (name ? "&name=" + encodeURIComponent(name) : "");
     return file + (file.indexOf("?") === -1 ? "?" : "&") + query;
   }
+  function isCrossOrigin(url) {
+    try { return new URL(url, location.href).origin !== location.origin; }
+    catch (err) { return true; }
+  }
+  /* Cross-origin assets (the GitHub Release hand-overs) cannot honour the
+     `download` attribute, so the browser would otherwise save them under the
+     release's own filename (e.g. `steam.wav`). Pull the bytes through an
+     opaque fetch and save the blob under the exact studio name shown in the UI,
+     falling back to the direct link if the fetch is blocked. */
   function triggerDownload(href, name) {
+    if (name && isCrossOrigin(href)) {
+      try {
+        fetch(href, { mode: "no-cors" })
+          .then((res) => res.blob())
+          .then((blob) => {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = name;
+            link.rel = "noopener noreferrer";
+            link.style.display = "none";
+            document.body.appendChild(link);
+            try { link.click(); } catch (err) { /* ignore */ }
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          })
+          .catch(() => {
+            const link = document.createElement("a");
+            link.href = href;
+            if (name) link.download = name;
+            link.rel = "noopener noreferrer";
+            link.target = "_self";
+            link.style.display = "none";
+            document.body.appendChild(link);
+            try { link.click(); } catch (err) { /* ignore */ }
+            link.remove();
+          });
+        return;
+      } catch (err) { /* fall through to the direct link */ }
+    }
     const link = document.createElement("a");
     link.href = downloadHref(href, name);
     if (name) link.download = name;
