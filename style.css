@@ -4998,11 +4998,14 @@ html { --yx-header-h: 64px; }
   transition: color .2s ease;
 }
 .site-header__support:hover { color: #fff; }
+/* The brand mark is the supplied logo: a solid white flower on black. Its
+   artwork is tight-cropped and keyed to pure white, so it reads at 26px where
+   the old shaded render washed out; the glow only separates it from the bar. */
 .site-header__flower {
   flex: none;
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
 }
 .site-header__flower img {
   display: block;
@@ -5010,7 +5013,7 @@ html { --yx-header-h: 64px; }
   height: 100%;
   object-fit: contain;
   animation: yxFlowerSpin 16s linear infinite;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, .22));
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, .34));
   will-change: transform;
 }
 @keyframes yxFlowerSpin { to { transform: rotate(360deg); } }
@@ -6433,7 +6436,7 @@ html { --yx-header-h: 64px; }
     row-gap: 0;
   }
   .site-brand { font-size: 13px; }
-  .site-header__flower { width: 20px; height: 20px; }
+  .site-header__flower { width: 22px; height: 22px; }
   .site-nav {
     grid-column: 1 / -1;
     grid-row: 2;

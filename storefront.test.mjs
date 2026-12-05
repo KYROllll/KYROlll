@@ -186,7 +186,7 @@ test('the home is a solid black compact grid with the category menu', async () =
   assert.equal(locked.cards, 0, 'no artwork card and no placeholder is rendered');
   assert.equal(locked.artLinks, 0, 'the artwork category is gone from the top navigation');
   assert.equal(locked.apparelLinks, 0, 'the apparel category is gone from the top navigation');
-  assert.match(home.flower.src, /kyrolll-flower-rest\.png/, 'the header wears the flower mark');
+  assert.match(home.flower.src, /kyrolll-logo\.png/, 'the header wears the brand logo');
   assert(home.flower.box.right > 1300, 'the flower sits in the top-right corner');
   assert(home.flower.box.width <= 26, 'the header flower stays a small mark');
   assert.equal(home.flower.animation, 'yxFlowerSpin', 'the header flower turns');

@@ -248,8 +248,9 @@ and swap its `3000-` prefix for `9099-`. Delete the throwaway page afterwards.
 that is still fetching — the archive grid's `.yx-card__media`, the focused/zoom view's
 `.yx-focus__art`, and the legacy `.catalog-tile__art` / `.beat-detail__artwork` —
 gets a `.flower-spinner`: the captured resting render, `assets/kyrolll-flower-rest.png`,
-the same mark as the top-right header flower, centred on a pure `#000000` plate with the
-cover itself held at `opacity: 0` until it is decoded. The audio player answers the same
+centred on a pure `#000000` plate with the cover itself held at `opacity: 0` until it is
+decoded. (The header's own mark is the supplied flat logo, `assets/kyrolll-logo.png` —
+the same flower, tight-cropped and pure white; the spinner keeps the shaded render.) The audio player answers the same
 wait through CSS alone: `.beat-preview[data-state="loading"]` hides the play glyph and
 paints the same render inside `.beat-preview__toggle::after`.
 
@@ -617,11 +618,13 @@ mark is the spinning flower in the header.
   because those are glass-card views rather than the flush archive. The
   `brand-design`/`storefront` tests measure both halves (the bar's position and
   the zero gap between its bottom edge and the first line of the catalog).
-- **Header flower.** `.site-header__end` carries the captured flower
-  (`assets/kyrolll-flower-rest.png`, a 2D print) at the top-right on every page —
-  home, beat route, download and support — turning on `yxFlowerSpin` (16s linear),
-  frozen under `prefers-reduced-motion`. It is the site's only flower mark; the
-  focus view adds none.
+- **Header logo.** `.site-header__end` carries the supplied flat brand mark
+  (`assets/kyrolll-logo.png`, a 2D print: the solid white flower with the `<<`
+  centre, transparent, tight-cropped) at the top-right on every page — home, beat
+  route, download and support — turning on `yxFlowerSpin` (16s linear), frozen under
+  `prefers-reduced-motion`. The tab icon (`assets/favicon-32.png`) and iOS icon
+  (`assets/apple-touch-icon.png`) are the same artwork on its own black plate. It is
+  the site's only header mark; the focus view adds none.
 - **The artwork collection.** `ARTWORK` swaps the beats grid for `#yx-artwork`
   in place (`?view=artwork`, `history.pushState`; `FREE BEATS` swaps back). The
   register ships **empty**, so the gallery is hidden, its section absent and the

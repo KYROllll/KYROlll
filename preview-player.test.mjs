@@ -472,7 +472,7 @@ test("every beat is pressed from its own cover, and the beat page keeps a sticky
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
   assert.match(html, /id="all-beats-link"[^>]*aria-label="Back to all beats"/, "the beat page carries a labelled ALL BEATS control");
   assert.doesNotMatch(html, /vinyl-palette/, "the retired palette module is no longer loaded");
-  assert.match(html, /class="site-header__flower"[^>]*>[\s\S]{0,160}?kyrolll-flower-rest\.png/, "the site header carries the spinning flower");
+  assert.match(html, /class="site-header__flower"[^>]*>[\s\S]{0,160}?kyrolll-logo\.png/, "the site header carries the brand logo");
   assert.doesNotMatch(html, /class="yx-focus__flower/, "the focused record adds no second flower");
   assert.doesNotMatch(html, /petals\.js|yx-petals/, "the ambient petal canvas is gone");
   assert.doesNotMatch(html, /class="logo-stage"/, "the archive no longer mounts a second WebGL flower");
