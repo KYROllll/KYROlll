@@ -244,9 +244,14 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     toolsDisplay: getComputedStyle(document.querySelector('#yx-tools')).display,
     cards: document.querySelectorAll('.studio-card').length,
     plugin: Boolean(document.querySelector('.studio-card--plugin')),
-    manager: Boolean(document.querySelector('.studio-card--manager')),
-    pluginArt: document.querySelector('.studio-card--plugin img')?.getAttribute('src'),
-    managerArt: document.querySelector('.studio-card--manager .studio-console__icon')?.getAttribute('src'),
+    managerCard: Boolean(document.querySelector('.studio-card--manager')),
+    room: Boolean(document.querySelector('.studio-room')),
+    roomTitle: document.querySelector('.studio-room__title')?.textContent,
+    pluginArt: document.querySelector('.studio-card--plugin .studio-card__plugin-img')?.getAttribute('src'),
+    mediaMark: document.querySelector('.studio-card--plugin .studio-media-load img')?.getAttribute('src'),
+    managerArt: document.querySelector('.studio-room .studio-console__icon')?.getAttribute('src'),
+    buildsHidden: document.querySelector('#studio-builds')?.hidden,
+    buildsToggle: document.querySelector('[data-studio-builds-toggle]')?.getAttribute('aria-expanded'),
     versions: [...document.querySelectorAll('[data-studio-version]')].map((node) => node.textContent),
     pluginVersion: document.querySelector('[data-studio-plugin-version]')?.textContent,
     downloads: [...document.querySelectorAll('[data-studio-download]')].map((row) => ({
@@ -261,7 +266,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     brandTransform: getComputedStyle(document.querySelector('.site-brand')).textTransform,
     brandNoteTransform: getComputedStyle(document.querySelector('.brand-name')).textTransform,
     brandNote: document.querySelector('.studio-card__title .brand-name').textContent,
-    pluginAlt: document.querySelector('.studio-card--plugin img').getAttribute('alt'),
+    pluginAlt: document.querySelector('.studio-card--plugin .studio-card__plugin-img').getAttribute('alt'),
     consoleBrand: document.querySelector('.studio-console__bar span').textContent,
     consoleBrandTransform: getComputedStyle(document.querySelector('.studio-console__bar span')).textTransform,
     command: document.querySelector('[data-studio-command]').textContent,
@@ -275,12 +280,18 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.title, 'STUDIO TOOLS');
   assert.equal(tools.homeDisplay, 'none', 'the beats archive yields to the tools view');
   assert.equal(tools.toolsDisplay, 'block', 'the tools view is the page, not a new route');
-  assert.equal(tools.cards, 2, 'the plug-in and the MANAGER are the two showcase cards');
+  assert.equal(tools.cards, 1, 'only the plug-in is a showcase card in the top preview area');
   assert.equal(tools.plugin, true);
-  assert.equal(tools.manager, true);
+  assert.equal(tools.managerCard, false, 'the desktop app is no longer a second showcase card');
+  assert.equal(tools.room, true, 'the MANAGER keeps its control-room section below');
+  assert.equal(tools.roomTitle, 'KYROlll MANAGER', 'the control room is the MANAGER section');
   assert.match(tools.pluginArt, /assets\/studio\/kyrolll-soul-plugin\.webp/, 'the plug-in wears its real faceplate');
-  assert.match(tools.managerArt, /assets\/studio\/kyrolll-manager-icon\.webp/, 'the MANAGER card carries the app mark');
-  assert.deepEqual(tools.versions, ['1.0.16', '1.0.16', '1.0.16'], 'the release number comes from catalog.json');
+  assert.match(tools.mediaMark, /assets\/kyrolll-logo-original\.png/, 'a loading faceplate holds the original flat mark');
+  assert.match(tools.managerArt, /assets\/studio\/kyrolll-manager-icon\.webp/, 'the control room carries the app mark');
+  assert.equal(tools.buildsHidden, true, 'the all-builds card starts closed');
+  assert.equal(tools.buildsToggle, 'false', 'the CTA reports the card as closed');
+  assert.ok(tools.versions.length > 0 && tools.versions.every((version) => version === '1.0.16'),
+    'every release number comes from catalog.json');
   assert.equal(tools.pluginVersion, '1.4.2', 'the plug-in version comes from catalog.json');
   assert.deepEqual(tools.downloads.map((item) => item.key), ['macArm64', 'macIntel', 'win']);
   assert.deepEqual(tools.downloads.map((item) => item.tag), ['BUTTON', 'BUTTON', 'BUTTON'],
@@ -308,12 +319,12 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.entrance, 'studioRise', 'the cards animate in');
 
   // The pointer tilts the card in depth without moving its layout box.
-  const card = page.locator('.studio-card--manager');
+  const card = page.locator('.studio-card--plugin');
   const box = await card.boundingBox();
   await page.mouse.move(box.x + box.width * .82, box.y + box.height * .18);
   await page.waitForTimeout(160);
   const tilt = await page.evaluate(() => {
-    const node = document.querySelector('.studio-card--manager');
+    const node = document.querySelector('.studio-card--plugin');
     return {
       rx: node.style.getPropertyValue('--rx'),
       ry: node.style.getPropertyValue('--ry'),
@@ -326,27 +337,62 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.notEqual(tilt.transform, 'none', 'the card surface is transformed in 3D');
   assert.equal(tilt.glow, '1', 'the pointer lights the card');
 
-  // The plug-in CTA sweeps the MANAGER rows in OS order and never moves the page.
-  const jump = page.locator('[data-studio-jump]');
+  // The plug-in CTA opens the interactive all-builds card.
+  const jump = page.locator('[data-studio-builds-toggle]');
   await jump.scrollIntoViewIfNeeded();
-  const scrollBefore = await page.evaluate(() => window.scrollY);
   await jump.click();
-  await page.waitForTimeout(90);
-  const sweepStart = await page.evaluate(() => document.querySelectorAll('.studio-dl.is-swept').length);
-  assert.equal(sweepStart, 1, 'the sweep lights the first download row alone');
-  assert.equal(await page.evaluate(() => window.scrollY), scrollBefore,
-    'the CTA sweeps in place and never jumps the page');
-  await page.waitForTimeout(220);
-  const sweepSecond = await page.evaluate(() => [...document.querySelectorAll('.studio-dl')]
-    .map((row) => row.classList.contains('is-swept')));
-  assert.deepEqual(sweepSecond, [true, true, false], 'the sweep advances to the second row');
-  await page.waitForTimeout(260);
-  const sweepThird = await page.evaluate(() => [...document.querySelectorAll('.studio-dl')]
-    .map((row) => row.classList.contains('is-swept')));
-  assert.deepEqual(sweepThird, [true, true, true], 'the sweep reaches the Windows row');
-  await page.waitForTimeout(900);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.studio-dl.is-swept').length), 0,
-    'the sweep settles back to rest');
+  await page.waitForTimeout(160);
+  const opened = await page.evaluate(() => ({
+    hidden: document.querySelector('#studio-builds').hidden,
+    expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
+    builds: [...document.querySelectorAll('#studio-builds [data-studio-build]')].map((row) => row.getAttribute('data-studio-build')),
+    platforms: [...document.querySelectorAll('#studio-builds .studio-dl__os')].map((node) => node.textContent),
+    version: document.querySelector('#studio-builds [data-studio-version]').textContent,
+    focused: document.activeElement === document.querySelector('[data-studio-builds-close]'),
+    perspective: getComputedStyle(document.querySelector('#studio-builds')).perspective,
+  }));
+  assert.equal(opened.hidden, false, 'the CTA reveals the all-builds card');
+  assert.equal(opened.expanded, 'true', 'the CTA reports the card as open');
+  assert.deepEqual(opened.builds, ['macArm64', 'macIntel', 'win'], 'every build is listed in the card');
+  assert.deepEqual(opened.platforms, ['MACOS', 'MACOS', 'WINDOWS'],
+    'the card lists Apple Silicon, Intel and Windows');
+  assert.equal(opened.version, '1.0.16', 'the card carries the release version');
+  assert.equal(opened.focused, true, 'focus moves to the close control');
+  assert.equal(opened.perspective, '1500px', 'the all-builds card sits in its own 3D perspective');
+
+  // The builds card tilts in depth like the plug-in card.
+  const buildsBox = await page.locator('#studio-builds').boundingBox();
+  await page.mouse.move(buildsBox.x + buildsBox.width * .82, buildsBox.y + buildsBox.height * .18);
+  await page.waitForTimeout(160);
+  const buildTilt = await page.evaluate(() => {
+    const node = document.querySelector('#studio-builds');
+    return {
+      rx: node.style.getPropertyValue('--rx'),
+      ry: node.style.getPropertyValue('--ry'),
+      glow: node.style.getPropertyValue('--glow'),
+      transform: getComputedStyle(node.querySelector('.studio-card__inner')).transform,
+    };
+  });
+  assert.match(buildTilt.rx, /deg$/, 'the builds card takes a depth angle');
+  assert.match(buildTilt.ry, /deg$/, 'the builds card takes a depth angle on both axes');
+  assert.notEqual(buildTilt.transform, 'none', 'the builds card surface is transformed in 3D');
+  assert.equal(buildTilt.glow, '1', 'the pointer lights the builds card');
+
+  // The CTA toggles the card shut and Escape dismisses it too.
+  await jump.click();
+  await page.waitForTimeout(120);
+  assert.equal(await page.evaluate(() => document.querySelector('#studio-builds').hidden), true,
+    'the CTA toggles the card shut');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded')), 'false',
+    'the CTA reports the card as closed');
+  await jump.click();
+  await page.waitForTimeout(160);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
+  assert.equal(await page.evaluate(() => document.querySelector('#studio-builds').hidden), true,
+    'Escape dismisses the builds card');
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('[data-studio-builds-toggle]')), true,
+    'closing returns focus to the CTA');
 
   // A download row wears the turning flower while the transfer is handed over.
   const appleRow = page.locator('[data-studio-download="macArm64"]');
@@ -367,7 +413,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(loading.ariaBusy, 'true', 'the row reports the transfer as busy');
   assert.equal(loading.display, 'grid', 'the flower replaces the platform glyph');
   assert.equal(loading.animation, 'studioFlowerSpin', 'the flower turns while the file is handed over');
-  assert.match(loading.mark, /assets\/kyrolll-flower-rest\.png/, 'the mark is the brand flower');
+  assert.match(loading.mark, /assets\/kyrolll-logo-original\.png/, 'the mark is the original logo artwork');
   await page.waitForTimeout(1150);
   assert.equal(await page.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').classList.contains('is-downloading')), false,
     'the row settles once the download has been triggered');
@@ -405,10 +451,17 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     meter: getComputedStyle(document.querySelector('.studio-console__meter span')).animationName,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
   }));
-  await reducedPage.locator('[data-studio-jump]').click();
+  await reducedPage.locator('[data-studio-builds-toggle]').click();
   await reducedPage.waitForTimeout(420);
-  assert.equal(await reducedPage.evaluate(() => document.querySelectorAll('.studio-dl.is-swept').length), 0,
-    'reduced motion skips the download sweep');
+  const reducedBuilds = await reducedPage.evaluate(() => ({
+    hidden: document.querySelector('#studio-builds').hidden,
+    animation: getComputedStyle(document.querySelector('#studio-builds .studio-card__inner')).animationName,
+    rx: document.querySelector('#studio-builds').style.getPropertyValue('--rx'),
+  }));
+  assert.equal(reducedBuilds.hidden, false, 'reduced motion still opens the builds card');
+  assert.equal(reducedBuilds.animation, 'none', 'the card reveals without animation under reduced motion');
+  assert.equal(reducedBuilds.rx, '', 'reduced motion never tilts the builds card');
+  await reducedPage.waitForTimeout(120);
   await reducedPage.locator('[data-studio-download="macArm64"]').click();
   await reducedPage.waitForTimeout(90);
   const reducedMark = await reducedPage.evaluate(() => {
@@ -507,12 +560,12 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     sizes: [...document.querySelectorAll('[data-studio-size]')].map((node) => node.textContent),
     files: [...document.querySelectorAll('[data-studio-download]')].map((row) => row.getAttribute('data-studio-file')),
   }));
-  assert.deepEqual(synced.versions, ['1.0.17', '1.0.17', '1.0.17'],
+  assert.ok(synced.versions.length > 0 && synced.versions.every((version) => version === '1.0.17'),
     'a newer release raises every app version');
   assert.equal(synced.plugin, '1.5.0', 'the repo catalog raises the plug-in version independently');
   assert.equal(synced.released, '05 JAN 2027', 'the release date follows the GitHub release');
-  assert.deepEqual(synced.sizes, ['128 MB', '133 MB', '118 MB'],
-    'file sizes follow the release assets');
+  assert.deepEqual(synced.sizes, ['128 MB', '133 MB', '118 MB', '128 MB', '133 MB', '118 MB'],
+    'file sizes follow the release assets on both download surfaces');
   assert.deepEqual(synced.files, [
     'KYROlll-MANAGER-1.0.17-arm64.dmg',
     'KYROlll-MANAGER-1.0.17-x64.dmg',
@@ -1336,7 +1389,7 @@ test('a cover turns the brand flower on pure black until its art arrives, then f
   assert.equal(loading.plate, 'rgb(0, 0, 0)', 'the indicator sits on a pure black plate');
   assert.equal(loading.imgOpacity, 0, 'the unpainted cover stays hidden beneath the flower');
   assert.equal(loading.animation, 'flowerSpinnerTurn', 'the flower turns while the cover loads');
-  assert.match(loading.icon, /kyrolll-flower-rest\.png/, 'the indicator is the header emblem render');
+  assert.match(loading.icon, /kyrolll-logo-original\.png/, 'the indicator is the original flat logo mark');
   assert(loading.centerX >= -1 && loading.centerX <= 1, 'the flower is centred horizontally on the cover');
   assert(loading.centerY >= -1 && loading.centerY <= 1, 'the flower is centred vertically on the cover');
   assert.equal(loading.flowerSmall, true, 'the flower stays a quiet mark, not a full-bleed image');
@@ -1387,7 +1440,7 @@ test('the focused cover also waits behind the branded flower on a cold deep link
   assert.equal(loading.plate, 'rgb(0, 0, 0)', 'the focused placeholder is pure black');
   assert.equal(loading.imgOpacity, 0, 'the cold focused cover stays hidden until it is decoded');
   assert.equal(loading.animation, 'flowerSpinnerTurn', 'the focused flower turns while it waits');
-  assert.match(loading.icon, /kyrolll-flower-rest\.png/, 'the focused indicator is the header emblem render');
+  assert.match(loading.icon, /kyrolll-logo-original\.png/, 'the focused indicator is the original flat logo mark');
 
   release();
   await page.waitForFunction(() => document.querySelector('.yx-focus__art')?.classList.contains('is-loaded'));

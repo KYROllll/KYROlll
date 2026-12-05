@@ -3999,11 +3999,14 @@ html.preloader-armed { overflow-y: hidden; }
 }
 
 /* ---------- Branded flower loading indicator ------------------------------ */
-/* Every beat cover and every beat's audio preview reports "loading" with the
-   official flower turning in three dimensions — the same captured render the
-   hero hands off from, so a wait reads as the brand instead of a grey blank.
+/* Every beat cover, every beat's audio preview and the studio plug-in's
+   faceplate report "loading" with the original flat brand mark turning — the
+   supplied logo artwork itself (assets/kyrolll-logo-original.png), not a
+   shaded render, so a wait reads as the brand instead of a grey blank.
    `.flower-spinner` is inserted by flower-spinner.js only while an image is
-   actually fetching; a settled card carries no indicator and no animation. */
+   actually fetching; a settled card carries no indicator and no animation.
+   The mark is a flat print: no glass, no frost, no blur and no shadow — a
+   clean white logo on the page's own black field. */
 .catalog-tile__art,
 .beat-detail__artwork,
 .yx-card__media,
@@ -4034,22 +4037,15 @@ html.preloader-armed { overflow-y: hidden; }
   position: relative;
   width: clamp(46px, 28%, 104px);
   aspect-ratio: 1;
-  background: url("assets/kyrolll-flower-rest.png?v=5") center / contain no-repeat;
-  filter: drop-shadow(0 0 16px rgba(255, 255, 255, .28));
-  transform-style: preserve-3d;
-  backface-visibility: visible;
+  background: url("assets/kyrolll-logo-original.png?v=1") center / contain no-repeat;
   will-change: transform;
   animation: flowerSpinnerTurn 3s linear infinite;
 }
-/* A full Y-axis flip renders the still render edge-on twice a turn — a white
-   sliver, which reads as a glitch rather than a flower. The turn is therefore a
-   continuous in-plane rotation carrying a gentle rocking Y tilt: the flower stays
-   whole at every frame, the perspective keeps it reading as a solid object, and
-   the motion is the same turntable the vinyl labels ride. */
+/* A clean in-plane turn of the flat mark. No 3D flip, no perspective and no
+   glow: the logo stays whole and sharp at every frame. */
 @keyframes flowerSpinnerTurn {
-  from { transform: perspective(620px) rotateX(14deg) rotateY(-16deg) rotateZ(0deg); }
-  50% { transform: perspective(620px) rotateX(14deg) rotateY(16deg) rotateZ(180deg); }
-  to { transform: perspective(620px) rotateX(14deg) rotateY(-16deg) rotateZ(360deg); }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* The audio preview's own control wears the same indicator while a tap is
@@ -4064,13 +4060,10 @@ html.preloader-armed { overflow-y: hidden; }
   position: absolute;
   inset: 9px;
   border-radius: 50%;
-  background: url("assets/kyrolll-flower-rest.png?v=5") center / contain no-repeat;
-  filter: drop-shadow(0 0 7px rgba(255, 255, 255, .34));
+  background: url("assets/kyrolll-logo-original.png?v=1") center / contain no-repeat;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
   transition: opacity .18s ease;
 }
 .beat-preview[data-state="loading"] .beat-preview__toggle {
@@ -5728,10 +5721,13 @@ html { --yx-header-h: 64px; }
 /* The plugin and the MANAGER are the only product surfaces on the store. The
    chrome stays black / white / silver; the plug-in faceplate is product art and
    keeps its own colour, exactly like a beat cover. */
+/* Only the plug-in lives in the showcase row. The MANAGER is the control-room
+   section below it, and the all-builds card opens from the plug-in's CTA. */
 .yx-tools__head { max-width: 1180px; }
 .yx-tools__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 660px);
+  justify-content: center;
   align-items: start;
   gap: clamp(18px, 2.4vw, 32px);
   max-width: 1180px;
@@ -5745,7 +5741,6 @@ html { --yx-header-h: 64px; }
   translate: 0 26px;
   animation: studioRise .9s cubic-bezier(.16, 1, .3, 1) forwards;
 }
-.studio-card:nth-child(2) { animation-delay: .12s; }
 /* The plug-in CTA jumps down to the MANAGER card, so the fixed category bar
    must not cover the card it lands on. */
 #studio-manager-card { scroll-margin-top: calc(var(--yx-header-h, 64px) + 18px); }
@@ -5817,7 +5812,7 @@ html { --yx-header-h: 64px; }
   background:
     radial-gradient(90% 80% at 50% 15%, #1a1a1a 0%, #070707 58%, #000 100%);
 }
-.studio-card__visual--plugin img {
+.studio-card__visual--plugin .studio-card__plugin-img {
   position: absolute;
   inset: 0;
   display: block;
@@ -5825,7 +5820,28 @@ html { --yx-header-h: 64px; }
   height: 100%;
   padding: clamp(16px, 2.2vw, 28px);
   object-fit: contain;
+  transition: opacity .42s ease;
 }
+/* While the faceplate is still fetching the frame holds the original flat mark,
+   turning cleanly on the black field — the same logo, no glass and no glow. */
+.studio-media-load {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #000;
+  pointer-events: none;
+  transition: opacity .42s ease;
+}
+.studio-media-load img {
+  display: block;
+  width: clamp(56px, 18%, 108px);
+  height: auto;
+  animation: flowerSpinnerTurn 3s linear infinite;
+}
+.js .studio-card__visual--plugin:not(.is-loaded) .studio-card__plugin-img { opacity: 0; }
+.studio-card__visual--plugin.is-loaded .studio-media-load { opacity: 0; }
 .studio-card__reflection {
   position: absolute;
   right: 12%;
@@ -5834,12 +5850,6 @@ html { --yx-header-h: 64px; }
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent);
   opacity: .5;
-}
-.studio-card__visual--manager {
-  aspect-ratio: 1 / .82;
-  padding: clamp(16px, 2.4vw, 30px);
-  background:
-    radial-gradient(100% 100% at 50% 0%, #191919 0%, #070707 56%, #000 100%);
 }
 .studio-console {
   width: 100%;
@@ -6013,6 +6023,101 @@ html { --yx-header-h: 64px; }
   mix-blend-mode: screen;
   transition: opacity .4s ease;
 }
+/* ---------- the all-builds card (opened by the plug-in CTA) --------------- */
+/* One interactive 3D card that gathers every MANAGER build and the current
+   release number. It is hidden until the CTA asks for it, then revealed in its
+   own perspective so the pointer tilt reads as depth. */
+.studio-builds {
+  max-width: 640px;
+  margin: clamp(22px, 3vw, 36px) auto 0;
+  perspective: 1500px;
+  scroll-margin-top: calc(var(--yx-header-h, 64px) + 18px);
+}
+.studio-builds[hidden] { display: none; }
+.studio-builds .studio-card__inner {
+  animation: studioBuildsIn .42s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes studioBuildsIn {
+  from { opacity: 0; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.studio-builds__body { padding: clamp(18px, 2.4vw, 28px); }
+.studio-builds__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+.studio-builds__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #1d1d1d;
+}
+.studio-builds__foot .studio-card__note { margin: 0; }
+.studio-builds__close {
+  flex: none;
+  padding: 10px 14px;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 8px;
+  letter-spacing: .18em;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.studio-builds__close:hover,
+.studio-builds__close:focus-visible { background: #fff; color: #000; }
+
+/* ---------- the MANAGER control room -------------------------------------- */
+/* The desktop app is not a second showcase card: it is its own control-room
+   section with the console schematic and the download rows. */
+.studio-room {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(20px, 3vw, 44px);
+  max-width: 1180px;
+  margin: clamp(30px, 4vw, 54px) auto 0;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid #242424;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .03), transparent 46%),
+    #040404;
+  scroll-margin-top: calc(var(--yx-header-h, 64px) + 24px);
+}
+.studio-room__head { grid-column: 1; }
+.studio-room__console { grid-column: 1; align-self: end; }
+.studio-room__body { grid-column: 2; grid-row: 1 / span 2; }
+.studio-room__kicker {
+  color: #6a6a6a;
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+.studio-room__kicker span { color: #3a3a3a; margin: 0 5px; }
+.studio-room__title {
+  margin: 14px 0;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 700;
+  line-height: .92;
+  letter-spacing: -.02em;
+}
+.studio-room__title .brand-name { letter-spacing: -.01em; }
+.studio-room__tagline {
+  max-width: 46ch;
+  color: #8a8a8a;
+  font-size: 8px;
+  line-height: 2;
+  letter-spacing: .12em;
+}
+.studio-room .studio-console { max-width: 520px; margin-top: clamp(18px, 2.4vw, 28px); }
+.studio-room .studio-features { margin-top: 0; }
+
 .studio-downloads__label {
   margin: 24px 0 10px;
   color: #5c5c5c;
@@ -6077,18 +6182,6 @@ html { --yx-header-h: 64px; }
 .studio-dl:focus-visible {
   border-color: #fff;
   background: rgba(255, 255, 255, .07);
-}
-/* The plug-in CTA's sweep: the three rows light in sequence, one OS at a time,
-   so the eye is pointed at the choice rather than the whole block. */
-.studio-dl.is-swept { animation: studioSweep .56s cubic-bezier(.2, .8, .2, 1); }
-@keyframes studioSweep {
-  0% { border-color: #2d2d2d; background: rgba(255, 255, 255, .02); box-shadow: none; }
-  22% {
-    border-color: #fff;
-    background: rgba(255, 255, 255, .12);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 26px rgba(255, 255, 255, .18);
-  }
-  100% { border-color: #2d2d2d; background: rgba(255, 255, 255, .02); box-shadow: none; }
 }
 /* The detached transfer frame: alive, invisible and out of the layout. */
 .studio-dl-frame {
@@ -6274,12 +6367,13 @@ html { --yx-header-h: 64px; }
 .studio-unblock__note b { color: #fff; font-weight: 400; }
 
 @media (max-width: 980px) {
-  .yx-tools__grid { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  .yx-tools__grid { grid-template-columns: minmax(0, 1fr); max-width: 660px; }
   .studio-unblock { grid-template-columns: minmax(0, 1fr); }
+  .studio-room { grid-template-columns: minmax(0, 1fr); }
+  .studio-room__body { grid-column: 1; grid-row: auto; }
   /* One wide column would make the square visuals enormous; hold them to a
      product-frame ratio and give the console the extra width. */
   .studio-card__visual--plugin { aspect-ratio: 4 / 3; }
-  .studio-card__visual--manager { aspect-ratio: 16 / 10; }
   .studio-console { max-width: 520px; }
 }
 
@@ -6290,11 +6384,12 @@ html { --yx-header-h: 64px; }
   .studio-dl { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; padding: 11px; }
   .studio-dl__os { font-size: 9px; }
   .studio-card__visual--plugin { aspect-ratio: 1 / 1; }
-  .studio-card__visual--manager { aspect-ratio: 4 / 3; }
   .studio-command { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .studio-command__copy { margin: 0 12px 12px; justify-self: start; }
   .studio-command__status { padding: 0 12px 12px; }
   .studio-unblock { padding: 20px 16px; }
+  .studio-room { padding: 20px 16px; }
+  .studio-builds__foot { flex-direction: column; align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6307,12 +6402,13 @@ html { --yx-header-h: 64px; }
   .studio-command__status { transition: none; }
   .studio-console__meter span,
   .studio-console__row.is-live b { animation: none; }
-  .studio-dl.is-swept { animation: none; }
   .studio-dl.is-downloading .studio-dl__load { animation: none; }
+  .studio-builds .studio-card__inner { animation: none; }
+  .studio-media-load img { animation: none; }
 }
 .motion-paused .studio-card { opacity: 1; translate: 0 0; animation: none; }
-.motion-paused .studio-dl.is-swept { animation: none; }
 .motion-paused .studio-dl.is-downloading .studio-dl__load { animation: none; }
+.motion-paused .studio-media-load img { animation-play-state: paused; }
 .motion-paused .studio-console__meter span,
 .motion-paused .studio-console__row.is-live b { animation-play-state: paused; }
 

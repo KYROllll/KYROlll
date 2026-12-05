@@ -357,7 +357,15 @@ function buildGrid() {
   const params = new URLSearchParams(location.search);
   const id = params.get("beat");
   const detail = id !== null;
-  const list = detail ? CATALOG.filter((beat) => beat.id === id || beat.slug === id) : [...CATALOG].sort(byNewest);
+  /* Resolve the route through the shared helper so an old live link works too:
+     GREEN FLESH shipped for a while as `?beat=steam`, and that value lives on
+     as an alias. A plain id/slug match stays as the fallback. */
+  const routed = detail && window.KYROlll_HELPERS && window.KYROlll_HELPERS.beatById
+    ? window.KYROlll_HELPERS.beatById(id)
+    : null;
+  const list = detail
+    ? (routed ? [routed] : CATALOG.filter((beat) => beat.id === id || beat.slug === id))
+    : [...CATALOG].sort(byNewest);
   const nextCards = document.createDocumentFragment();
   document.documentElement.classList.toggle("beat-page", detail);
   grid.classList.toggle("grid--detail", detail);

@@ -1,16 +1,16 @@
 /* KYROIII — branded flower loading indicator.
  *
  * The store never shows a blank grey box while a beat's artwork is arriving:
- * the official flower, turning in three dimensions exactly like the hero's,
- * stands in for the image until it is decoded. The same flower answers a tap on
- * an audio preview (see the `.beat-preview[data-state="loading"]` rules in
- * style.css), so every wait in the store reads as the brand.
+ * the original flat brand mark, turning cleanly, stands in for the image until
+ * it is decoded. The same mark answers a tap on an audio preview (see the
+ * `.beat-preview[data-state="loading"]` rules in style.css), so every wait in
+ * the store reads as the brand.
  *
- * The indicator is a captured render of the actual 3D flower — the same
- * `kyrolll-flower-rest.png` the hero hands off from — animated on one local CSS
- * transform. It is deliberately not a second WebGL scene: a card's image can
- * spend milliseconds loading, and building a renderer for each one would cost
- * far more than the wait it covers.
+ * The indicator is the supplied logo artwork itself
+ * (`assets/kyrolll-logo-original.png`, a flat white print on the black field)
+ * animated on one local CSS transform — no glass, no glow and no second WebGL
+ * scene: a card's image can spend milliseconds loading, and building a renderer
+ * for each one would cost far more than the wait it covers.
  *
  * This helper only adds/removes state on the image's own container. Nothing is
  * fetched, nothing is stored and nothing listens to scroll: the `load`/`error`

@@ -154,7 +154,7 @@
           if (size) qa(`[data-studio-size="${key}"]`).forEach((node) => { node.textContent = size; });
         }
         if (item.file) {
-          qa(`[data-studio-download="${key}"]`).forEach((node) => {
+          qa(`[data-studio-download="${key}"], [data-studio-build="${key}"]`).forEach((node) => {
             node.setAttribute("data-studio-file", item.file);
           });
         }
@@ -276,7 +276,6 @@
     reducedMotion.addEventListener("change", () => {
       if (!reducedMotion.matches) return;
       stopTilt();
-      clearSweep();
     });
     finePointer.addEventListener("change", () => { if (!finePointer.matches) stopTilt(); });
   }
@@ -290,9 +289,25 @@
       return;
     }
     stopTilt();
-    clearSweep();
+    if (buildsOpen) setBuilds(false, false);
   }).observe(section, { attributes: true, attributeFilter: ["hidden"] });
   if (!section.hidden) syncFromGitHub();
+
+  /* ------------------------------------------------------ plug-in placeholder */
+
+  /* The faceplate is a lazy image on a black frame. Until it has decoded the
+     frame holds the original flat logo, turning in place, so the wait is the
+     brand rather than an empty square. A cache hit is marked on the spot. */
+  const media = section.querySelector("[data-studio-media]");
+  const pluginImg = media && media.querySelector(".studio-card__plugin-img");
+  if (media && pluginImg) {
+    const settleMedia = () => media.classList.add("is-loaded");
+    if (pluginImg.complete && pluginImg.naturalWidth) settleMedia();
+    else {
+      pluginImg.addEventListener("load", settleMedia, { once: true });
+      pluginImg.addEventListener("error", settleMedia, { once: true });
+    }
+  }
 
   /* ------------------------------------------------------- download rows */
 
@@ -338,46 +353,60 @@
     );
   }
 
-  qa("[data-studio-download]").forEach((row) => {
-    row.addEventListener("click", () => {
-      if (row.classList.contains("is-downloading")) return;
-      const key = row.getAttribute("data-studio-download");
-      const url = downloadUrls[key];
-      if (!url) return;
-      markDownloading(row);
-      downloadFrame(url);
+  /* Both the control-room rows and the all-builds rows hand over the same file
+     for a key, so one wiring pass covers either surface. */
+  ["data-studio-download", "data-studio-build"].forEach((attribute) => {
+    qa(`[${attribute}]`).forEach((row) => {
+      row.addEventListener("click", () => {
+        if (row.classList.contains("is-downloading")) return;
+        const key = row.getAttribute(attribute);
+        const url = downloadUrls[key];
+        if (!url) return;
+        markDownloading(row);
+        downloadFrame(url);
+      });
     });
   });
 
-  /* ---------------------------------------------------------- jump to app */
+  /* ------------------------------------------------------- all builds card */
 
-  /* The plug-in has no standalone installer, so its CTA lights the MANAGER rows
-     one at a time, top to bottom, so the answer to "which file?" is pointed at
-     without moving the visitor away from where they already are. */
-  const downloadRows = qa("[data-studio-download]");
-  const sweepTimers = [];
+  /* The plug-in has no standalone installer: the CTA opens the card that
+     gathers every MANAGER build and the current release number. It is an
+     interactive 3D surface (the same pointer tilt as the plug-in card) and it
+     closes from its own button, from the CTA again, or with Escape. */
+  const buildsCard = document.getElementById("studio-builds");
+  const buildsToggle = section.querySelector("[data-studio-builds-toggle]");
+  const buildsClose = section.querySelector("[data-studio-builds-close]");
+  let buildsOpen = false;
 
-  function clearSweep() {
-    sweepTimers.splice(0).forEach((timer) => window.clearTimeout(timer));
-    downloadRows.forEach((row) => row.classList.remove("is-swept"));
+  function setBuilds(open, returnFocus) {
+    if (!buildsCard) return;
+    buildsOpen = Boolean(open);
+    buildsCard.hidden = !buildsOpen;
+    if (buildsToggle) buildsToggle.setAttribute("aria-expanded", buildsOpen ? "true" : "false");
+    if (!buildsOpen) {
+      resetTilt(buildsCard);
+      if (returnFocus && buildsToggle) buildsToggle.focus({ preventScroll: true });
+      return;
+    }
+    if (buildsCard.scrollIntoView) {
+      buildsCard.scrollIntoView({
+        block: "nearest",
+        behavior: reducedMotion.matches ? "auto" : "smooth"
+      });
+    }
+    if (buildsClose) buildsClose.focus({ preventScroll: true });
   }
 
-  function sweepDownloads() {
-    clearSweep();
-    downloadRows.forEach((row, index) => {
-      sweepTimers.push(window.setTimeout(() => row.classList.add("is-swept"), index * 220));
-      sweepTimers.push(window.setTimeout(() => row.classList.remove("is-swept"), index * 220 + 640));
-    });
+  if (buildsToggle) {
+    buildsToggle.addEventListener("click", () => setBuilds(!buildsOpen, true));
   }
-
-  qa("[data-studio-jump]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      /* No page jump: the visitor stays exactly where they are and the rows
-         answer in place. The href is only a no-script fallback. */
-      event.preventDefault();
-      if (reducedMotion.matches) return;
-      sweepDownloads();
-    });
+  if (buildsClose) {
+    buildsClose.addEventListener("click", () => setBuilds(false, true));
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !buildsOpen) return;
+    setBuilds(false, true);
   });
 
   /* ------------------------------------------------------------- lock */
@@ -423,7 +452,7 @@
     const unlocked = isUnlocked();
     if (lockEl) lockEl.hidden = unlocked;
     section.classList.toggle('is-studio-locked', !unlocked);
-    qa('[data-studio-download]').forEach((row) => {
+    qa('[data-studio-download], [data-studio-build]').forEach((row) => {
       if (unlocked) {
         row.removeAttribute('disabled');
         row.removeAttribute('aria-disabled');

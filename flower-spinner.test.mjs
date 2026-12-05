@@ -108,9 +108,9 @@ test('a beat cover turns the branded flower while its artwork loads', async () =
   assert.equal(loading.busy, 'true', 'the container is marked busy to assistive tech');
   assert.equal(loading.spinner, true, 'the branded indicator is mounted on the cover');
   assert.equal(loading.imgOpacity, 0, 'the not-yet-painted cover stays hidden beneath the flower');
-  assert.equal(loading.animation, 'flowerSpinnerTurn', 'the flower turns in three dimensions');
+  assert.equal(loading.animation, 'flowerSpinnerTurn', 'the mark turns cleanly in plane');
   assert.equal(loading.duration, '3s', 'the turn rides the shared 3s indicator clock');
-  assert.match(loading.background, /kyrolll-flower-rest\.png/, 'the indicator is the official flower render');
+  assert.match(loading.background, /kyrolll-logo-original\.png/, 'the indicator is the original flat logo mark');
 
   gate.resolve();
   await page.waitForFunction(() => document.querySelector('.beat-detail__artwork')?.classList.contains('is-loaded'));
@@ -157,7 +157,7 @@ test('an audio preview turns the branded flower while it buffers', async () => {
   assert.equal(loading.spinnerOpacity, 1, 'the flower is visible in the control');
   assert.equal(loading.spinnerVisibility, 'visible', 'the flower is not merely transparent');
   assert.equal(loading.spinnerAnimation, 'flowerSpinnerTurn', 'the flower turns while buffering');
-  assert.match(loading.spinnerBackground, /kyrolll-flower-rest\.png/, 'the audio indicator is the official flower');
+  assert.match(loading.spinnerBackground, /kyrolll-logo-original\.png/, 'the audio indicator is the original flat logo mark');
 
   gate.resolve();
   await page.waitForFunction(() => document.querySelector('.beat-preview')?.dataset.state === 'playing', null, { timeout: 15000 });

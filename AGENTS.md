@@ -247,12 +247,16 @@ and swap its `3000-` prefix for `9099-`. Delete the throwaway page afterwards.
 `flower-spinner.js` turns the storefront's blank loading states into the brand. A cover
 that is still fetching — the archive grid's `.yx-card__media`, the focused/zoom view's
 `.yx-focus__art`, and the legacy `.catalog-tile__art` / `.beat-detail__artwork` —
-gets a `.flower-spinner`: the captured resting render, `assets/kyrolll-flower-rest.png`,
+gets a `.flower-spinner`: the **original flat logo mark**, `assets/kyrolll-logo-original.png`,
 centred on a pure `#000000` plate with the cover itself held at `opacity: 0` until it is
-decoded. (The header's own mark is the supplied flat logo, `assets/kyrolll-logo.png` —
-the same flower, tight-cropped and pure white; the spinner keeps the shaded render.) The audio player answers the same
-wait through CSS alone: `.beat-preview[data-state="loading"]` hides the play glyph and
-paints the same render inside `.beat-preview__toggle::after`.
+decoded. That asset is the supplied `~/Desktop/KYROlll-LOGO.JPG` artwork itself (the white
+flower and `<<` on black), extracted with its pixels untouched: luminance becomes alpha and
+the mark is tight-cropped onto a 512 px square. It is a flat print — no glass, frost, blur
+or drop-shadow; the header keeps its own `assets/kyrolll-logo.png` cut. The audio player
+answers the same wait through CSS alone: `.beat-preview[data-state="loading"]` hides the
+play glyph and paints the same mark inside `.beat-preview__toggle::after`. The Studio Tools
+plug-in faceplate does the same: `.studio-media-load` holds the mark on the black frame
+until `studio.js` marks `[data-studio-media]` `is-loaded`.
 
 The helper is deliberately not a second WebGL scene: a cover can be held for
 milliseconds, and building a renderer per image would cost far more than the wait it
@@ -274,12 +278,11 @@ hide an already-painted cover behind a spinner.
 The cover's frame is already a reserved square (`aspect-ratio: 1`) and the plate is
 absolutely positioned, so the reveal moves nothing: the cover and the indicator cross-fade
 over `.42s` on the same curve, on desktop and phone alike. The turn is
-`flowerSpinnerTurn` (3s linear): a continuous in-plane rotation carrying a gentle rocking
-Y tilt. A full Y-axis flip was tried and reverted — the still render goes edge-on twice a
-turn and collapses to a white sliver, which reads as a glitch. Keep the flower whole at
-every frame. The page's `motion-toggle` pauses it (`animation-play-state`), and
-`prefers-reduced-motion: reduce` drops the animation to `none` so the flower simply holds
-its resting pose. `flower-spinner.test.mjs` holds a cover and an audio file mid-fetch to
+`flowerSpinnerTurn` (3s linear): a clean in-plane rotation of the flat mark — no
+perspective, no 3D flip and no glow, so the logo stays sharp and whole at every frame. The
+page's `motion-toggle` pauses it (`animation-play-state`), and
+`prefers-reduced-motion: reduce` drops the animation to `none` so the mark simply holds
+still. `flower-spinner.test.mjs` holds a cover and an audio file mid-fetch to
 assert the indicator, its clock, its background image, the reduced-motion freeze and the
 clean hand-off; `storefront.test.mjs` additionally holds the first archive cover and a
 cold focused cover mid-fetch to assert the pure-black plate, the centred mark, the
@@ -686,11 +689,14 @@ mark is the spinning flower in the header.
 ## The studio tools view (`studio.js`)
 
 `TOOLS` is the third top-level category (`?view=tools`, a view of the home page like
-`ARTWORK`, not a new route). It shows the two software products — the `KYROlll SOUL`
-plug-in and the `KYROlll MANAGER` desktop app — as two 3D tilt cards, followed by the
-macOS first-launch unblock panel. `storefront.js` only gained the third view branch
-(`normalizeView` / `setView` / `syncFromUrl` / startup); the cards themselves are static
-markup in `index.html` and `studio.js` adds only the behaviour markup cannot.
+`ARTWORK`, not a new route). The top preview area holds **one** 3D tilt card — the
+`KYROlll SOUL` plug-in. Below it sit the `KYROlll MANAGER` **control-room section**
+(`.studio-room`: the console schematic, the feature list and the three download rows) and
+then the macOS first-launch unblock panel. The CTA opens a third surface, the interactive
+`#studio-builds` card, which gathers every MANAGER build and the current release number;
+it is not a second showcase card and is hidden at rest. `storefront.js` only gained the
+third view branch (`normalizeView` / `setView` / `syncFromUrl` / startup); the markup is
+static in `index.html` and `studio.js` adds only the behaviour markup cannot.
 
 - **The store-root `catalog.json` is the offline seed, and GitHub is the live source.**
   The file mirrors the `KYROllll/KYROlll-MANAGER` catalog (`app.latestVersion`,
@@ -712,18 +718,23 @@ markup in `index.html` and `studio.js` adds only the behaviour markup cannot.
   tab stays on the store. No `href`, `target` or GitHub link is emitted anywhere in the tools
   view, and the old `RELEASE NOTES ↗` redirect is gone. The plug-in has no standalone
   installer — the card's CTA lights the MANAGER rows, where the app delivers and updates it.
-- **The plug-in CTA sweeps the rows in place, never moving the page.** Clicking
-  `GET IT IN KYROlll MANAGER` keeps the visitor exactly where they are (no
-  `scrollIntoView`) and adds `.is-swept` to the three rows in order — `studioSweep` (`.56s`)
-  per row, one row every 220 ms — a hairline/glow pulse that settles back to rest. Reduced
-  motion skips the sweep entirely; `motion-paused` and the section being hidden cancel it.
-- **A clicked download row wears the turning flower.** While the transfer is handed to the
-  browser the row swaps its platform glyph for `assets/kyrolll-flower-rest.png`, turning on
+- **`GET IT IN KYROlll MANAGER` opens the all-builds card.** `.studio-builds`
+  (`data-studio-tilt`, `hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows
+  with the release version, sizes and working download buttons, in its own 1500 px
+  perspective. The CTA toggles it (`aria-expanded` / `aria-controls`), focus moves to the
+  card's `CLOSE` control, and `CLOSE`, a second CTA press or Escape dismiss it and return
+  focus to the CTA; leaving the tools view closes it. Reduced motion reveals it without the
+  `studioBuildsIn` animation and never tilts it. There is no `.is-swept` sweep any more.
+- **A clicked download row wears the turning logo.** While the transfer is handed to the
+  browser the row swaps its platform glyph for `assets/kyrolll-logo-original.png`, turning on
   `studioFlowerSpin` (`.9s` linear) on a lit row, with `aria-busy` set; it settles back about
   1.1 s after the trigger (420 ms under reduced motion, where the mark is shown still). A
   second click while the mark is up is ignored, so a double tap cannot start two transfers.
-  The flower rides inside `.studio-dl__icon`, so the row never changes size.
-- **The cards tilt in depth, and only the pointer moves them.** `studio.js` writes
+  The mark rides inside `.studio-dl__icon`, so the row never changes size. The control-room
+  rows and the all-builds rows share one handler (they carry `data-studio-download` and
+  `data-studio-build` respectively) so either surface starts the same file.
+- **The plug-in card and the all-builds card tilt in depth, and only the pointer moves
+  them.** `studio.js` writes
   `--rx` / `--ry` / `--px` / `--py` / `--mx` / `--my` / `--glow` on pointer move; CSS
   composes a `perspective` rotation on `.studio-card__inner` with a small parallax on the
   visual, header and body plus a radial glare. The layout box never changes. Skip all of
@@ -748,12 +759,14 @@ markup in `index.html` and `studio.js` adds only the behaviour markup cannot.
   capabilities (plug-in library, release feed, one-click updates, clean uninstall), not a
   screenshot claim.
 - `storefront.test.mjs` opens the category from the nav, checks the catalog-driven
-  versions and asset names, that the download rows are buttons and no GitHub link or label
-  survives, the `KYROlll` wordmark casing (computed `text-transform: none`), the sequential
-  row sweep (with the page scroll proven unchanged by the CTA), the flower mark that a
-  clicked row shows and then settles, the 3D transform and pointer tilt, the exact clipboard
-  bytes and the `COPIED` feedback, reduced-motion rest (sweep skipped, flower held still),
-  and the 390 px single-column layout. A separate test stubs a newer GitHub release and the
+  versions and asset names, that only the plug-in is a showcase card while the MANAGER
+  keeps its control room, that the download rows are buttons and no GitHub link or label
+  survives, the `KYROlll` wordmark casing (computed `text-transform: none`), the all-builds
+  card opening from the CTA with its three builds and version, its pointer tilt and its
+  CTA/Escape dismissal, the logo mark that a clicked row shows and then settles, the 3D
+  transform and pointer tilt, the exact clipboard bytes and the `COPIED` feedback,
+  reduced-motion rest (card reveal animation off, mark held still), and the 390 px
+  single-column layout. A separate test stubs a newer GitHub release and the
   repo catalog to prove the page adopts the higher app/plug-in versions, sizes, names and
   asset targets, while the rest of the suite stubs GitHub away and runs from the seed.
   `download.html` and `support.html` carry the static `TOOLS` link (they have no
