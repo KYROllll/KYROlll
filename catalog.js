@@ -714,6 +714,13 @@
       exclusiveBus.topic = String(data.topic);
       if (exclusiveBus.source) connectExclusiveBus();
     }
+    /* The seed's cursor is the last bus message it has already folded in. Adopt
+       it so a fresh client only polls for newer claims and can never replay an
+       older message that the seed — or a store-wide reset — has retired. */
+    const seedCursor = Number(data.cursor);
+    if (Number.isFinite(seedCursor) && seedCursor > exclusiveBus.cursor) {
+      exclusiveBus.cursor = seedCursor;
+    }
     const generation = typeof data.generation === "string" ? data.generation : "";
     let reset = false;
     if (generation && generation !== exclusiveClaims.generation) {
