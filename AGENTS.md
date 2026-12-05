@@ -690,11 +690,12 @@ mark is the spinning flower in the header.
 
 `TOOLS` is the third top-level category (`?view=tools`, a view of the home page like
 `ARTWORK`, not a new route). The top preview area holds **one** 3D tilt card — the
-`KYROlll SOUL` plug-in. Below it sit the `KYROlll MANAGER` **control-room section**
-(`.studio-room`: the console schematic, the feature list and the three download rows) and
-then the macOS first-launch unblock panel. The CTA opens a third surface, the interactive
-`#studio-builds` card, which gathers every MANAGER build and the current release number;
-it is not a second showcase card and is hidden at rest. `storefront.js` only gained the
+`KYROlll SOUL` plug-in — and it is deliberately compact (a 480 px column, with its own
+tighter body, title and artwork inset). There is no separate MANAGER control-room section:
+the plug-in's CTA opens the interactive `#studio-builds` card, which is the **only**
+MANAGER surface and gathers every build, the current release number and the working
+download rows; it is hidden at rest. Below it sits just the macOS first-launch unblock
+panel. `storefront.js` only gained the
 third view branch (`normalizeView` / `setView` / `syncFromUrl` / startup); the markup is
 static in `index.html` and `studio.js` adds only the behaviour markup cannot.
 
@@ -717,7 +718,7 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   detached, invisible `.studio-dl-frame` iframe that starts the transfer while the visible
   tab stays on the store. No `href`, `target` or GitHub link is emitted anywhere in the tools
   view, and the old `RELEASE NOTES ↗` redirect is gone. The plug-in has no standalone
-  installer — the card's CTA lights the MANAGER rows, where the app delivers and updates it.
+  installer — the card's CTA opens the all-builds card, where the app delivers and updates it.
 - **`GET IT IN KYROlll MANAGER` opens the all-builds card.** `.studio-builds`
   (`data-studio-tilt`, `hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows
   with the release version, sizes and working download buttons, in its own 1500 px
@@ -730,18 +731,17 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   `studioFlowerSpin` (`.9s` linear) on a lit row, with `aria-busy` set; it settles back about
   1.1 s after the trigger (420 ms under reduced motion, where the mark is shown still). A
   second click while the mark is up is ignored, so a double tap cannot start two transfers.
-  The mark rides inside `.studio-dl__icon`, so the row never changes size. The control-room
-  rows and the all-builds rows share one handler (they carry `data-studio-download` and
-  `data-studio-build` respectively) so either surface starts the same file.
+  The mark rides inside `.studio-dl__icon`, so the row never changes size. The all-builds
+  rows are the only download surface (they carry `data-studio-build`), so there is no second
+  row set to keep in step.
 - **The plug-in card and the all-builds card tilt in depth, and only the pointer moves
   them.** `studio.js` writes
   `--rx` / `--ry` / `--px` / `--py` / `--mx` / `--my` / `--glow` on pointer move; CSS
   composes a `perspective` rotation on `.studio-card__inner` with a small parallax on the
   visual, header and body plus a radial glare. The layout box never changes. Skip all of
   it on `(hover: none), (pointer: coarse)` and under `prefers-reduced-motion` (the cards
-  then rest fully opaque with `animation: none` and no transition); `motion-paused` also
-  holds the console meter/live dot. The `studioRise` entrance is CSS and is likewise
-  dropped under reduced motion.
+  then rest fully opaque with `animation: none` and no transition). The `studioRise`
+  entrance is CSS and is likewise dropped under reduced motion.
 - **The macOS unblock command is literal.** The visible `<code>` is
   `xattr -dr com.apple.quarantine "/Applications/KYROlll"* && open -a "/Applications/KYROlll MANAGER.app"`,
   and the copy button hands over `textContent` byte-for-byte (Clipboard API, with a
@@ -752,15 +752,14 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
 - `assets/studio/kyrolll-soul-plugin.webp` is the supplied clean faceplate render
   (`KYROlll - SOUL.png` on the Desktop: 769 × 915 after the transparent margin is cropped,
   alpha kept so the card's black field shows through instead of a boxed mock-up frame; the
-  `.png` beside it is the same cut at 640 px for reference), and
-  `assets/studio/kyrolll-manager-icon.webp` is its 1024 px app icon. Both are product art:
-  like beat covers they keep their own pixels, while every CSS literal around them stays
-  black / white / silver. The MANAGER "console" is a schematic of the app's real
-  capabilities (plug-in library, release feed, one-click updates, clean uninstall), not a
-  screenshot claim.
+  `.png` beside it is the same cut at 640 px for reference). It is product art: like a beat
+  cover it keeps its own pixels, while every CSS literal around it stays black / white /
+  silver. (`assets/studio/kyrolll-manager-icon.webp` is the app's 1024 px icon and is kept
+  on disk, but no tools-view surface prints it now that the control-room section is gone.)
 - `storefront.test.mjs` opens the category from the nav, checks the catalog-driven
-  versions and asset names, that only the plug-in is a showcase card while the MANAGER
-  keeps its control room, that the download rows are buttons and no GitHub link or label
+  versions and asset names, that the plug-in is the one compact showcase card and the old
+  MANAGER control room and its duplicate rows are gone, that the download rows are buttons
+  and no GitHub link or label
   survives, the `KYROlll` wordmark casing (computed `text-transform: none`), the all-builds
   card opening from the CTA with its three builds and version, its pointer tilt and its
   CTA/Escape dismissal, the logo mark that a clicked row shows and then settles, the 3D

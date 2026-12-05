@@ -246,16 +246,17 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     plugin: Boolean(document.querySelector('.studio-card--plugin')),
     managerCard: Boolean(document.querySelector('.studio-card--manager')),
     room: Boolean(document.querySelector('.studio-room')),
-    roomTitle: document.querySelector('.studio-room__title')?.textContent,
+    roomDownloads: document.querySelectorAll('[data-studio-download]').length,
+    pluginWidth: document.querySelector('.studio-card--plugin').getBoundingClientRect().width,
+    buildsTitle: document.querySelector('#studio-builds-title')?.textContent,
     pluginArt: document.querySelector('.studio-card--plugin .studio-card__plugin-img')?.getAttribute('src'),
     mediaMark: document.querySelector('.studio-card--plugin .studio-media-load img')?.getAttribute('src'),
-    managerArt: document.querySelector('.studio-room .studio-console__icon')?.getAttribute('src'),
     buildsHidden: document.querySelector('#studio-builds')?.hidden,
     buildsToggle: document.querySelector('[data-studio-builds-toggle]')?.getAttribute('aria-expanded'),
     versions: [...document.querySelectorAll('[data-studio-version]')].map((node) => node.textContent),
     pluginVersion: document.querySelector('[data-studio-plugin-version]')?.textContent,
-    downloads: [...document.querySelectorAll('[data-studio-download]')].map((row) => ({
-      key: row.getAttribute('data-studio-download'),
+    downloads: [...document.querySelectorAll('[data-studio-build]')].map((row) => ({
+      key: row.getAttribute('data-studio-build'),
       tag: row.tagName,
       file: row.getAttribute('data-studio-file'),
     })),
@@ -267,8 +268,6 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     brandNoteTransform: getComputedStyle(document.querySelector('.brand-name')).textTransform,
     brandNote: document.querySelector('.studio-card__title .brand-name').textContent,
     pluginAlt: document.querySelector('.studio-card--plugin .studio-card__plugin-img').getAttribute('alt'),
-    consoleBrand: document.querySelector('.studio-console__bar span').textContent,
-    consoleBrandTransform: getComputedStyle(document.querySelector('.studio-console__bar span')).textTransform,
     command: document.querySelector('[data-studio-command]').textContent,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     perspective: getComputedStyle(document.querySelector('.studio-card')).perspective,
@@ -283,11 +282,13 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.cards, 1, 'only the plug-in is a showcase card in the top preview area');
   assert.equal(tools.plugin, true);
   assert.equal(tools.managerCard, false, 'the desktop app is no longer a second showcase card');
-  assert.equal(tools.room, true, 'the MANAGER keeps its control-room section below');
-  assert.equal(tools.roomTitle, 'KYROlll MANAGER', 'the control room is the MANAGER section');
+  assert.equal(tools.room, false, 'the MANAGER control-room section is gone');
+  assert.equal(tools.roomDownloads, 0, 'no duplicate download rows survive the removal');
+  assert.equal(tools.buildsTitle, 'KYROlll MANAGER', 'the MANAGER lives in the all-builds card');
+  assert.ok(tools.pluginWidth >= 380 && tools.pluginWidth <= 500,
+    `the plug-in card is compact, not an oversized showcase (measured ${tools.pluginWidth}px)`);
   assert.match(tools.pluginArt, /assets\/studio\/kyrolll-soul-plugin\.webp/, 'the plug-in wears its real faceplate');
   assert.match(tools.mediaMark, /assets\/kyrolll-logo-original\.png/, 'a loading faceplate holds the original flat mark');
-  assert.match(tools.managerArt, /assets\/studio\/kyrolll-manager-icon\.webp/, 'the control room carries the app mark');
   assert.equal(tools.buildsHidden, true, 'the all-builds card starts closed');
   assert.equal(tools.buildsToggle, 'false', 'the CTA reports the card as closed');
   assert.ok(tools.versions.length > 0 && tools.versions.every((version) => version === '1.0.16'),
@@ -307,8 +308,6 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.brandNoteTransform, 'none', 'inline brand mentions keep their casing too');
   assert.equal(tools.brandNote, 'KYROlll', 'the card title wears the same wordmark');
   assert.match(tools.pluginAlt, /^KYROlll SOUL/, 'the artwork description uses the same casing');
-  assert.equal(tools.consoleBrand, 'KYROlll MANAGER', 'the console header keeps the exact casing');
-  assert.equal(tools.consoleBrandTransform, 'none', 'the console header is not shouted into KYROLLL');
   assert.equal(
     tools.command.trim(),
     'xattr -dr com.apple.quarantine "/Applications/KYROlll"* && open -a "/Applications/KYROlll MANAGER.app"',
@@ -394,12 +393,14 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('[data-studio-builds-toggle]')), true,
     'closing returns focus to the CTA');
 
-  // A download row wears the turning flower while the transfer is handed over.
-  const appleRow = page.locator('[data-studio-download="macArm64"]');
+  // The all-builds card is the only download surface; reopen it and hand one file over.
+  await jump.click();
+  await page.waitForTimeout(160);
+  const appleRow = page.locator('[data-studio-build="macArm64"]');
   await appleRow.click();
   await page.waitForTimeout(120);
   const loading = await page.evaluate(() => {
-    const row = document.querySelector('[data-studio-download="macArm64"]');
+    const row = document.querySelector('[data-studio-build="macArm64"]');
     const mark = row.querySelector('.studio-dl__load');
     return {
       busy: row.classList.contains('is-downloading'),
@@ -415,9 +416,9 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(loading.animation, 'studioFlowerSpin', 'the flower turns while the file is handed over');
   assert.match(loading.mark, /assets\/kyrolll-logo-original\.png/, 'the mark is the original logo artwork');
   await page.waitForTimeout(1150);
-  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').classList.contains('is-downloading')), false,
+  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading')), false,
     'the row settles once the download has been triggered');
-  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').hasAttribute('aria-busy')), false,
+  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-build="macArm64"]').hasAttribute('aria-busy')), false,
     'the busy state is released');
 
   // The copy control hands over the exact bytes and confirms visually.
@@ -448,7 +449,6 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     entrance: getComputedStyle(document.querySelector('.studio-card')).animationName,
     transition: getComputedStyle(document.querySelector('.studio-card__inner')).transitionDuration,
     rx: document.querySelector('.studio-card').style.getPropertyValue('--rx'),
-    meter: getComputedStyle(document.querySelector('.studio-console__meter span')).animationName,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
   }));
   await reducedPage.locator('[data-studio-builds-toggle]').click();
@@ -462,10 +462,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(reducedBuilds.animation, 'none', 'the card reveals without animation under reduced motion');
   assert.equal(reducedBuilds.rx, '', 'reduced motion never tilts the builds card');
   await reducedPage.waitForTimeout(120);
-  await reducedPage.locator('[data-studio-download="macArm64"]').click();
+  await reducedPage.locator('[data-studio-build="macArm64"]').click();
   await reducedPage.waitForTimeout(90);
   const reducedMark = await reducedPage.evaluate(() => {
-    const row = document.querySelector('[data-studio-download="macArm64"]');
+    const row = document.querySelector('[data-studio-build="macArm64"]');
     return {
       busy: row.classList.contains('is-downloading'),
       animation: getComputedStyle(row.querySelector('.studio-dl__load')).animationName,
@@ -474,12 +474,11 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(reducedMark.busy, true, 'reduced motion still marks the clicked row');
   assert.equal(reducedMark.animation, 'none', 'reduced motion holds the flower still');
   await reducedPage.waitForTimeout(500);
-  assert.equal(await reducedPage.evaluate(() => document.querySelector('[data-studio-download="macArm64"]').classList.contains('is-downloading')), false,
+  assert.equal(await reducedPage.evaluate(() => document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading')), false,
     'the reduced-motion mark settles cleanly');
   assert.equal(reduced.entrance, 'none', 'reduced motion skips the entrance animation');
   assert.equal(reduced.transition, '0s', 'reduced motion removes the tilt transition');
   assert.equal(reduced.rx, '', 'reduced motion never writes a tilt angle');
-  assert.equal(reduced.meter, 'none', 'the console meter holds still under reduced motion');
   assert.equal(reduced.overflow, 0, 'reduced motion keeps the layout contained');
 
   // A phone fits the whole tools view without sideways scroll.
@@ -558,14 +557,14 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     plugin: document.querySelector('[data-studio-plugin-version]').textContent,
     released: document.querySelector('[data-studio-released]').textContent,
     sizes: [...document.querySelectorAll('[data-studio-size]')].map((node) => node.textContent),
-    files: [...document.querySelectorAll('[data-studio-download]')].map((row) => row.getAttribute('data-studio-file')),
+    files: [...document.querySelectorAll('[data-studio-build]')].map((row) => row.getAttribute('data-studio-file')),
   }));
   assert.ok(synced.versions.length > 0 && synced.versions.every((version) => version === '1.0.17'),
     'a newer release raises every app version');
   assert.equal(synced.plugin, '1.5.0', 'the repo catalog raises the plug-in version independently');
   assert.equal(synced.released, '05 JAN 2027', 'the release date follows the GitHub release');
-  assert.deepEqual(synced.sizes, ['128 MB', '133 MB', '118 MB', '128 MB', '133 MB', '118 MB'],
-    'file sizes follow the release assets on both download surfaces');
+  assert.deepEqual(synced.sizes, ['128 MB', '133 MB', '118 MB'],
+    'the three build rows follow the release assets');
   assert.deepEqual(synced.files, [
     'KYROlll-MANAGER-1.0.17-arm64.dmg',
     'KYROlll-MANAGER-1.0.17-x64.dmg',
@@ -573,7 +572,7 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
   ], 'the row file names follow the release assets');
 
   const target = await page.evaluate(() => {
-    document.querySelector('[data-studio-download="win"]').click();
+    document.querySelector('[data-studio-build="win"]').click();
     return document.querySelector('.studio-dl-frame')?.getAttribute('src');
   });
   assert.match(target, /releases\/download\/v1\.0\.17\/KYROlll-MANAGER-Setup-1\.0\.17\.exe$/,

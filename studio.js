@@ -154,7 +154,7 @@
           if (size) qa(`[data-studio-size="${key}"]`).forEach((node) => { node.textContent = size; });
         }
         if (item.file) {
-          qa(`[data-studio-download="${key}"], [data-studio-build="${key}"]`).forEach((node) => {
+          qa(`[data-studio-build="${key}"]`).forEach((node) => {
             node.setAttribute("data-studio-file", item.file);
           });
         }
@@ -353,18 +353,16 @@
     );
   }
 
-  /* Both the control-room rows and the all-builds rows hand over the same file
-     for a key, so one wiring pass covers either surface. */
-  ["data-studio-download", "data-studio-build"].forEach((attribute) => {
-    qa(`[${attribute}]`).forEach((row) => {
-      row.addEventListener("click", () => {
-        if (row.classList.contains("is-downloading")) return;
-        const key = row.getAttribute(attribute);
-        const url = downloadUrls[key];
-        if (!url) return;
-        markDownloading(row);
-        downloadFrame(url);
-      });
+  /* The all-builds card is the only download surface, so one wiring pass
+     covers every build row. */
+  qa("[data-studio-build]").forEach((row) => {
+    row.addEventListener("click", () => {
+      if (row.classList.contains("is-downloading")) return;
+      const key = row.getAttribute("data-studio-build");
+      const url = downloadUrls[key];
+      if (!url) return;
+      markDownloading(row);
+      downloadFrame(url);
     });
   });
 
@@ -452,7 +450,7 @@
     const unlocked = isUnlocked();
     if (lockEl) lockEl.hidden = unlocked;
     section.classList.toggle('is-studio-locked', !unlocked);
-    qa('[data-studio-download], [data-studio-build]').forEach((row) => {
+    qa('[data-studio-build]').forEach((row) => {
       if (unlocked) {
         row.removeAttribute('disabled');
         row.removeAttribute('aria-disabled');
