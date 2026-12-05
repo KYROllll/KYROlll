@@ -1167,7 +1167,15 @@ never arrive half-empty:
   the page away. The href carries `?dl=1&name=<friendly name>`, which is what lets `server.mjs`
   answer with `Content-Disposition: attachment` — that header, not the `download` attribute, is
   what makes a phone save the file instead of previewing it (and `?dl` is required so the inline
-  beat preview keeps streaming the same `.wav`/`.mp3` normally). There is no text license any
+  beat preview keeps streaming the same `.wav`/`.mp3` normally). The WAV and stems hand-overs are
+  hosted on the repo's GitHub Releases, and a browser ignores the `download` attribute on another
+  origin — it saved them as GitHub's own asset name (`steam.wav`, `steam-stems.zip`) instead of the
+  studio name the page shows. Those URLs are therefore relayed through `server.mjs`'s
+  `/download-remote` route, which streams the same bytes with our `Content-Disposition`; the route
+  is locked to `https://github.com/KYROllll/KYROlll/releases/download/` (never an open proxy) and
+  answers with a 302 to GitHub if the upstream request fails. A page load sends one `HEAD` probe to
+  `/download-remote`; only a `204` uses the relay, so a static host (no `server.mjs`) keeps the
+  direct link as its fallback. There is no text license any
   more: `downloads.js` hands over files and gates only, and the license is a PDF issued by
   `license-pdf.js` (see below). There is one license and it is always the same: a **100%
   exclusive, first-come, first-served grant of full ownership**. The claimant receives all
@@ -1287,8 +1295,11 @@ itself. The
 `#license-signature` field is a re-sign: typing a new name replaces the signature (and the
 prebuilt blob, ~220 ms after the last keystroke) and clears any drawing, and an empty one falls
 back to the gate address, so the document is never unsigned. It prebuilds the license at load
-(`primeLicensePDF`) so the click saves a ready blob, and probes each file with a `HEAD` so a row
-whose file is missing is dimmed to "UNAVAILABLE" instead of handing over the storefront's HTML.
+(`primeLicensePDF`) so the click saves a ready blob, and probes each **same-origin** file with a
+`HEAD` so a row whose file is missing is dimmed to "UNAVAILABLE" instead of handing over the
+storefront's HTML. The GitHub Release hand-overs are not probed: GitHub sends no CORS headers, so
+the request is refused before a status is readable and would only log a console error; those files
+are handed over through the relay instead.
 There is no raw-text preview, no `.txt` and no COPY button. The page content paints immediately
 and never waits on the flower; if WebGL fails the still `kyrolll-flower-rest.png` simply
 remains. The page itself remembers no gate input: `boot()` trusts only the one-shot `?t=` grant
@@ -1304,7 +1315,9 @@ flow (updated live if a gate happens to run on this page) — never a stored add
 
 `server.mjs` (the static preview server) is what actually makes a download a download: for a
 same-origin file requested with `?dl`/`?name` it answers `Content-Disposition: attachment` with
-the friendly name, and it no longer substitutes `index.html` for a missing asset — only
+the friendly name, and `/download-remote?url=…&name=…` relays a GitHub Release asset (allowlisted
+to the store's own repo) under that same friendly name so cross-origin WAV/stem downloads keep it
+too. It no longer substitutes `index.html` for a missing asset — only
 extension-less routes fall back, everything else 404s. Without that, a missing file was served
 the storefront HTML with a `200`, which is exactly what makes a "download" open as a webpage.
 `HEAD` is answered from `fs.stat`, so the download page's availability probe never reads a 38 MB

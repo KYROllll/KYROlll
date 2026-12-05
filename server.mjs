@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
@@ -45,6 +46,24 @@ function attachmentName(params, fallback) {
   return clean || fallback;
 }
 
+// The GitHub Release WAV/stem hand-overs live on another origin, where a browser
+// ignores the anchor's `download` name and saves GitHub's own asset name
+// (`steam.wav`). This route relays exactly those bytes so the download is
+// same-origin and keeps the studio name the page shows. It is deliberately
+// locked to the store's own repository release path — never an open proxy.
+const REMOTE_ROUTE = "/download-remote";
+const REMOTE_HOST = "github.com";
+const REMOTE_PREFIX = "/KYROllll/KYROlll/releases/download/";
+
+function remoteTarget(raw) {
+  let target;
+  try { target = new URL(String(raw || "")); }
+  catch (err) { return null; }
+  if (target.protocol !== "https:" || target.hostname !== REMOTE_HOST) return null;
+  if (!target.pathname.startsWith(REMOTE_PREFIX)) return null;
+  return target;
+}
+
 const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, "http://localhost"); }
@@ -77,6 +96,47 @@ const server = http.createServer((req, res) => {
     res.writeHead(status, { "Content-Type": "text/plain" });
     res.end(isHead ? undefined : message);
   };
+
+  if (reqPath === REMOTE_ROUTE) {
+    // The load-time probe: answers 204 only where the relay exists, so the page
+    // can tell this server from a static host and fall back to the direct link.
+    if (!url.searchParams.get("url")) { res.writeHead(204, { "Cache-Control": "no-store" }); res.end(); return; }
+    const target = remoteTarget(url.searchParams.get("url"));
+    if (!target) { sendText(403, "403 Forbidden"); return; }
+    const fallbackName = path.basename(target.pathname) || "download";
+    const upstreamHeaders = {};
+    if (req.headers.range) upstreamHeaders.Range = req.headers.range;
+    fetch(target, { method: isHead ? "HEAD" : "GET", headers: upstreamHeaders, redirect: "follow" })
+      .then((upstream) => {
+        // Anything GitHub will not answer normally is handed back to the browser
+        // as the direct link, so the download still starts.
+        if (!upstream.ok) {
+          res.writeHead(302, { Location: target.href, "Cache-Control": "no-store" });
+          res.end();
+          return;
+        }
+        const headers = {
+          "Content-Type": upstream.headers.get("content-type") ||
+            MIME_TYPES[path.extname(target.pathname).toLowerCase()] || "application/octet-stream",
+          "Content-Disposition": 'attachment; filename="' + attachmentName(url.searchParams, fallbackName) + '"',
+          "Cache-Control": "no-store"
+        };
+        ["content-length", "content-range", "accept-ranges"].forEach((key) => {
+          const value = upstream.headers.get(key);
+          if (value) headers[key.replace(/(^|-)([a-z])/g, (m, dash, letter) => dash + letter.toUpperCase())] = value;
+        });
+        res.writeHead(upstream.status, headers);
+        if (isHead || !upstream.body) { res.end(); return; }
+        const stream = Readable.fromWeb(upstream.body);
+        stream.on("error", () => res.destroy());
+        stream.pipe(res);
+      })
+      .catch(() => {
+        res.writeHead(302, { Location: target.href, "Cache-Control": "no-store" });
+        res.end();
+      });
+    return;
+  }
 
   // HEAD (the download page's availability probe) only needs to know the file
   // exists — no point reading a 38 MB WAV to answer it.

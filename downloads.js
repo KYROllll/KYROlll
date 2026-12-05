@@ -71,19 +71,41 @@
   const GATE_STEP_SUMMARY = "EMAIL + LICENSE AGREEMENT";
 
   /* ------------------------------------------------------ low-level download */
+  /* The GitHub Release hand-overs (every WAV and every stems archive) live on
+     another origin, where a browser ignores the `download` attribute and saves
+     whatever GitHub itself calls the asset — `steam.wav`, `steam-stems.zip` —
+     instead of the studio name the page shows. `server.mjs` can hand the same
+     bytes over at `/download-remote`, which makes the file same-origin and keeps
+     the name. A static host has no such route, so one HEAD at load decides; when
+     it is absent the direct GitHub link remains the fallback. */
+  const REMOTE_ASSET_RE = /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\//i;
+  const REMOTE_ROUTE = "/download-remote";
+  let remoteProxyReady = false;
+  try {
+    fetch(REMOTE_ROUTE + "?probe=1", { method: "HEAD", cache: "no-store" })
+      .then((res) => { remoteProxyReady = res.status === 204; })
+      .catch(() => { /* the direct link stays the fallback */ });
+  } catch (err) { /* the direct link stays the fallback */ }
+
   /* A same-origin file gets `dl`/`name` appended so the server can answer with
      `Content-Disposition: attachment` — the only reliable way to make a phone
      save an audio file instead of playing it inline. */
   function downloadHref(file, name) {
+    if (REMOTE_ASSET_RE.test(file)) {
+      if (remoteProxyReady) {
+        return REMOTE_ROUTE + "?url=" + encodeURIComponent(file) +
+          (name ? "&name=" + encodeURIComponent(name) : "");
+      }
+      return file;
+    }
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(file)) return file;
     const query = "dl=1" + (name ? "&name=" + encodeURIComponent(name) : "");
     return file + (file.indexOf("?") === -1 ? "?" : "&") + query;
   }
-  /* The cross-origin hand-overs (the GitHub Release WAV/stem files) cannot be
-     read back by `fetch` — GitHub sends no CORS headers, so an opaque response
-     has a zero-length body and saving it produced an empty file. GitHub already
-     answers those URLs with `Content-Disposition: attachment`, so the direct
-     link is the one path that hands over the real bytes. */
+  /* The cross-origin hand-overs cannot be read back by `fetch` — GitHub sends no
+     CORS headers, so an opaque response has a zero-length body and saving it
+     produced an empty file. They are never fetched here; the browser follows
+     either GitHub's own direct link or the server's same-origin relay above. */
   function triggerDownload(href, name) {
     const link = document.createElement("a");
     link.href = downloadHref(href, name);

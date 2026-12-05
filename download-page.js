@@ -258,10 +258,15 @@
   /* A file that is not actually on the server must never be handed over — the
      catch-all would answer with the storefront's HTML, which is what makes a
      "download" open as a webpage. Check each one and dim the row if it is
-     missing, instead of downloading something that is not the file. */
+     missing, instead of downloading something that is not the file.
+     The GitHub Release hand-overs (every WAV and stems archive) cannot be
+     probed from here: GitHub sends no CORS headers, so the request is refused
+     before a status is readable and only logs an error. They are left alone —
+     `downloads.js` already relays them through this server when it can. */
   function probeFiles(items) {
     items.forEach((item, index) => {
       if (!item || !item.file) return;
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.file)) return;
       fetch(item.file, { method: "HEAD" })
         .then((res) => {
           const type = res.headers.get("content-type") || "";
