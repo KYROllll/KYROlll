@@ -1,8 +1,24 @@
-# KYROlll — https://kyrolll.store/
+# KYROlll — https://www.kyrolll.store/
 # Every public storefront page is free to crawl. The download page carries its
-# own `noindex` and is not listed in the sitemap.
+# own `noindex` (and is intentionally left crawlable so that tag is seen) and is
+# not listed in the sitemap. `?focus=` views canonicalise back to `?beat=`.
 
 User-agent: *
 Allow: /
 
-Sitemap: https://kyrolll.store/sitemap.xml
+# Internal tooling and repo files — never pages. The store's own data files
+# (`/data/exclusive-claims.json`, `/catalog.json`) stay crawlable because page
+# scripts read them while rendering.
+Disallow: /scripts/
+Disallow: /package.json
+Disallow: /package-lock.json
+Disallow: /build-brand-assets.mjs
+Disallow: /docker-compose.base44.yml
+Disallow: /AGENTS.md
+Disallow: /BRAND-DESIGN.md
+Disallow: /storefront.test.mjs
+Disallow: /brand-design.test.mjs
+Disallow: /preview-player.test.mjs
+Disallow: /flower-spinner.test.mjs
+
+Sitemap: https://www.kyrolll.store/sitemap.xml

@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const ORIGIN = "https://kyrolll.store";
+  const ORIGIN = "https://www.kyrolll.store";
   const SITE = "KYROlll";
   const INDEXABLE = "index, follow, max-image-preview:large";
 
