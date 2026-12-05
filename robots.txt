@@ -1,0 +1,8 @@
+# KYROlll — https://kyrolll.store/
+# Every public storefront page is free to crawl. The download page carries its
+# own `noindex` and is not listed in the sitemap.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://kyrolll.store/sitemap.xml

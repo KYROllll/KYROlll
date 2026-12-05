@@ -204,7 +204,7 @@
     const d = downloads();
     const items = d ? d.deliverablesFor(beat.id, pack.id) : [];
 
-    document.title = "KYROlll";
+    document.title = "DOWNLOAD — " + beat.title + " | KYROlll";
     kickerEl.textContent = pack.name;
     titleEl.textContent = beat.title;
     /* Every package's blurb is a gate instruction (email + license), so it is
@@ -386,7 +386,7 @@
   }
   function showLocked() {
     clearDropWatch();
-    document.title = "KYROlll";
+    document.title = "SCHEDULED DROP — " + beat.title + " | KYROlll";
     kickerEl.textContent = "SCHEDULED DROP";
     titleEl.textContent = beat.title;
     subEl.textContent = "THE PLAYER, THE EXCLUSIVE LICENSE AND ITS PDF UNLOCK AUTOMATICALLY AT DROP TIME.";
@@ -419,7 +419,7 @@
     const label = copy.label || "[CLAIMED / SOLD OUT]";
     const note = owned ? (copy.ownedNote || copy.note) : copy.note;
     const button = owned ? (copy.ownedButton || "OWNED / YOURS") : (copy.button || "SOLD OUT");
-    document.title = "KYROlll";
+    document.title = (owned ? "OWNED / YOURS — " : "CLAIMED / SOLD OUT — ") + beat.title + " | KYROlll";
     kickerEl.textContent = owned ? "OWNED / YOURS" : "CLAIMED / SOLD OUT";
     titleEl.textContent = beat.title;
     subEl.textContent = note;

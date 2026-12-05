@@ -4,6 +4,21 @@ const CATALOG = window.KYROlll_CATALOG || [];
 
 const $ = (id) => document.getElementById(id);
 
+/* The head belongs to the record the URL actually opened. A direct `?beat=`
+   link gets that beat's title, description and canonical; the archive home and
+   its tool/art/focus views are rewritten by storefront.js instead, so the two
+   renderers never fight over the same head. */
+function paintSeo(beat, detail, params) {
+  const seo = window.KYROlll_SEO;
+  if (!seo) return;
+  if (detail) {
+    if (beat) seo.beat(beat);
+    else seo.notFound();
+    return;
+  }
+  if (!params.has("view") && !params.has("focus") && !params.has("artwork")) seo.home();
+}
+
 const attr = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 // A navigation can happen while a gate is still mounted (a deep link, the back
@@ -251,9 +266,9 @@ function beatDetailInner(beat) {
     <section class="beat-detail__content beat-detail__info" aria-label="Beat details and free downloads">
       <div class="card__meta beat-detail__head">
         <div class="card__name">
-          <h2 class="card__title-link beat-detail__title">
+          <h1 class="card__title-link beat-detail__title">
               <span>${beat.title}</span>
-          </h2>
+          </h1>
         </div>
         ${meta}
       </div>
@@ -352,7 +367,7 @@ function buildGrid() {
   if (catalogHeading) catalogHeading.hidden = detail;
   grid.setAttribute("aria-label", detail ? "Beat details" : "Available beats");
 
-  document.title = "KYROlll";
+  paintSeo(detail && list.length ? list[0] : null, detail, params);
 
   if (!list.length) {
     const panel = document.createElement("article");

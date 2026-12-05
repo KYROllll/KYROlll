@@ -27,6 +27,7 @@ const MIME_TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".svg": "image/svg+xml",
+  ".xml": "application/xml",
   ".txt": "text/plain"
 };
 

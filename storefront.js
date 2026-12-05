@@ -26,6 +26,7 @@
   const PACKAGES = window.KYROlll_PACKAGES || [];
   const ARTWORKS = window.KYROlll_ARTWORKS || [];
   const HELPERS = window.KYROlll_HELPERS || {};
+  const SEO = window.KYROlll_SEO || null;
   const grid = document.getElementById("yx-grid");
   const home = document.querySelector(".yx-home:not(.yx-art):not(.yx-tools)");
   const artView = document.getElementById("yx-artwork");
@@ -101,6 +102,18 @@
     const parts = clean.split(/\s+-\s+/);
     if (parts.length < 2) return { name: clean, type: "ORIGINAL PRODUCTION" };
     return { name: parts[parts.length - 1], type: parts.slice(0, -1).join(" - ") };
+  }
+
+  /* The sheet, the tools view and the gallery each have their own head copy.
+     The beat/artwork sheets canonicalise back to their full `?beat=` page, so a
+     search result points at the record rather than the transient zoom. */
+  function paintSeo() {
+    if (!SEO) return;
+    if (state.beat) { SEO.beat(state.beat); return; }
+    if (state.art) { SEO.artwork(state.art); return; }
+    if (state.view === "tools") { SEO.tools(); return; }
+    if (state.view === "art") { SEO.artworkView(); return; }
+    SEO.home();
   }
 
   const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
@@ -381,6 +394,7 @@
       state.art = null;
       renderFocus(item, false);
     }
+    paintSeo();
     if (from && from.card) from.card.classList.add("is-selected");
     window.clearTimeout(state.zoomTimer);
     syncFocusTop();
@@ -453,6 +467,7 @@
       else url.searchParams.delete("focus");
       history.replaceState({ view: state.view }, "", url.pathname + url.search);
     }
+    paintSeo();
 
     const target = cardMedia(last.id, kind);
     const artRect = focusArtFrame ? focusArtFrame.getBoundingClientRect() : null;
@@ -572,6 +587,7 @@
       }
       history.pushState({ view: next }, "", url.pathname + url.search);
     }
+    paintSeo();
     if (scroll !== false) window.scrollTo(0, 0);
   }
 
