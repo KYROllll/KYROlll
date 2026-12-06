@@ -501,7 +501,7 @@
          on the strong white line, the seal legend in silver beneath it, and the
          authority line closing the plate. */
       const tx = divX + 10;
-      putTracked(tx, bottom + h - 14, "KYROlll", "F2", 10, WHITE, 0.9);
+      putTracked(tx, bottom + h - 14, "KYROIII", "F2", 10, WHITE, 0.9);
       putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
       putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
     };
@@ -519,7 +519,7 @@
 
     /* Masthead — the centered hero: the mark, the wordmark, the programme name,
        then the divider the title hangs under. */
-    putCenter(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
+    putCenter(MID, MARK_TOP - MARK - 25, "KYROIII", "F2", 26, WHITE, 1.4);
     putCenter(MID, MARK_TOP - MARK - 40, "100% EXCLUSIVE OWNERSHIP - ARCHIVE GRANT", "F1", 7.5, MUTED, 1.9);
     rule(MARK_TOP - MARK - 54, FRAME, 0.9);
     putCenter(MID, MARK_TOP - MARK - 79, "CERTIFICATE OF EXCLUSIVE OWNERSHIP", "F2", 19, WHITE, 0.9);

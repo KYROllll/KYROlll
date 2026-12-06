@@ -201,8 +201,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/steam.mp3", name: "KYROIII - GREEN FLESH (138 BPM - B).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam.wav", name: "KYROIII - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam-stems.zip", name: "KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/green-flesh.wav", name: "KYROIII - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/green-flesh-stems.zip", name: "KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -322,8 +322,8 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/BEAT 0009.mp3", name: "KYROIII - BEAT 0009 (150 BPM - C).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009.wav", name: "KYROIII - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009-stems.zip", name: "KYROIII - BEAT 0009 (150 BPM - C) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/beat-0009.wav", name: "KYROIII - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/beat-0009-stems.zip", name: "KYROIII - BEAT 0009 (150 BPM - C) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },

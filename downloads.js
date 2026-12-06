@@ -73,11 +73,12 @@
   /* ------------------------------------------------------ low-level download */
   /* The GitHub Release hand-overs (every WAV and every stems archive) live on
      another origin, where a browser ignores the `download` attribute and saves
-     whatever GitHub itself calls the asset — `steam.wav`, `steam-stems.zip` —
-     instead of the studio name the page shows. `server.mjs` can hand the same
-     bytes over at `/download-remote`, which makes the file same-origin and keeps
-     the name. A static host has no such route, so one HEAD at load decides; when
-     it is absent the direct GitHub link remains the fallback. */
+     a clean beat slug (`green-flesh.wav`, `green-flesh-stems.zip`) — the assets
+     are named after their beat slug, so a static host still saves a clean,
+     identifiable file. `server.mjs` can hand the same bytes over at
+     `/download-remote`, which makes the file same-origin and keeps the full
+     studio name the page shows. A static host has no such route, so one HEAD at
+     load decides; when it is absent the direct GitHub link remains the fallback. */
   const REMOTE_ASSET_RE = /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\//i;
   const REMOTE_ROUTE = "/download-remote";
   let remoteProxyReady = false;
@@ -108,29 +109,10 @@
      either GitHub's own direct link or the server's same-origin relay above. */
   function triggerDownload(href, name) {
     const resolved = downloadHref(href, name);
-    /* Best-effort rename for cross-origin assets on hosts without the relay:
-       fetch the bytes and save through a blob URL, which honours `download`.
-       GitHub release assets send no CORS headers, so this rejects there and we
-       fall back to the direct link below (saving under the asset's own name). */
-    if (name && /^(https?:)?\/\//i.test(href) && !remoteProxyReady) {
-      try {
-        fetch(href, { mode: "cors", credentials: "omit" })
-          .then((res) => { if (!res.ok) throw new Error("bad status"); return res.blob(); })
-          .then((blob) => {
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url; link.download = name; link.rel = "noopener";
-            link.style.display = "none";
-            document.body.appendChild(link);
-            try { link.click(); } catch (err) { /* ignore */ }
-            link.remove();
-            window.setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 60000);
-          })
-          .catch(() => { fallbackDownload(resolved, name); });
-        showToast("DOWNLOAD STARTED — CHECK YOUR DOWNLOADS");
-        return;
-      } catch (err) { /* fall through */ }
-    }
+    /* On a host without the relay the asset is fetched straight from GitHub:
+       the `download` attribute is ignored cross-origin, but the release assets
+       are now named after their beat slug (green-flesh.wav, …), so the saved
+       file keeps a clean, identifiable name instead of a stale alias. */
     fallbackDownload(resolved, name);
     showToast("DOWNLOAD STARTED — CHECK YOUR DOWNLOADS");
   }
