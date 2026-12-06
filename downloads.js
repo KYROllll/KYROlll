@@ -1093,6 +1093,7 @@
       return otpBoxesHTML("one-time-code") +
         '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
         '<div class="gate-panel__actions gate-panel__actions--mini">' +
+          '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-paste>PASTE</button>' +
           '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-cancel>CANCEL</button>' +
           '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-resend>RESEND</button>' +
           '<button type="button" class="kyrolll-btn" data-gate-verify disabled>VERIFY</button>' +
@@ -1106,6 +1107,7 @@
       '</div>' +
       '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
       '<div class="gate-panel__actions">' +
+        '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-paste>PASTE</button>' +
         '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-cancel>CANCEL</button>' +
         '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-resend>RESEND</button>' +
         '<button type="button" class="kyrolll-btn" data-gate-verify disabled>VERIFY</button>' +
@@ -1214,6 +1216,29 @@
       if (hint) hint.textContent = "EMAIL VERIFIED — REVIEW & SIGN TO UNLOCK";
       showSignStage(beat, pack, email, onUnlocked, optin);
     }
+    const pasteBtn = modal.querySelector("[data-gate-paste]");
+    if (pasteBtn) {
+      pasteBtn.addEventListener("click", async () => {
+        let text = "";
+        try {
+          if (navigator && navigator.clipboard && navigator.clipboard.readText) {
+            text = await navigator.clipboard.readText();
+          }
+        } catch (err) { text = ""; }
+        const digits = String(text || "").replace(/\D/g, "").slice(0, 6);
+        if (!digits) {
+          showGateError(errEl, "CLIPBOARD EMPTY — PASTE THE CODE MANUALLY");
+          return;
+        }
+        writeCode(digits);
+        focusBox(Math.min(digits.length, boxes.length - 1));
+        hideGateError(errEl);
+        if (digits.length === 6) {
+          window.setTimeout(() => { if (verifyBtn && !verifyBtn.disabled) verifyCode(); }, 60);
+        }
+      });
+    }
+
     if (verifyBtn) verifyBtn.addEventListener("click", verifyCode);
 
     if (resendBtn) {
@@ -1339,7 +1364,6 @@
          terms pane straight to the end. */
       '<div class="sign-help" data-sign-help data-sign-nudge data-contract-help hidden aria-live="polite">' +
         '<span class="sign-help__text">READ &amp; SCROLL THROUGH THE TERMS TO CONTINUE</span>' +
-        '<button type="button" class="sign-help__btn" data-sign-help-scroll data-sign-scroll data-sign-help-button>SCROLL TO TERMS</button>' +
       '</div>' +
       /* The FULL NAME field sits directly above the signature pad: the typed
          name attributes the license and is always required, with no mode to
@@ -1374,7 +1398,6 @@
     const hint = card.querySelector("#gate-hint");
     const submitBtn = card.querySelector("[data-sign-submit]");
     const helpBanner = card.querySelector("[data-sign-help]");
-    const helpScrollBtn = card.querySelector("[data-sign-help-scroll]");
 
     let strokes = [];
     let current = null;
@@ -1494,28 +1517,28 @@
        still unread, explain why SIGN & UNLOCK is locked and offer a one-tap
        scroll to the end of the terms pane. */
     let helpTimer = null;
+    let lastActivityAt = Date.now();
+    const HELP_DELAY = 9000;
+    function markActivity() {
+      lastActivityAt = Date.now();
+      if (helpTimer) { clearTimeout(helpTimer); helpTimer = null; }
+      hideHelp();
+    }
     function hideHelp() {
       if (helpBanner) helpBanner.hidden = true;
     }
     function showHelp() {
       if (!helpBanner) return;
       if (termsRead()) { hideHelp(); return; }
+      if (Date.now() - lastActivityAt < HELP_DELAY) return;
       helpBanner.hidden = false;
     }
     function armHelp() {
       if (helpTimer) clearTimeout(helpTimer);
       helpTimer = setTimeout(() => {
-        if (terms && !termsRead()) showHelp();
-      }, 5000);
+        if (terms && !termsRead() && Date.now() - lastActivityAt >= HELP_DELAY) showHelp();
+      }, HELP_DELAY);
     }
-    if (helpScrollBtn) helpScrollBtn.addEventListener("click", () => {
-      if (!terms) return;
-      try { terms.scrollTo({ top: terms.scrollHeight, behavior: "smooth" }); } catch (err) { terms.scrollTop = terms.scrollHeight; }
-      try { terms.focus(); } catch (err) { /* ignore */ }
-      hideHelp();
-      if (helpTimer) clearTimeout(helpTimer);
-    });
-
     /* ----------------------------------------------------------- the pad */
     function paint() {
       if (!ctx) return;
@@ -1547,7 +1570,7 @@
         strokes.push(current);
         paint();
         refresh();
-        if (!termsRead()) armHelp();
+        markActivity(); if (!termsRead()) armHelp();
       });
       canvas.addEventListener("pointermove", (event) => {
         if (!current) return;
@@ -1561,7 +1584,7 @@
         current.push(point);
         paint();
         refresh();
-        if (!termsRead()) armHelp();
+        markActivity(); if (!termsRead()) armHelp();
       });
       /* A stroke ends when the pen lifts. On touch it must NOT end because the
          finger slid past an edge (the pointer is captured, so the drawing keeps
@@ -1589,11 +1612,11 @@
       current = null;
       paint();
       refresh();
-      if (!termsRead()) armHelp();
+      markActivity(); if (!termsRead()) armHelp();
     });
 
     if (nameInput) {
-      nameInput.addEventListener("input", () => { refresh(); if (!termsRead()) armHelp(); });
+      nameInput.addEventListener("input", () => { refresh(); markActivity(); if (!termsRead()) armHelp(); });
       nameInput.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();
@@ -1609,7 +1632,7 @@
     }, { passive: true });
     /* The first pass is deferred by one frame, because the sheet has to be laid
        out before its terms pane can report whether it scrolls. */
-    requestAnimationFrame(() => { applyState(); armHelp(); });
+    requestAnimationFrame(() => { applyState(); markActivity(); armHelp(); });
 
     if (submitBtn) submitBtn.addEventListener("click", () => {
       if (helpTimer) clearTimeout(helpTimer);
