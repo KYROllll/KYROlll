@@ -6606,11 +6606,31 @@ html { --yx-header-h: 64px; }
    boxes with black digits: the code reads like the store's own stamp. The
    native caret is suppressed, so a focused box shows its border — never a
    blinking vertical bar. */
+.gate-panel__card--code .otp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+}
+.gate-panel__card--code .otp-row .otp-boxes {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 0;
+}
+.gate-panel__card--code .otp-paste {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 9px;
+  white-space: nowrap;
+}
 .gate-panel__card--code .otp-boxes {
   display: flex;
   gap: 8px;
   justify-content: center;
-  margin: 10px 0 6px;
+  margin: 0;
 }
 .gate-panel__card--code .otp-box {
   width: clamp(36px, 12vw, 44px);
@@ -6659,3 +6679,5 @@ html { --yx-header-h: 64px; }
   font-size: 19px;
 }
 .yx-pack__gate .gate-panel__card--code .otp-boxes { gap: 6px; }
+.yx-pack__gate .gate-panel__card--code .otp-row { gap: 8px; }
+.yx-pack__gate .gate-panel__card--code .otp-paste { padding: 4px 8px; font-size: 8px; }

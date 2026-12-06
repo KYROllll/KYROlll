@@ -1084,7 +1084,10 @@
         'pattern="[0-9]" maxlength="1" autocomplete="' + (i === 0 ? (autocomplete || "one-time-code") : "off") + '" ' +
         'aria-label="Digit ' + (i + 1) + ' of 6" required>';
     }
-    return '<div class="otp-boxes" role="group" aria-label="6-digit verification code">' + boxes + '</div>' +
+    return '<div class="otp-row">' +
+      '<div class="otp-boxes" role="group" aria-label="6-digit verification code">' + boxes + '</div>' +
+      '<button type="button" class="kyrolll-btn kyrolll-btn--ghost otp-paste" data-gate-paste>PASTE</button>' +
+      '</div>' +
       '<input type="hidden" id="gate-code" name="code" value="">';
   }
   function codeStageBody(email, opts) {
@@ -1093,7 +1096,6 @@
       return otpBoxesHTML("one-time-code") +
         '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
         '<div class="gate-panel__actions gate-panel__actions--mini">' +
-          '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-paste>PASTE</button>' +
           '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-cancel>CANCEL</button>' +
           '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-resend>RESEND</button>' +
           '<button type="button" class="kyrolll-btn" data-gate-verify disabled>VERIFY</button>' +
@@ -1107,7 +1109,6 @@
       '</div>' +
       '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
       '<div class="gate-panel__actions">' +
-        '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-paste>PASTE</button>' +
         '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-cancel>CANCEL</button>' +
         '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-gate-resend>RESEND</button>' +
         '<button type="button" class="kyrolll-btn" data-gate-verify disabled>VERIFY</button>' +
