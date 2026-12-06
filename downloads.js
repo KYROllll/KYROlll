@@ -107,8 +107,36 @@
      produced an empty file. They are never fetched here; the browser follows
      either GitHub's own direct link or the server's same-origin relay above. */
   function triggerDownload(href, name) {
+    const resolved = downloadHref(href, name);
+    /* Best-effort rename for cross-origin assets on hosts without the relay:
+       fetch the bytes and save through a blob URL, which honours `download`.
+       GitHub release assets send no CORS headers, so this rejects there and we
+       fall back to the direct link below (saving under the asset's own name). */
+    if (name && /^(https?:)?\/\//i.test(href) && !remoteProxyReady) {
+      try {
+        fetch(href, { mode: "cors", credentials: "omit" })
+          .then((res) => { if (!res.ok) throw new Error("bad status"); return res.blob(); })
+          .then((blob) => {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url; link.download = name; link.rel = "noopener";
+            link.style.display = "none";
+            document.body.appendChild(link);
+            try { link.click(); } catch (err) { /* ignore */ }
+            link.remove();
+            window.setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 60000);
+          })
+          .catch(() => { fallbackDownload(resolved, name); });
+        showToast("DOWNLOAD STARTED — CHECK YOUR DOWNLOADS");
+        return;
+      } catch (err) { /* fall through */ }
+    }
+    fallbackDownload(resolved, name);
+    showToast("DOWNLOAD STARTED — CHECK YOUR DOWNLOADS");
+  }
+  function fallbackDownload(href, name) {
     const link = document.createElement("a");
-    link.href = downloadHref(href, name);
+    link.href = href;
     if (name) link.download = name;
     link.rel = "noopener noreferrer";
     link.target = "_self";
@@ -120,7 +148,6 @@
   function downloadItem(item) {
     if (!item || !item.file) { showToast("DOWNLOAD UNAVAILABLE"); return; }
     triggerDownload(item.file, item.name || "");
-    showToast("DOWNLOAD STARTED — CHECK YOUR DOWNLOADS");
   }
 
   /* ------------------------------------------------- professional file names
@@ -151,8 +178,9 @@
       const parts = String(item.file).split(/[\\/]/);
       return parts[parts.length - 1] || ("COVER ART" + ext);
     }
-    const explicit = String(item.name || "").trim();
-    if (explicit) return explicit;
+    /* Stems and any other non-image hand-over always take the studio stem plus
+       its label, so the save name can never drift away from the beat's own
+       tempo/key metadata the way an authored alias (`steam-stems.zip`) did. */
     const label = String(item.label || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
     return (label ? stem + " - " + label : stem) + ext;
   }

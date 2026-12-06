@@ -202,7 +202,7 @@
         exclusive: [
           { file: "assets/previews/steam.mp3", name: "KYROIII - GREEN FLESH (138 BPM - B).mp3", label: "UNTAGGED MP3" },
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam.wav", name: "KYROIII - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam-stems.zip", name: "KYROIII - GREEN FLESH - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/steam-stems.zip", name: "KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -221,7 +221,7 @@
         exclusive: [
           { file: "assets/previews/squish.mp3", name: "KYROIII - SQUISH! (124 BPM - FM).mp3", label: "UNTAGGED MP3" },
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish.wav", name: "KYROIII - SQUISH! (124 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish-stems.zip", name: "KYROIII - SQUISH! - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish-stems.zip", name: "KYROIII - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -240,7 +240,7 @@
         exclusive: [
           { file: "assets/previews/just-do-it.mp3", name: "KYROIII - JUST D0 IT (135 BPM - AM).mp3", label: "UNTAGGED MP3" },
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it.wav", name: "KYROIII - JUST D0 IT (135 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip", name: "KYROIII - JUST D0 IT - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip", name: "KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -259,7 +259,7 @@
         exclusive: [
           { file: "assets/previews/adll.mp3", name: "KYROIII - A.D.L (124 BPM - C#).mp3", label: "UNTAGGED MP3" },
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll.wav", name: "KYROIII - A.D.L (124 BPM - C#).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip", name: "KYROIII - A.D.L - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip", name: "KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -323,7 +323,7 @@
         exclusive: [
           { file: "assets/previews/BEAT 0009.mp3", name: "KYROIII - BEAT 0009 (150 BPM - C).mp3", label: "UNTAGGED MP3" },
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009.wav", name: "KYROIII - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009-stems.zip", name: "KYROIII - BEAT 0009 - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/BEAT.0009-stems.zip", name: "KYROIII - BEAT 0009 (150 BPM - C) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },

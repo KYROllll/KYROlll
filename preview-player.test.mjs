@@ -52,7 +52,7 @@ test("the fifth release is scheduled, packaged and pointed at the free-download 
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - JUST D0 IT (135 BPM - AM).mp3",
     "KYROIII - JUST D0 IT (135 BPM - AM).wav",
-    "KYROIII - JUST D0 IT - TRACKED STEMS.zip",
+    "KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip",
   ]);
 });
 
@@ -86,7 +86,7 @@ test("the re-ingested ADLL beat is scheduled for today at 19:00 with its graffit
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
     "KYROIII - A.D.L (124 BPM - C#).mp3",
     "KYROIII - A.D.L (124 BPM - C#).wav",
-    "KYROIII - A.D.L - TRACKED STEMS.zip",
+    "KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip",
   ]);
   const marquee = readFileSync(new URL("./marquee-items.js", import.meta.url), "utf8");
   assert.match(marquee, /YEAT TYPE BEAT - A\.D\.L/, "the ticker announces the ADLL drop");

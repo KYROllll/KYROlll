@@ -2262,7 +2262,7 @@ try {
   assert.deepEqual(await greenLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), GREEN_FLESH_ID), [
     'KYROIII - GREEN FLESH (138 BPM - B).mp3',
     'KYROIII - GREEN FLESH (138 BPM - B).wav',
-    'KYROIII - GREEN FLESH - TRACKED STEMS.zip',
+    'KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip',
   ], 'GREEN FLESH hands over the studio MP3, WAV and tracked stems names');
   await shot(greenLive, 'green-flesh-live');
   await greenLive.close();
@@ -2278,7 +2278,7 @@ try {
   assert.deepEqual(await greenDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
     'KYROIII - GREEN FLESH (138 BPM - B).mp3',
     'KYROIII - GREEN FLESH (138 BPM - B).wav',
-    'KYROIII - GREEN FLESH - TRACKED STEMS.zip',
+    'KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip',
   ], 'the GREEN FLESH download page lists the renamed studio files');
   const [greenPdf] = await Promise.all([
     greenDownload.waitForEvent('download'),
@@ -2367,7 +2367,7 @@ try {
   assert.deepEqual(await squishLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), SQUISH_ID), [
     'KYROIII - SQUISH! (124 BPM - FM).mp3',
     'KYROIII - SQUISH! (124 BPM - FM).wav',
-    'KYROIII - SQUISH! - TRACKED STEMS.zip',
+    'KYROIII - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip',
   ], 'SQUISH! hands over the studio MP3, WAV and tracked stems names');
   await shot(squishLive, 'squish-live');
   await squishLive.close();
@@ -2380,7 +2380,7 @@ try {
   assert.deepEqual(await squishDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
     'KYROIII - SQUISH! (124 BPM - FM).mp3',
     'KYROIII - SQUISH! (124 BPM - FM).wav',
-    'KYROIII - SQUISH! - TRACKED STEMS.zip',
+    'KYROIII - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip',
   ], 'the SQUISH! download page lists the studio files');
   const [squishPdf] = await Promise.all([
     squishDownload.waitForEvent('download'),
@@ -2469,7 +2469,7 @@ try {
   assert.deepEqual(await justDoItLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), JUST_DO_IT_ID), [
     'KYROIII - JUST D0 IT (135 BPM - AM).mp3',
     'KYROIII - JUST D0 IT (135 BPM - AM).wav',
-    'KYROIII - JUST D0 IT - TRACKED STEMS.zip',
+    'KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip',
   ], 'JUST D0 IT hands over the studio MP3, WAV and tracked stems names');
   await shot(justDoItLive, 'just-do-it-live');
   await justDoItLive.close();
@@ -2496,7 +2496,7 @@ try {
   assert.deepEqual(await justDoItDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
     'KYROIII - JUST D0 IT (135 BPM - AM).mp3',
     'KYROIII - JUST D0 IT (135 BPM - AM).wav',
-    'KYROIII - JUST D0 IT - TRACKED STEMS.zip',
+    'KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip',
   ], 'the JUST D0 IT download page lists the studio files');
   const [justDoItPdf] = await Promise.all([
     justDoItDownload.waitForEvent('download'),
@@ -2587,7 +2587,7 @@ try {
   assert.deepEqual(await adllLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), ADLL_ID), [
     'KYROIII - A.D.L (124 BPM - C#).mp3',
     'KYROIII - A.D.L (124 BPM - C#).wav',
-    'KYROIII - A.D.L - TRACKED STEMS.zip',
+    'KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip',
   ], 'ADLL hands over the studio MP3, WAV and tracked stems names');
 
   // Exclusive rights: the moment the one exclusive license is claimed the beat
@@ -2661,7 +2661,7 @@ try {
   assert.deepEqual(await adllDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
     'KYROIII - A.D.L (124 BPM - C#).mp3',
     'KYROIII - A.D.L (124 BPM - C#).wav',
-    'KYROIII - A.D.L - TRACKED STEMS.zip',
+    'KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip',
   ], 'the ADLL download page lists the studio files');
   const [adllPdf] = await Promise.all([
     adllDownload.waitForEvent('download'),
