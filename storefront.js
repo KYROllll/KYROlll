@@ -416,7 +416,13 @@
   }
 
   function openItem(id, push) {
-    const beat = newest.find((item) => item.id === id || item.slug === id);
+    /* Resolve through the shared helper so an old handle still lands on the
+       record: GREEN FLESH shipped as `?focus=steam`, and that value lives on as
+       an alias beside the canonical slug. */
+    const routed = HELPERS.beatById ? HELPERS.beatById(id) : null;
+    const beat = routed
+      ? newest.find((item) => item.id === routed.id)
+      : newest.find((item) => item.id === id || item.slug === id);
     if (!beat) return;
     if (state.beat && state.beat.id === beat.id) return;
     if (state.view !== "beats") setView("beats", false, false);
