@@ -5719,15 +5719,57 @@ html { --yx-header-h: 64px; }
 /* The plugin and the MANAGER are the only product surfaces on the store. The
    chrome stays black / white / silver; the plug-in faceplate is product art and
    keeps its own colour, exactly like a beat cover. */
-/* Only the plug-in lives in the showcase row, and it is a compact card: the
-   MANAGER is the all-builds card that opens from the plug-in's CTA. */
+/* The catalog is a grid of compact product cards, not one centred showcase:
+   tracks are 380 px at their widest and auto-fill, so a second or third
+   plug-in joins the row on its own and the first card still sits on the same
+   left edge as the hub bar, the unblock panel and the foot. The MANAGER's
+   all-builds card is a grid item too, so it opens under the catalog at the
+   card width instead of as a wider panel of its own. */
 .yx-tools__head { max-width: 1180px; }
+/* The hub bar names the collection and carries the MANAGER's live version and
+   release, so the number a visitor checks is in one place above every card. */
+.studio-hub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px clamp(20px, 3vw, 44px);
+  max-width: 1180px;
+  margin: 0 auto clamp(18px, 2.4vw, 26px);
+  padding: 11px 0;
+  border-top: 1px solid #1b1b1b;
+  border-bottom: 1px solid #1b1b1b;
+  color: #6a6a6a;
+  font-size: 8px;
+  letter-spacing: .18em;
+}
+.studio-hub__kicker { flex: none; color: #fff; }
+.studio-hub__kicker span { margin: 0 7px; color: #3a3a3a; }
+.studio-hub__status { flex: 1 1 260px; max-width: 60ch; color: #5f5f5f; }
+.studio-hub__status > span { color: #fff; }
+.studio-hub__status span + span:not(.brand-name) { margin: 0 5px; color: #3a3a3a; }
+.studio-hub__meta {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px clamp(16px, 2vw, 28px);
+  margin: 0;
+}
+.studio-hub__meta div { display: flex; align-items: baseline; gap: 8px; }
+.studio-hub__meta dt { color: #3a3a3a; font-size: 7px; letter-spacing: .18em; }
+.studio-hub__meta dd {
+  margin: 0;
+  color: #fff;
+  font-size: 8px;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
 .yx-tools__grid {
   display: grid;
-  grid-template-columns: minmax(0, 480px);
-  justify-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 380px));
+  justify-content: start;
   align-items: start;
-  gap: clamp(18px, 2.4vw, 32px);
+  gap: clamp(18px, 2vw, 22px) 16px;
   max-width: 1180px;
   margin: 0 auto;
 }
@@ -5952,10 +5994,15 @@ html { --yx-header-h: 64px; }
 /* ---------- the all-builds card (opened by the plug-in CTA) --------------- */
 /* One interactive 3D card that gathers every MANAGER build and the current
    release number. It is hidden until the CTA asks for it, then revealed in its
-   own perspective so the pointer tilt reads as depth. */
+   own perspective so the pointer tilt reads as depth. It is a grid item, so it
+   lands under the catalog on the first card's own edge and never grows wider
+   than a product card. */
 .studio-builds {
-  max-width: 640px;
-  margin: clamp(22px, 3vw, 36px) auto 0;
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: 100%;
+  max-width: 380px;
+  margin: 0;
   perspective: 1500px;
   scroll-margin-top: calc(var(--yx-header-h, 64px) + 18px);
 }
@@ -5967,26 +6014,36 @@ html { --yx-header-h: 64px; }
   from { opacity: 0; translate: 0 16px; }
   to { opacity: 1; translate: 0 0; }
 }
-.studio-builds__body { padding: clamp(18px, 2.4vw, 28px); }
+/* The card is deliberately smaller than the product card above it: a picked
+   build is one decision, so the panel tightens its body, title and rows rather
+   than repeating the full product scale. */
+.studio-builds .studio-card__top { padding: 11px 14px; }
+.studio-builds__body { padding: clamp(16px, 1.8vw, 20px); }
+.studio-builds .studio-card__title {
+  margin: 8px 0 10px;
+  font-size: clamp(22px, 2vw, 27px);
+}
+.studio-builds .studio-card__tagline { font-size: 8px; line-height: 1.85; }
 .studio-builds__rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 18px;
+  gap: 6px;
+  margin-top: 14px;
 }
+.studio-builds .studio-dl { padding: 10px 11px; }
 .studio-builds__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 14px;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 11px;
   border-top: 1px solid #1d1d1d;
 }
-.studio-builds__foot .studio-card__note { margin: 0; }
+.studio-builds__foot .studio-card__note { margin: 0; font-size: 7px; line-height: 1.75; }
 .studio-builds__close {
   flex: none;
-  padding: 10px 14px;
+  padding: 9px 12px;
   border: 1px solid #fff;
   background: transparent;
   color: #fff;
@@ -6233,7 +6290,6 @@ html { --yx-header-h: 64px; }
 .studio-unblock__note b { color: #fff; font-weight: 400; }
 
 @media (max-width: 980px) {
-  .yx-tools__grid { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
   .studio-unblock { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -6244,6 +6300,9 @@ html { --yx-header-h: 64px; }
   .studio-dl { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; padding: 11px; }
   .studio-dl__os { font-size: 9px; }
   .studio-card__visual--plugin { aspect-ratio: 1 / 1; }
+  .studio-hub { gap: 8px; }
+  .studio-hub__status { flex-basis: 100%; order: 3; }
+  .studio-hub__meta { justify-content: space-between; width: 100%; }
   .studio-command { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .studio-command__copy { margin: 0 12px 12px; justify-self: start; }
   .studio-command__status { padding: 0 12px 12px; }

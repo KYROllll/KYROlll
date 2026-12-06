@@ -689,13 +689,22 @@ mark is the spinning flower in the header.
 ## The studio tools view (`studio.js`)
 
 `TOOLS` is the third top-level category (`?view=tools`, a view of the home page like
-`ARTWORK`, not a new route). The top preview area holds **one** 3D tilt card — the
-`KYROlll SOUL` plug-in — and it is deliberately compact (a 480 px column, with its own
-tighter body, title and artwork inset). There is no separate MANAGER control-room section:
-the plug-in's CTA opens the interactive `#studio-builds` card, which is the **only**
-MANAGER surface and gathers every build, the current release number and the working
-download rows; it is hidden at rest. Below it sits just the macOS first-launch unblock
-panel. `storefront.js` only gained the
+`ARTWORK`, not a new route). It is laid out as the studio's **product catalog**, not a
+single centred showcase: a hub bar, then a grid of compact product cards, then the macOS
+first-launch unblock panel. Today the grid holds **one** 3D tilt card — the `KYROlll SOUL`
+plug-in, a 380 px column with its own tighter body, title and artwork inset — and the
+`.yx-tools__grid` tracks are `repeat(auto-fill, minmax(280px, 380px))`, so a second or
+third plug-in joins that row without a layout rewrite (three across at 1440, two at 1024,
+one at tablet/phone). The `.studio-hub` hairline bar above the grid names the catalog and
+carries the MANAGER's live version and release date, so the number a visitor checks lives
+in one place above every card; its catalog count is rendered from the product cards by
+`studio.js` (`[data-studio-count]`), so adding a card raises it too. There is no separate
+MANAGER control-room section: the plug-in's CTA opens the interactive `#studio-builds`
+card, which is the **only** MANAGER surface and gathers every build and the working
+download rows; it is hidden at rest. It is a grid item of `.yx-tools__grid` (full row,
+`max-width: 380px`, left-aligned with the product card), so it opens under the catalog at
+card width and is **never wider than the product card** — it is deliberately a smaller
+card, with a tighter body, title, row padding and foot. `storefront.js` only gained the
 third view branch (`normalizeView` / `setView` / `syncFromUrl` / startup); the markup is
 static in `index.html` and `studio.js` adds only the behaviour markup cannot.
 
@@ -722,10 +731,13 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
 - **`GET IT IN KYROlll MANAGER` opens the all-builds card.** `.studio-builds`
   (`data-studio-tilt`, `hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows
   with the release version, sizes and working download buttons, in its own 1500 px
-  perspective. The CTA toggles it (`aria-expanded` / `aria-controls`), focus moves to the
-  card's `CLOSE` control, and `CLOSE`, a second CTA press or Escape dismiss it and return
-  focus to the CTA; leaving the tools view closes it. Reduced motion reveals it without the
-  `studioBuildsIn` animation and never tilts it. There is no `.is-swept` sweep any more.
+  perspective. It is a full-row item of the catalog grid, capped at the product card's
+  380 px and aligned to its left edge, and its `<header>` repeats the release version while
+  the release date lives in the hub bar. The CTA toggles it (`aria-expanded` /
+  `aria-controls`), focus moves to the card's `CLOSE` control, and `CLOSE`, a second CTA
+  press or Escape dismiss it and return focus to the CTA; leaving the tools view closes it.
+  Reduced motion reveals it without the `studioBuildsIn` animation and never tilts it.
+  There is no `.is-swept` sweep any more.
 - **A clicked download row wears the turning logo.** While the transfer is handed to the
   browser the row swaps its platform glyph for `assets/kyrolll-logo-original.png`, turning on
   `studioFlowerSpin` (`.9s` linear) on a lit row, with `aria-busy` set; it settles back about

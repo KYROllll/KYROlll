@@ -1,7 +1,8 @@
 /* KYROIII — the studio tools view.
  *
- * The TOOLS category showcases the two software surfaces the studio ships:
- * the KYROlll SOUL audio plug-in and the KYROlll MANAGER desktop app. The
+ * The TOOLS category is the studio catalog: a hub bar over a grid of compact
+ * product cards (today the KYROlll SOUL audio plug-in), with the KYROlll
+ * MANAGER desktop app behind the all-builds card every card's CTA opens. The
  * section is static markup so it paints with the page; this file only does the
  * things markup cannot: it reads the MANAGER catalog for the current version,
  * file sizes and download URLs, starts a manager download without leaving the
@@ -23,6 +24,10 @@
     if (value == null || value === "") return;
     qa(selector).forEach((node) => { node.textContent = String(value); });
   };
+  /* The hub bar's instrument count is read from the catalog itself, so a new
+     product card raises it without a second edit in the bar. */
+  setText("[data-studio-count]", String(qa(".studio-card--plugin").length).padStart(2, "0"));
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const canTilt = () => finePointer.matches && !reducedMotion.matches;
@@ -368,10 +373,11 @@
 
   /* ------------------------------------------------------- all builds card */
 
-  /* The plug-in has no standalone installer: the CTA opens the card that
-     gathers every MANAGER build and the current release number. It is an
-     interactive 3D surface (the same pointer tilt as the plug-in card) and it
-     closes from its own button, from the CTA again, or with Escape. */
+  /* The plug-in has no standalone installer: the CTA opens the catalog's
+     builds card, which gathers every MANAGER build and the current release
+     number. It is an interactive 3D surface (the same pointer tilt as the
+     product card) and it closes from its own button, from the CTA again, or
+     with Escape. */
   const buildsCard = document.getElementById("studio-builds");
   const buildsToggle = section.querySelector("[data-studio-builds-toggle]");
   const buildsClose = section.querySelector("[data-studio-builds-close]");

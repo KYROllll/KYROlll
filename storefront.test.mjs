@@ -247,6 +247,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     managerCard: Boolean(document.querySelector('.studio-card--manager')),
     room: Boolean(document.querySelector('.studio-room')),
     roomDownloads: document.querySelectorAll('[data-studio-download]').length,
+    hub: Boolean(document.querySelector('.studio-hub')),
+    hubCount: document.querySelector('[data-studio-count]')?.textContent,
+    hubVersion: document.querySelector('.studio-hub [data-studio-version]')?.textContent,
+    buildsInGrid: Boolean(document.querySelector('.yx-tools__grid #studio-builds')),
     pluginWidth: document.querySelector('.studio-card--plugin').getBoundingClientRect().width,
     buildsTitle: document.querySelector('#studio-builds-title')?.textContent,
     pluginArt: document.querySelector('.studio-card--plugin .studio-card__plugin-img')?.getAttribute('src'),
@@ -279,12 +283,16 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.title, 'STUDIO TOOLS');
   assert.equal(tools.homeDisplay, 'none', 'the beats archive yields to the tools view');
   assert.equal(tools.toolsDisplay, 'block', 'the tools view is the page, not a new route');
-  assert.equal(tools.cards, 1, 'only the plug-in is a showcase card in the top preview area');
+  assert.equal(tools.cards, 1, 'the catalog shows one product card today');
   assert.equal(tools.plugin, true);
   assert.equal(tools.managerCard, false, 'the desktop app is no longer a second showcase card');
   assert.equal(tools.room, false, 'the MANAGER control-room section is gone');
   assert.equal(tools.roomDownloads, 0, 'no duplicate download rows survive the removal');
   assert.equal(tools.buildsTitle, 'KYROlll MANAGER', 'the MANAGER lives in the all-builds card');
+  assert.equal(tools.hub, true, 'the catalog is headed by a hub bar');
+  assert.equal(tools.hubCount, '01', 'the hub counts the product cards');
+  assert.equal(tools.hubVersion, '1.0.16', 'the hub carries the live MANAGER version');
+  assert.equal(tools.buildsInGrid, true, 'the builds card is part of the catalog grid, not a separate block');
   assert.ok(tools.pluginWidth >= 380 && tools.pluginWidth <= 500,
     `the plug-in card is compact, not an oversized showcase (measured ${tools.pluginWidth}px)`);
   assert.match(tools.pluginArt, /assets\/studio\/kyrolll-soul-plugin\.webp/, 'the plug-in wears its real faceplate');
@@ -349,6 +357,8 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     version: document.querySelector('#studio-builds [data-studio-version]').textContent,
     focused: document.activeElement === document.querySelector('[data-studio-builds-close]'),
     perspective: getComputedStyle(document.querySelector('#studio-builds')).perspective,
+    width: document.querySelector('#studio-builds').getBoundingClientRect().width,
+    pluginWidth: document.querySelector('.studio-card--plugin').getBoundingClientRect().width,
   }));
   assert.equal(opened.hidden, false, 'the CTA reveals the all-builds card');
   assert.equal(opened.expanded, 'true', 'the CTA reports the card as open');
@@ -358,6 +368,9 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(opened.version, '1.0.16', 'the card carries the release version');
   assert.equal(opened.focused, true, 'focus moves to the close control');
   assert.equal(opened.perspective, '1500px', 'the all-builds card sits in its own 3D perspective');
+  assert.ok(opened.width <= opened.pluginWidth + .5,
+    `the builds card never outgrows the product card (${Math.round(opened.width)} vs ${Math.round(opened.pluginWidth)}px)`);
+  assert.ok(opened.width <= 400, 'the builds card stays compact');
 
   // The builds card tilts in depth like the plug-in card.
   const buildsBox = await page.locator('#studio-builds').boundingBox();
