@@ -6625,14 +6625,15 @@ html { --yx-header-h: 64px; }
   padding: 6px 10px;
   font-size: 9px;
   white-space: nowrap;
-  background: #0a0a0a;
-  color: #ffffff;
-  border: 1px solid #3a3a3a;
+  background: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid #ffffff;
 }
-.gate-panel__card--code .otp-paste:hover {
-  background: #141414;
-  color: #ffffff;
-  border-color: #888888;
+.gate-panel__card--code .otp-paste:hover,
+.gate-panel__card--code .otp-paste:focus {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
 }
 .gate-panel__card--code .otp-boxes {
   display: flex;
@@ -6688,5 +6689,6 @@ html { --yx-header-h: 64px; }
 }
 .yx-pack__gate .gate-panel__card--code .otp-boxes { gap: 6px; }
 .yx-pack__gate .gate-panel__card--code .otp-row { gap: 8px; }
-.yx-pack__gate .gate-panel__card--code .otp-paste { padding: 4px 8px; font-size: 8px; background: #0a0a0a; color: #ffffff; border: 1px solid #3a3a3a; }
-.yx-pack__gate .gate-panel__card--code .otp-paste:hover { background: #141414; color: #ffffff; border-color: #888888; }
+.yx-pack__gate .gate-panel__card--code .otp-paste { padding: 4px 8px; font-size: 8px; background: #ffffff; color: #0a0a0a; border: 1px solid #ffffff; }
+.yx-pack__gate .gate-panel__card--code .otp-paste:hover,
+.yx-pack__gate .gate-panel__card--code .otp-paste:focus { background: #ffffff; color: #0a0a0a; border-color: #ffffff; }
