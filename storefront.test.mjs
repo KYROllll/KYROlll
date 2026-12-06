@@ -386,10 +386,32 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(opened.position, 'fixed', 'the plaque hangs free of the page layout');
   assert.ok(opened.top < 0, 'the rig drops out from behind the header, not from open page space');
   assert.equal(opened.drop, 'studioRigDrop', 'the cord, hook and plaque drop as one rig');
-  assert.equal(opened.duration, '1.08s', 'the gravity drop runs on one timeline');
+  assert.equal(opened.duration, '1.48s', 'the rig is lowered on one calm timeline');
   assert.equal(opened.hang, 'none', 'the plaque never animates independently of the cord');
   assert.equal(opened.cord, 'none', 'the cord never animates independently of the plaque');
-  await page.waitForTimeout(1350);
+  // The descent is deliberately slow and shallow: no snap, no hard swing.
+  const dropCurve = await page.evaluate(() => {
+    const angles = { x: 0, z: 0 };
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; }
+      for (const rule of rules) {
+        if (rule.type !== CSSRule.KEYFRAMES_RULE || rule.name !== 'studioRigDrop') continue;
+        for (const frame of rule.cssRules) {
+          const rx = /rotateX\((-?[\d.]+)deg\)/.exec(frame.style.transform);
+          const rz = /rotateZ\((-?[\d.]+)deg\)/.exec(frame.style.transform);
+          if (rx) angles.x = Math.max(angles.x, Math.abs(parseFloat(rx[1])));
+          if (rz) angles.z = Math.max(angles.z, Math.abs(parseFloat(rz[1])));
+        }
+      }
+    }
+    return angles;
+  });
+  assert.ok(dropCurve.x > 0 && dropCurve.x <= 8,
+    `the drop's depth swing stays shallow (${dropCurve.x}deg)`);
+  assert.ok(dropCurve.z > 0 && dropCurve.z <= 1,
+    `the drop's lateral swing stays shallow (${dropCurve.z}deg)`);
+  await page.waitForTimeout(1800);
   const settled = await page.evaluate(() => {
     const card = document.querySelector('#studio-builds');
     const box = card.getBoundingClientRect();
@@ -480,7 +502,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
 
   // The plaque is the only download surface; reopen it and hand one file over.
   await jump.click();
-  await page.waitForTimeout(1450);
+  await page.waitForTimeout(1750);
   const appleRow = page.locator('[data-studio-build="macArm64"]');
   await appleRow.click();
   await page.waitForTimeout(120);
@@ -598,7 +620,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
 
   // The hanging plaque fits a phone too and never widens it.
   await phonePage.locator('[data-studio-builds-toggle]').click();
-  await phonePage.waitForTimeout(1500);
+  await phonePage.waitForTimeout(1800);
   const phoneBuilds = await phonePage.evaluate(() => {
     const card = document.querySelector('#studio-builds');
     const box = card.getBoundingClientRect();

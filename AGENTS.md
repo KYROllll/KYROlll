@@ -736,10 +736,11 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   never joins the grid, never widens the page and never shifts a product card; its
   `<header>` repeats the release version while the release date lives in the hub bar. A
   The cord (`.studio-builds__cord`), hook and `.studio-builds__hang` card are **one rigid
-  rig**: the animation lives on the `.studio-builds` wrapper (`studioRigDrop`, 1.08 s), so
+  rig**: the animation lives on the `.studio-builds` wrapper (`studioRigDrop`, 1.48 s), so
   the tether can never lag behind the plaque or be left hanging alone. The drop keyframes
-  encode free-fall acceleration, an impact overshoot and a decaying 3D swing instead of a
-  floaty ease-out, and all three elements share that single timeline by construction; the
+  encode a gentle acceleration into contact, a small impact overshoot and a decaying 3D
+  swing (≤ 7deg on X, ≤ .85deg on Z) instead of a floaty ease-out or a snap, and all three
+  elements share that single timeline by construction; the
   inner card keeps the pointer tilt. The CTA toggles it (`aria-expanded` / `aria-controls`),
   focus moves to the plaque's `CLOSE` control, and `CLOSE`, a second CTA press or Escape
   retract the same rig (`studioRigRetract`, 0.56 s) and return focus to the CTA; leaving the
