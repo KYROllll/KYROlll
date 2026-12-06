@@ -735,12 +735,18 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   `position: fixed` under the site header, centred, `min(380px, 100vw - 32px)` wide, so it
   never joins the grid, never widens the page and never shifts a product card; its
   `<header>` repeats the release version while the release date lives in the hub bar. A
-  cord (`.studio-builds__cord`) and hook drop the `.studio-builds__hang` wrapper on
-  `studioHangDrop` (1.4 s) with a settling swing; the inner card keeps the pointer tilt.
-  The CTA toggles it (`aria-expanded` / `aria-controls`), focus moves to the plaque's
-  `CLOSE` control, and `CLOSE`, a second CTA press or Escape retract it (`studioHangRetract`)
-  and return focus to the CTA; leaving the tools view closes it. Reduced motion shows it
-  in place with no drop, cord or tilt animation. The plaque scrolls inside itself on a
+  The cord (`.studio-builds__cord`), hook and `.studio-builds__hang` card are **one rigid
+  rig**: the animation lives on the `.studio-builds` wrapper (`studioRigDrop`, 1.08 s), so
+  the tether can never lag behind the plaque or be left hanging alone. The drop keyframes
+  encode free-fall acceleration, an impact overshoot and a decaying 3D swing instead of a
+  floaty ease-out, and all three elements share that single timeline by construction; the
+  inner card keeps the pointer tilt. The CTA toggles it (`aria-expanded` / `aria-controls`),
+  focus moves to the plaque's `CLOSE` control, and `CLOSE`, a second CTA press or Escape
+  retract the same rig (`studioRigRetract`, 0.56 s) and return focus to the CTA; leaving the
+  tools view closes it. `studio.js` hides the plaque on that animation's `animationend` (with
+  a duration-derived fallback), never on a fixed guess, so `hidden` waits for the combined
+  cord + plaque retraction to finish. Reduced motion adds no animation at all and toggles
+  `hidden` instantly. The plaque scrolls inside itself on a
   short viewport and caps its height against `--yx-header-h`. There is no `.is-swept`
   sweep any more.
 - **A clicked download row wears the turning logo.** While the transfer is handed to the

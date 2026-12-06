@@ -382,9 +382,57 @@
   const buildsHang = buildsCard && buildsCard.querySelector(".studio-builds__hang");
   const buildsToggle = section.querySelector("[data-studio-builds-toggle]");
   const buildsClose = section.querySelector("[data-studio-builds-close]");
-  const BUILD_RETRACT_MS = 640;
+  const BUILD_HIDE_BUFFER_MS = 140;
+  const BUILD_FALLBACK_RETRACT_MS = 560;
   let buildsOpen = false;
   let buildsHideTimer = 0;
+  let buildsHideListener = null;
+
+  /* Drop the pending hide work in one place: a reopen (or a route change) must
+     never leave a stale timer/listener that hides a plaque which is already
+     coming back down. */
+  function cancelBuildsHide() {
+    if (buildsHideTimer) {
+      window.clearTimeout(buildsHideTimer);
+      buildsHideTimer = 0;
+    }
+    if (buildsHideListener && buildsCard) {
+      buildsCard.removeEventListener("animationend", buildsHideListener);
+      buildsHideListener = null;
+    }
+  }
+
+  function hideBuildsPlaque() {
+    if (!buildsCard) return;
+    cancelBuildsHide();
+    buildsCard.hidden = true;
+    buildsCard.classList.remove("is-closing");
+  }
+
+  /* The cord, hook and plaque are one animated rig, so a single `animationend`
+     on the wrapper is the exact moment the combined retraction is complete.
+     The duration is read back from CSS rather than duplicated here, and a
+     fallback timer covers a skipped event (a paused page, an interrupted
+     animation) without ever hiding the plaque early. */
+  function retractDurationMs() {
+    if (!buildsCard) return BUILD_FALLBACK_RETRACT_MS;
+    const styles = window.getComputedStyle(buildsCard);
+    const raw = (styles.animationDuration || "").split(",")[0].trim();
+    const value = parseFloat(raw);
+    if (!Number.isFinite(value) || value <= 0) return BUILD_FALLBACK_RETRACT_MS;
+    return /ms$/.test(raw) ? value : value * 1000;
+  }
+
+  function armBuildsHide() {
+    if (!buildsCard) return;
+    const onEnd = (event) => {
+      if (event.target !== buildsCard || event.animationName !== "studioRigRetract") return;
+      hideBuildsPlaque();
+    };
+    buildsHideListener = onEnd;
+    buildsCard.addEventListener("animationend", onEnd);
+    buildsHideTimer = window.setTimeout(hideBuildsPlaque, retractDurationMs() + BUILD_HIDE_BUFFER_MS);
+  }
 
   function setBuilds(open, returnFocus) {
     if (!buildsCard) return;
@@ -392,8 +440,7 @@
     const wasOpen = buildsOpen;
     buildsOpen = next;
     if (buildsToggle) buildsToggle.setAttribute("aria-expanded", next ? "true" : "false");
-    window.clearTimeout(buildsHideTimer);
-    buildsHideTimer = 0;
+    cancelBuildsHide();
     if (!reducedMotion.matches) resetTilt(buildsHang || buildsCard);
     if (!next) {
       if (wasOpen || !buildsCard.hidden) {
@@ -403,11 +450,7 @@
           buildsCard.classList.remove("is-closing");
         } else {
           buildsCard.classList.add("is-closing");
-          buildsHideTimer = window.setTimeout(() => {
-            buildsHideTimer = 0;
-            buildsCard.hidden = true;
-            buildsCard.classList.remove("is-closing");
-          }, BUILD_RETRACT_MS);
+          armBuildsHide();
         }
       }
       if (returnFocus && buildsToggle) buildsToggle.focus({ preventScroll: true });

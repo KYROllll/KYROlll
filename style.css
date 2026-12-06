@@ -6051,41 +6051,59 @@ html { --yx-header-h: 64px; }
   border-color: rgba(255, 255, 255, .38);
   box-shadow: 0 44px 82px -38px rgba(0, 0, 0, .98), 0 0 0 1px rgba(255, 255, 255, .08);
 }
-/* A slow drop with a settling swing, pivoted at the hook so the tag reads as
-   hanging from the bar rather than sliding in as a panel. */
-.studio-builds.is-open:not(.is-closing) .studio-builds__hang {
-  animation: studioHangDrop 1.4s cubic-bezier(.16, 1, .3, 1) both;
+/* The cord, hook and plaque are one rigid rig: the animation lives on this
+   wrapper, so the tether can never lag behind the card or be left hanging on
+   its own while the plaque lifts. `transform` composes with the `translate`
+   centring above, and the top-centre origin makes the whole rig swing from the
+   bar. The keyframes below encode the physics (free-fall acceleration, an
+   impact overshoot and a decaying swing) instead of a floaty ease-out, so the
+   drop reads as a weighted object settling on its cord. */
+.studio-builds {
+  --studio-rig-drop: 1080ms;
+  --studio-rig-retract: 560ms;
+  transform-origin: 50% 0;
 }
-.studio-builds.is-open:not(.is-closing) .studio-builds__cord {
-  animation: studioCordDrop 1.4s cubic-bezier(.16, 1, .3, 1) both;
+.studio-builds.is-open:not(.is-closing) {
+  animation: studioRigDrop var(--studio-rig-drop) linear both;
 }
-.studio-builds.is-closing .studio-builds__hang {
-  animation: studioHangRetract .62s cubic-bezier(.55, 0, .65, .35) both;
+.studio-builds.is-closing {
+  animation: studioRigRetract var(--studio-rig-retract) linear both;
   pointer-events: none;
 }
-.studio-builds.is-closing .studio-builds__cord {
-  animation: studioCordRetract .62s cubic-bezier(.55, 0, .65, .35) both;
+.studio-builds.is-closing .studio-builds__hang { pointer-events: none; }
+/* 0–42% is the fall: y ≈ -105% · (1 − (t / 0.42)²), so the rig accelerates
+   out of the header and arrives at the bottom with weight. From 42% it
+   overshoots, rebounds and settles, the swing and the vertical bob decaying
+   together. The cord and plaque share this one timeline by construction. */
+@keyframes studioRigDrop {
+  0% { transform: perspective(1500px) translate3d(0, -105%, 0) rotateX(12deg) rotateZ(-1.4deg); }
+  5% { transform: perspective(1500px) translate3d(0, -103.5%, 0) rotateX(11.4deg) rotateZ(-1.33deg); }
+  10% { transform: perspective(1500px) translate3d(0, -99%, 0) rotateX(10.3deg) rotateZ(-1.2deg); }
+  15% { transform: perspective(1500px) translate3d(0, -91.6%, 0) rotateX(8.8deg) rotateZ(-1.03deg); }
+  20% { transform: perspective(1500px) translate3d(0, -81.2%, 0) rotateX(7deg) rotateZ(-.82deg); }
+  25% { transform: perspective(1500px) translate3d(0, -67.8%, 0) rotateX(4.9deg) rotateZ(-.57deg); }
+  30% { transform: perspective(1500px) translate3d(0, -51.4%, 0) rotateX(2.6deg) rotateZ(-.3deg); }
+  35% { transform: perspective(1500px) translate3d(0, -32.1%, 0) rotateX(.2deg) rotateZ(-.03deg); }
+  39% { transform: perspective(1500px) translate3d(0, -14.5%, 0) rotateX(-1.2deg) rotateZ(.14deg); }
+  42% { transform: perspective(1500px) translate3d(0, 0, 0) rotateX(-3.8deg) rotateZ(1.1deg); }
+  49% { transform: perspective(1500px) translate3d(0, -3.2%, 0) rotateX(2.5deg) rotateZ(-.66deg); }
+  56% { transform: perspective(1500px) translate3d(0, 1.15%, 0) rotateX(-1.45deg) rotateZ(.36deg); }
+  63% { transform: perspective(1500px) translate3d(0, -.5%, 0) rotateX(.76deg) rotateZ(-.18deg); }
+  70% { transform: perspective(1500px) translate3d(0, .2%, 0) rotateX(-.38deg) rotateZ(.085deg); }
+  78% { transform: perspective(1500px) translate3d(0, -.08%, 0) rotateX(.18deg) rotateZ(-.04deg); }
+  86% { transform: perspective(1500px) translate3d(0, .03%, 0) rotateX(-.07deg) rotateZ(.015deg); }
+  100% { transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); }
 }
-@keyframes studioHangDrop {
-  0% { transform: translate3d(0, -160%, 0) rotateX(18deg) rotateZ(-1.4deg); opacity: 0; }
-  14% { opacity: 1; }
-  52% { transform: translate3d(0, 7px, 0) rotateX(-4deg) rotateZ(.8deg); }
-  67% { transform: translate3d(0, -3px, 0) rotateX(1.8deg) rotateZ(-.45deg); }
-  80% { transform: translate3d(0, 1px, 0) rotateX(-.7deg) rotateZ(.2deg); }
-  100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); opacity: 1; }
-}
-@keyframes studioCordDrop {
-  0% { transform: scaleY(0); opacity: 0; }
-  40% { opacity: 1; }
-  100% { transform: scaleY(1); opacity: 1; }
-}
-@keyframes studioHangRetract {
-  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); opacity: 1; }
-  100% { transform: translate3d(0, -150%, 0) rotateX(12deg) rotateZ(-1deg); opacity: 0; }
-}
-@keyframes studioCordRetract {
-  from { transform: scaleY(1); opacity: 1; }
-  to { transform: scaleY(0); opacity: 0; }
+/* A short slack dip as the cord takes the pull, then an accelerating lift that
+   carries the whole rig back behind the bar. */
+@keyframes studioRigRetract {
+  0% { transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); }
+  9% { transform: perspective(1500px) translate3d(0, 4px, 0) rotateX(-1.1deg) rotateZ(.28deg); }
+  22% { transform: perspective(1500px) translate3d(0, -9%, 0) rotateX(2.6deg) rotateZ(-.55deg); }
+  40% { transform: perspective(1500px) translate3d(0, -39%, 0) rotateX(6.1deg) rotateZ(-.95deg); }
+  62% { transform: perspective(1500px) translate3d(0, -75%, 0) rotateX(9.2deg) rotateZ(-1.22deg); }
+  82% { transform: perspective(1500px) translate3d(0, -97%, 0) rotateX(11.2deg) rotateZ(-1.36deg); }
+  100% { transform: perspective(1500px) translate3d(0, -105%, 0) rotateX(12deg) rotateZ(-1.4deg); }
 }
 /* The plaque is deliberately smaller than the product card above it: a picked
    build is one decision, so the panel tightens its body, title and rows rather
@@ -6395,10 +6413,14 @@ html { --yx-header-h: 64px; }
   .studio-builds .studio-card__inner,
   .studio-builds__hang,
   .studio-builds__cord { animation: none; }
+  /* Match the open/closing selectors' specificity so the rig really rests. */
+  .studio-builds.is-open:not(.is-closing),
+  .studio-builds.is-closing { animation: none; }
   .studio-media-load img { animation: none; }
 }
 .motion-paused .studio-card { opacity: 1; translate: 0 0; animation: none; }
 .motion-paused .studio-dl.is-downloading .studio-dl__load { animation: none; }
+.motion-paused .studio-builds,
 .motion-paused .studio-builds__hang,
 .motion-paused .studio-builds__cord { animation-play-state: paused; }
 .motion-paused .studio-media-load img { animation-play-state: paused; }

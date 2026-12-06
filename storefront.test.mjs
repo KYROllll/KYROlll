@@ -358,6 +358,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   const opened = await page.evaluate(() => {
     const card = document.querySelector('#studio-builds');
     const hang = card.querySelector('.studio-builds__hang');
+    const cord = card.querySelector('.studio-builds__cord');
     return {
       hidden: card.hidden,
       expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
@@ -366,8 +367,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
       version: card.querySelector('[data-studio-version]').textContent,
       focused: document.activeElement === document.querySelector('[data-studio-builds-close]'),
       perspective: getComputedStyle(card).perspective,
-      drop: getComputedStyle(hang).animationName,
-      cord: getComputedStyle(card.querySelector('.studio-builds__cord')).animationName,
+      drop: getComputedStyle(card).animationName,
+      duration: getComputedStyle(card).animationDuration,
+      cord: getComputedStyle(cord).animationName,
+      hang: getComputedStyle(hang).animationName,
       position: getComputedStyle(card).position,
       top: card.getBoundingClientRect().top,
     };
@@ -381,9 +384,11 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(opened.focused, true, 'focus moves to the close control');
   assert.equal(opened.perspective, '1500px', 'the all-builds plaque sits in its own 3D perspective');
   assert.equal(opened.position, 'fixed', 'the plaque hangs free of the page layout');
-  assert.ok(opened.top >= 0, 'the plaque starts inside the viewport');
-  assert.equal(opened.drop, 'studioHangDrop', 'the plaque drops on its cord');
-  assert.equal(opened.cord, 'studioCordDrop', 'the cord pays out with the drop');
+  assert.ok(opened.top < 0, 'the rig drops out from behind the header, not from open page space');
+  assert.equal(opened.drop, 'studioRigDrop', 'the cord, hook and plaque drop as one rig');
+  assert.equal(opened.duration, '1.08s', 'the gravity drop runs on one timeline');
+  assert.equal(opened.hang, 'none', 'the plaque never animates independently of the cord');
+  assert.equal(opened.cord, 'none', 'the cord never animates independently of the plaque');
   await page.waitForTimeout(1350);
   const settled = await page.evaluate(() => {
     const card = document.querySelector('#studio-builds');
@@ -422,19 +427,48 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   // The CTA toggles the plaque shut and Escape dismisses it too.
   await jump.click();
   await page.waitForTimeout(120);
-  const retracting = await page.evaluate(() => ({
-    hidden: document.querySelector('#studio-builds').hidden,
-    closing: document.querySelector('#studio-builds').classList.contains('is-closing'),
-    animation: getComputedStyle(document.querySelector('#studio-builds .studio-builds__hang')).animationName,
-    expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
-  }));
+  const retracting = await page.evaluate(() => {
+    const card = document.querySelector('#studio-builds');
+    return {
+      hidden: card.hidden,
+      closing: card.classList.contains('is-closing'),
+      animation: getComputedStyle(card).animationName,
+      duration: getComputedStyle(card).animationDuration,
+      cord: getComputedStyle(card.querySelector('.studio-builds__cord')).animationName,
+      hang: getComputedStyle(card.querySelector('.studio-builds__hang')).animationName,
+      expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
+    };
+  });
   assert.equal(retracting.hidden, false, 'the plaque retracts before it is hidden');
   assert.equal(retracting.closing, true, 'the close animation owns the plaque');
-  assert.equal(retracting.animation, 'studioHangRetract', 'the plaque lifts back up the cord');
+  assert.equal(retracting.animation, 'studioRigRetract', 'the whole rig lifts back up the cord');
+  assert.equal(retracting.duration, '0.56s', 'the retract shares the rig timeline');
+  assert.equal(retracting.cord, 'none', 'the cord cannot linger behind the plaque');
+  assert.equal(retracting.hang, 'none', 'the plaque cannot outrun the cord');
   assert.equal(retracting.expanded, 'false', 'the CTA reports the plaque as closed immediately');
-  await page.waitForTimeout(700);
-  assert.equal(await page.evaluate(() => document.querySelector('#studio-builds').hidden), true,
-    'the plaque is hidden after the retract');
+  await page.waitForTimeout(300);
+  const midRetract = await page.evaluate(() => {
+    const card = document.querySelector('#studio-builds');
+    const cord = card.querySelector('.studio-builds__cord').getBoundingClientRect();
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    return {
+      hidden: card.hidden,
+      closing: card.classList.contains('is-closing'),
+      cordBottom: cord.bottom,
+      headerBottom: header.bottom,
+    };
+  });
+  assert.equal(midRetract.hidden, false, 'the plaque waits for the combined retraction to finish');
+  assert.equal(midRetract.closing, true, 'the retract still owns the plaque mid-flight');
+  assert.ok(midRetract.cordBottom <= midRetract.headerBottom + 1,
+    'the cord is already behind the bar with the plaque, never a hanging tail');
+  await page.waitForTimeout(400);
+  const hiddenState = await page.evaluate(() => ({
+    hidden: document.querySelector('#studio-builds').hidden,
+    closing: document.querySelector('#studio-builds').classList.contains('is-closing'),
+  }));
+  assert.equal(hiddenState.hidden, true, 'the plaque is hidden only after the rig retract ends');
+  assert.equal(hiddenState.closing, false, 'the closing class is cleared with the hide');
   await jump.click();
   await page.waitForTimeout(120);
   await page.keyboard.press('Escape');
@@ -507,13 +541,15 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   const reducedBuilds = await reducedPage.evaluate(() => ({
     hidden: document.querySelector('#studio-builds').hidden,
     animation: getComputedStyle(document.querySelector('#studio-builds .studio-card__inner')).animationName,
-    drop: getComputedStyle(document.querySelector('#studio-builds .studio-builds__hang')).animationName,
+    drop: getComputedStyle(document.querySelector('#studio-builds')).animationName,
+    hang: getComputedStyle(document.querySelector('#studio-builds .studio-builds__hang')).animationName,
     cord: getComputedStyle(document.querySelector('#studio-builds .studio-builds__cord')).animationName,
     rx: document.querySelector('#studio-builds .studio-builds__hang').style.getPropertyValue('--rx'),
   }));
   assert.equal(reducedBuilds.hidden, false, 'reduced motion still opens the builds plaque');
   assert.equal(reducedBuilds.animation, 'none', 'the plaque reveals without animation under reduced motion');
   assert.equal(reducedBuilds.drop, 'none', 'reduced motion skips the hanging drop');
+  assert.equal(reducedBuilds.hang, 'none', 'reduced motion keeps the plaque still');
   assert.equal(reducedBuilds.cord, 'none', 'reduced motion skips the cord animation');
   assert.equal(reducedBuilds.rx, '', 'reduced motion never tilts the builds plaque');
   await reducedPage.waitForTimeout(120);
@@ -531,6 +567,14 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   await reducedPage.waitForTimeout(500);
   assert.equal(await reducedPage.evaluate(() => document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading')), false,
     'the reduced-motion mark settles cleanly');
+  await reducedPage.locator('[data-studio-builds-close]').click();
+  await reducedPage.waitForTimeout(30);
+  const reducedClosed = await reducedPage.evaluate(() => ({
+    hidden: document.querySelector('#studio-builds').hidden,
+    closing: document.querySelector('#studio-builds').classList.contains('is-closing'),
+  }));
+  assert.equal(reducedClosed.hidden, true, 'reduced motion hides the plaque without a retract animation');
+  assert.equal(reducedClosed.closing, false, 'reduced motion leaves no closing state behind');
   assert.equal(reduced.entrance, 'none', 'reduced motion skips the entrance animation');
   assert.equal(reduced.transition, '0s', 'reduced motion removes the tilt transition');
   assert.equal(reduced.rx, '', 'reduced motion never writes a tilt angle');
