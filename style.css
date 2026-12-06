@@ -5723,8 +5723,8 @@ html { --yx-header-h: 64px; }
    tracks are 380 px at their widest and auto-fill, so a second or third
    plug-in joins the row on its own and the first card still sits on the same
    left edge as the hub bar, the unblock panel and the foot. The MANAGER's
-   all-builds card is a grid item too, so it opens under the catalog at the
-   card width instead of as a wider panel of its own. */
+   all-builds plaque lives outside the flow entirely: it hangs from the fixed
+   header, so no product card can move it or be moved by it. */
 .yx-tools__head { max-width: 1180px; }
 /* The hub bar names the collection and carries the MANAGER's live version and
    release, so the number a visitor checks is in one place above every card. */
@@ -5991,30 +5991,103 @@ html { --yx-header-h: 64px; }
   mix-blend-mode: screen;
   transition: opacity .4s ease;
 }
-/* ---------- the all-builds card (opened by the plug-in CTA) --------------- */
-/* One interactive 3D card that gathers every MANAGER build and the current
-   release number. It is hidden until the CTA asks for it, then revealed in its
-   own perspective so the pointer tilt reads as depth. It is a grid item, so it
-   lands under the catalog on the first card's own edge and never grows wider
-   than a product card. */
+/* ---------- the all-builds plaque (hung by the plug-in CTA) --------------- */
+/* One interactive 3D tag that gathers every MANAGER build and the current
+   release number. It is fixed to the viewport under the site header, so it is
+   never a grid item: adding a product card can neither move it nor be moved by
+   it. A cord and hook drop it from the bar on a slow settle; the hang wrapper
+   carries that animation while the inner surface keeps the pointer tilt. */
 .studio-builds {
-  grid-column: 1 / -1;
-  justify-self: start;
-  width: 100%;
-  max-width: 380px;
+  position: fixed;
+  top: var(--yx-header-h, 64px);
+  left: 50%;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(380px, calc(100vw - 32px));
   margin: 0;
   perspective: 1500px;
-  scroll-margin-top: calc(var(--yx-header-h, 64px) + 18px);
+  translate: -50% 0;
+  pointer-events: none;
 }
 .studio-builds[hidden] { display: none; }
+.studio-builds__cord {
+  width: 1px;
+  height: clamp(28px, 4vw, 44px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .55));
+  box-shadow: 0 0 8px rgba(255, 255, 255, .22);
+  transform-origin: 50% 0;
+}
+.studio-builds__hook {
+  width: 7px;
+  height: 7px;
+  margin-bottom: -4px;
+  border: 1px solid #8a8a8a;
+  background: #000;
+  transform: rotate(45deg);
+}
+/* The wrapper owns the drop/swing and the pointer tilt's custom properties; the
+   card surface below keeps its own tilt transform. The plaque scrolls inside
+   itself on a short viewport instead of running off the bottom. */
+.studio-builds__hang {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  pointer-events: auto;
+  transform-origin: 50% 0;
+}
 .studio-builds .studio-card__inner {
-  animation: studioBuildsIn .42s cubic-bezier(.16, 1, .3, 1) both;
+  max-height: calc(100dvh - var(--yx-header-h, 64px) - 88px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #333 #000;
 }
-@keyframes studioBuildsIn {
-  from { opacity: 0; translate: 0 16px; }
-  to { opacity: 1; translate: 0 0; }
+.studio-builds__hang:hover .studio-card__inner,
+.studio-builds__hang:focus-within .studio-card__inner {
+  border-color: rgba(255, 255, 255, .38);
+  box-shadow: 0 44px 82px -38px rgba(0, 0, 0, .98), 0 0 0 1px rgba(255, 255, 255, .08);
 }
-/* The card is deliberately smaller than the product card above it: a picked
+/* A slow drop with a settling swing, pivoted at the hook so the tag reads as
+   hanging from the bar rather than sliding in as a panel. */
+.studio-builds.is-open:not(.is-closing) .studio-builds__hang {
+  animation: studioHangDrop 1.4s cubic-bezier(.16, 1, .3, 1) both;
+}
+.studio-builds.is-open:not(.is-closing) .studio-builds__cord {
+  animation: studioCordDrop 1.4s cubic-bezier(.16, 1, .3, 1) both;
+}
+.studio-builds.is-closing .studio-builds__hang {
+  animation: studioHangRetract .62s cubic-bezier(.55, 0, .65, .35) both;
+  pointer-events: none;
+}
+.studio-builds.is-closing .studio-builds__cord {
+  animation: studioCordRetract .62s cubic-bezier(.55, 0, .65, .35) both;
+}
+@keyframes studioHangDrop {
+  0% { transform: translate3d(0, -160%, 0) rotateX(18deg) rotateZ(-1.4deg); opacity: 0; }
+  14% { opacity: 1; }
+  52% { transform: translate3d(0, 7px, 0) rotateX(-4deg) rotateZ(.8deg); }
+  67% { transform: translate3d(0, -3px, 0) rotateX(1.8deg) rotateZ(-.45deg); }
+  80% { transform: translate3d(0, 1px, 0) rotateX(-.7deg) rotateZ(.2deg); }
+  100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); opacity: 1; }
+}
+@keyframes studioCordDrop {
+  0% { transform: scaleY(0); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes studioHangRetract {
+  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); opacity: 1; }
+  100% { transform: translate3d(0, -150%, 0) rotateX(12deg) rotateZ(-1deg); opacity: 0; }
+}
+@keyframes studioCordRetract {
+  from { transform: scaleY(1); opacity: 1; }
+  to { transform: scaleY(0); opacity: 0; }
+}
+/* The plaque is deliberately smaller than the product card above it: a picked
    build is one decision, so the panel tightens its body, title and rows rather
    than repeating the full product scale. */
 .studio-builds .studio-card__top { padding: 11px 14px; }
@@ -6319,11 +6392,15 @@ html { --yx-header-h: 64px; }
   .studio-card__glare,
   .studio-command__status { transition: none; }
   .studio-dl.is-downloading .studio-dl__load { animation: none; }
-  .studio-builds .studio-card__inner { animation: none; }
+  .studio-builds .studio-card__inner,
+  .studio-builds__hang,
+  .studio-builds__cord { animation: none; }
   .studio-media-load img { animation: none; }
 }
 .motion-paused .studio-card { opacity: 1; translate: 0 0; animation: none; }
 .motion-paused .studio-dl.is-downloading .studio-dl__load { animation: none; }
+.motion-paused .studio-builds__hang,
+.motion-paused .studio-builds__cord { animation-play-state: paused; }
 .motion-paused .studio-media-load img { animation-play-state: paused; }
 
 /* ---------- minimal footer ------------------------------------------------ */

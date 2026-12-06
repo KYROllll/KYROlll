@@ -2,8 +2,8 @@
  *
  * The TOOLS category is the studio catalog: a hub bar over a grid of compact
  * product cards (today the KYROlll SOUL audio plug-in), with the KYROlll
- * MANAGER desktop app behind the all-builds card every card's CTA opens. The
- * section is static markup so it paints with the page; this file only does the
+ * MANAGER desktop app behind the hanging all-builds plaque every card's CTA
+ * opens. The section is static markup so it paints with the page; this file only does the
  * things markup cannot: it reads the MANAGER catalog for the current version,
  * file sizes and download URLs, starts a manager download without leaving the
  * page, tilts the two product cards with the pointer, and copies the macOS
@@ -358,7 +358,7 @@
     );
   }
 
-  /* The all-builds card is the only download surface, so one wiring pass
+  /* The all-builds plaque is the only download surface, so one wiring pass
      covers every build row. */
   qa("[data-studio-build]").forEach((row) => {
     row.addEventListener("click", () => {
@@ -371,34 +371,54 @@
     });
   });
 
-  /* ------------------------------------------------------- all builds card */
+  /* ------------------------------------------------------ all builds plaque */
 
-  /* The plug-in has no standalone installer: the CTA opens the catalog's
-     builds card, which gathers every MANAGER build and the current release
-     number. It is an interactive 3D surface (the same pointer tilt as the
-     product card) and it closes from its own button, from the CTA again, or
-     with Escape. */
+  /* The plug-in has no standalone installer: the CTA hangs the MANAGER plaque
+     from the header, and it gathers every build and the current release
+     number. The plaque is fixed to the viewport, so it never joins the catalog
+     grid; it drops on a cord when opened, retracts before it is hidden, and
+     closes from its own button, from the CTA again, or with Escape. */
   const buildsCard = document.getElementById("studio-builds");
+  const buildsHang = buildsCard && buildsCard.querySelector(".studio-builds__hang");
   const buildsToggle = section.querySelector("[data-studio-builds-toggle]");
   const buildsClose = section.querySelector("[data-studio-builds-close]");
+  const BUILD_RETRACT_MS = 640;
   let buildsOpen = false;
+  let buildsHideTimer = 0;
 
   function setBuilds(open, returnFocus) {
     if (!buildsCard) return;
-    buildsOpen = Boolean(open);
-    buildsCard.hidden = !buildsOpen;
-    if (buildsToggle) buildsToggle.setAttribute("aria-expanded", buildsOpen ? "true" : "false");
-    if (!buildsOpen) {
-      resetTilt(buildsCard);
+    const next = Boolean(open);
+    const wasOpen = buildsOpen;
+    buildsOpen = next;
+    if (buildsToggle) buildsToggle.setAttribute("aria-expanded", next ? "true" : "false");
+    window.clearTimeout(buildsHideTimer);
+    buildsHideTimer = 0;
+    if (!reducedMotion.matches) resetTilt(buildsHang || buildsCard);
+    if (!next) {
+      if (wasOpen || !buildsCard.hidden) {
+        buildsCard.classList.remove("is-open");
+        if (reducedMotion.matches) {
+          buildsCard.hidden = true;
+          buildsCard.classList.remove("is-closing");
+        } else {
+          buildsCard.classList.add("is-closing");
+          buildsHideTimer = window.setTimeout(() => {
+            buildsHideTimer = 0;
+            buildsCard.hidden = true;
+            buildsCard.classList.remove("is-closing");
+          }, BUILD_RETRACT_MS);
+        }
+      }
       if (returnFocus && buildsToggle) buildsToggle.focus({ preventScroll: true });
       return;
     }
-    if (buildsCard.scrollIntoView) {
-      buildsCard.scrollIntoView({
-        block: "nearest",
-        behavior: reducedMotion.matches ? "auto" : "smooth"
-      });
-    }
+    buildsCard.hidden = false;
+    buildsCard.classList.remove("is-closing", "is-open");
+    /* Read layout between the two classes so the drop restarts even when the
+       plaque is reopened while it is still retracting. */
+    void buildsCard.offsetWidth;
+    buildsCard.classList.add("is-open");
     if (buildsClose) buildsClose.focus({ preventScroll: true });
   }
 

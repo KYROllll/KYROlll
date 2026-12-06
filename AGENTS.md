@@ -699,12 +699,13 @@ one at tablet/phone). The `.studio-hub` hairline bar above the grid names the ca
 carries the MANAGER's live version and release date, so the number a visitor checks lives
 in one place above every card; its catalog count is rendered from the product cards by
 `studio.js` (`[data-studio-count]`), so adding a card raises it too. There is no separate
-MANAGER control-room section: the plug-in's CTA opens the interactive `#studio-builds`
-card, which is the **only** MANAGER surface and gathers every build and the working
-download rows; it is hidden at rest. It is a grid item of `.yx-tools__grid` (full row,
-`max-width: 380px`, left-aligned with the product card), so it opens under the catalog at
-card width and is **never wider than the product card** — it is deliberately a smaller
-card, with a tighter body, title, row padding and foot. `storefront.js` only gained the
+MANAGER control-room section: the plug-in's CTA hangs the interactive `#studio-builds`
+plaque from the header, which is the **only** MANAGER surface and gathers every build and
+the working download rows; it is hidden at rest. It is **fixed to the viewport**, never a
+grid item, so it exists entirely outside the catalog's layout flow — adding another
+product card cannot move it or be moved by it. It is deliberately compact (380 px cap,
+tighter body, title, row padding and foot) and hangs on a cord with a hook, dropping
+slowly into place on open and retracting before it is hidden. `storefront.js` only gained the
 third view branch (`normalizeView` / `setView` / `syncFromUrl` / startup); the markup is
 static in `index.html` and `studio.js` adds only the behaviour markup cannot.
 
@@ -727,17 +728,21 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   detached, invisible `.studio-dl-frame` iframe that starts the transfer while the visible
   tab stays on the store. No `href`, `target` or GitHub link is emitted anywhere in the tools
   view, and the old `RELEASE NOTES ↗` redirect is gone. The plug-in has no standalone
-  installer — the card's CTA opens the all-builds card, where the app delivers and updates it.
-- **`GET IT IN KYROlll MANAGER` opens the all-builds card.** `.studio-builds`
-  (`data-studio-tilt`, `hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows
-  with the release version, sizes and working download buttons, in its own 1500 px
-  perspective. It is a full-row item of the catalog grid, capped at the product card's
-  380 px and aligned to its left edge, and its `<header>` repeats the release version while
-  the release date lives in the hub bar. The CTA toggles it (`aria-expanded` /
-  `aria-controls`), focus moves to the card's `CLOSE` control, and `CLOSE`, a second CTA
-  press or Escape dismiss it and return focus to the CTA; leaving the tools view closes it.
-  Reduced motion reveals it without the `studioBuildsIn` animation and never tilts it.
-  There is no `.is-swept` sweep any more.
+  installer — the card's CTA hangs the MANAGER plaque, where the app delivers and updates it.
+- **`GET IT IN KYROlll MANAGER` hangs the all-builds plaque.** `.studio-builds`
+  (`hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows with the release
+  version, sizes and working download buttons, in its own 1500 px perspective. It is
+  `position: fixed` under the site header, centred, `min(380px, 100vw - 32px)` wide, so it
+  never joins the grid, never widens the page and never shifts a product card; its
+  `<header>` repeats the release version while the release date lives in the hub bar. A
+  cord (`.studio-builds__cord`) and hook drop the `.studio-builds__hang` wrapper on
+  `studioHangDrop` (1.4 s) with a settling swing; the inner card keeps the pointer tilt.
+  The CTA toggles it (`aria-expanded` / `aria-controls`), focus moves to the plaque's
+  `CLOSE` control, and `CLOSE`, a second CTA press or Escape retract it (`studioHangRetract`)
+  and return focus to the CTA; leaving the tools view closes it. Reduced motion shows it
+  in place with no drop, cord or tilt animation. The plaque scrolls inside itself on a
+  short viewport and caps its height against `--yx-header-h`. There is no `.is-swept`
+  sweep any more.
 - **A clicked download row wears the turning logo.** While the transfer is handed to the
   browser the row swaps its platform glyph for `assets/kyrolll-logo-original.png`, turning on
   `studioFlowerSpin` (`.9s` linear) on a lit row, with `aria-busy` set; it settles back about
@@ -746,8 +751,10 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   The mark rides inside `.studio-dl__icon`, so the row never changes size. The all-builds
   rows are the only download surface (they carry `data-studio-build`), so there is no second
   row set to keep in step.
-- **The plug-in card and the all-builds card tilt in depth, and only the pointer moves
-  them.** `studio.js` writes
+- **The plug-in card and the all-builds plaque tilt in depth, and only the pointer moves
+  them.** `studio.js` writes the tilt vars on `[data-studio-tilt]` — the plug-in card and
+  the plaque's `.studio-builds__hang` wrapper (so the cord and hook are not part of the
+  measured surface). It writes
   `--rx` / `--ry` / `--px` / `--py` / `--mx` / `--my` / `--glow` on pointer move; CSS
   composes a `perspective` rotation on `.studio-card__inner` with a small parallax on the
   visual, header and body plus a radial glare. The layout box never changes. Skip all of

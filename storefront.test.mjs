@@ -251,6 +251,9 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     hubCount: document.querySelector('[data-studio-count]')?.textContent,
     hubVersion: document.querySelector('.studio-hub [data-studio-version]')?.textContent,
     buildsInGrid: Boolean(document.querySelector('.yx-tools__grid #studio-builds')),
+    buildsPosition: getComputedStyle(document.querySelector('#studio-builds')).position,
+    buildsCord: Boolean(document.querySelector('#studio-builds .studio-builds__cord')),
+    buildsHang: Boolean(document.querySelector('#studio-builds .studio-builds__hang')),
     pluginWidth: document.querySelector('.studio-card--plugin').getBoundingClientRect().width,
     buildsTitle: document.querySelector('#studio-builds-title')?.textContent,
     pluginArt: document.querySelector('.studio-card--plugin .studio-card__plugin-img')?.getAttribute('src'),
@@ -288,16 +291,19 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.managerCard, false, 'the desktop app is no longer a second showcase card');
   assert.equal(tools.room, false, 'the MANAGER control-room section is gone');
   assert.equal(tools.roomDownloads, 0, 'no duplicate download rows survive the removal');
-  assert.equal(tools.buildsTitle, 'KYROlll MANAGER', 'the MANAGER lives in the all-builds card');
+  assert.equal(tools.buildsTitle, 'KYROlll MANAGER', 'the MANAGER lives in the all-builds plaque');
   assert.equal(tools.hub, true, 'the catalog is headed by a hub bar');
   assert.equal(tools.hubCount, '01', 'the hub counts the product cards');
   assert.equal(tools.hubVersion, '1.0.16', 'the hub carries the live MANAGER version');
-  assert.equal(tools.buildsInGrid, true, 'the builds card is part of the catalog grid, not a separate block');
+  assert.equal(tools.buildsInGrid, false, 'the builds plaque is not part of the catalog grid');
+  assert.equal(tools.buildsPosition, 'fixed', 'the builds plaque hangs from the viewport, outside layout flow');
+  assert.equal(tools.buildsCord, true, 'the plaque hangs from a cord');
+  assert.equal(tools.buildsHang, true, 'the plaque has a dedicated hang wrapper for the drop');
   assert.ok(tools.pluginWidth >= 380 && tools.pluginWidth <= 500,
     `the plug-in card is compact, not an oversized showcase (measured ${tools.pluginWidth}px)`);
   assert.match(tools.pluginArt, /assets\/studio\/kyrolll-soul-plugin\.webp/, 'the plug-in wears its real faceplate');
   assert.match(tools.mediaMark, /assets\/kyrolll-logo-original\.png/, 'a loading faceplate holds the original flat mark');
-  assert.equal(tools.buildsHidden, true, 'the all-builds card starts closed');
+  assert.equal(tools.buildsHidden, true, 'the all-builds plaque starts closed');
   assert.equal(tools.buildsToggle, 'false', 'the CTA reports the card as closed');
   assert.ok(tools.versions.length > 0 && tools.versions.every((version) => version === '1.0.16'),
     'every release number comes from catalog.json');
@@ -344,40 +350,63 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.notEqual(tilt.transform, 'none', 'the card surface is transformed in 3D');
   assert.equal(tilt.glow, '1', 'the pointer lights the card');
 
-  // The plug-in CTA opens the interactive all-builds card.
+  // The plug-in CTA hangs the interactive MANAGER plaque from the header.
   const jump = page.locator('[data-studio-builds-toggle]');
   await jump.scrollIntoViewIfNeeded();
   await jump.click();
-  await page.waitForTimeout(160);
-  const opened = await page.evaluate(() => ({
-    hidden: document.querySelector('#studio-builds').hidden,
-    expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
-    builds: [...document.querySelectorAll('#studio-builds [data-studio-build]')].map((row) => row.getAttribute('data-studio-build')),
-    platforms: [...document.querySelectorAll('#studio-builds .studio-dl__os')].map((node) => node.textContent),
-    version: document.querySelector('#studio-builds [data-studio-version]').textContent,
-    focused: document.activeElement === document.querySelector('[data-studio-builds-close]'),
-    perspective: getComputedStyle(document.querySelector('#studio-builds')).perspective,
-    width: document.querySelector('#studio-builds').getBoundingClientRect().width,
-    pluginWidth: document.querySelector('.studio-card--plugin').getBoundingClientRect().width,
-  }));
-  assert.equal(opened.hidden, false, 'the CTA reveals the all-builds card');
-  assert.equal(opened.expanded, 'true', 'the CTA reports the card as open');
-  assert.deepEqual(opened.builds, ['macArm64', 'macIntel', 'win'], 'every build is listed in the card');
+  await page.waitForTimeout(140);
+  const opened = await page.evaluate(() => {
+    const card = document.querySelector('#studio-builds');
+    const hang = card.querySelector('.studio-builds__hang');
+    return {
+      hidden: card.hidden,
+      expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
+      builds: [...card.querySelectorAll('[data-studio-build]')].map((row) => row.getAttribute('data-studio-build')),
+      platforms: [...card.querySelectorAll('.studio-dl__os')].map((node) => node.textContent),
+      version: card.querySelector('[data-studio-version]').textContent,
+      focused: document.activeElement === document.querySelector('[data-studio-builds-close]'),
+      perspective: getComputedStyle(card).perspective,
+      drop: getComputedStyle(hang).animationName,
+      cord: getComputedStyle(card.querySelector('.studio-builds__cord')).animationName,
+      position: getComputedStyle(card).position,
+      top: card.getBoundingClientRect().top,
+    };
+  });
+  assert.equal(opened.hidden, false, 'the CTA lowers the all-builds plaque');
+  assert.equal(opened.expanded, 'true', 'the CTA reports the plaque as open');
+  assert.deepEqual(opened.builds, ['macArm64', 'macIntel', 'win'], 'every build is listed in the plaque');
   assert.deepEqual(opened.platforms, ['MACOS', 'MACOS', 'WINDOWS'],
-    'the card lists Apple Silicon, Intel and Windows');
-  assert.equal(opened.version, '1.0.16', 'the card carries the release version');
+    'the plaque lists Apple Silicon, Intel and Windows');
+  assert.equal(opened.version, '1.0.16', 'the plaque carries the release version');
   assert.equal(opened.focused, true, 'focus moves to the close control');
-  assert.equal(opened.perspective, '1500px', 'the all-builds card sits in its own 3D perspective');
-  assert.ok(opened.width <= opened.pluginWidth + .5,
-    `the builds card never outgrows the product card (${Math.round(opened.width)} vs ${Math.round(opened.pluginWidth)}px)`);
-  assert.ok(opened.width <= 400, 'the builds card stays compact');
+  assert.equal(opened.perspective, '1500px', 'the all-builds plaque sits in its own 3D perspective');
+  assert.equal(opened.position, 'fixed', 'the plaque hangs free of the page layout');
+  assert.ok(opened.top >= 0, 'the plaque starts inside the viewport');
+  assert.equal(opened.drop, 'studioHangDrop', 'the plaque drops on its cord');
+  assert.equal(opened.cord, 'studioCordDrop', 'the cord pays out with the drop');
+  await page.waitForTimeout(1350);
+  const settled = await page.evaluate(() => {
+    const card = document.querySelector('#studio-builds');
+    const box = card.getBoundingClientRect();
+    return {
+      width: box.width,
+      top: box.top,
+      bottom: box.bottom,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      cardOverflow: card.querySelector('.studio-card__inner').scrollWidth - card.querySelector('.studio-card__inner').clientWidth,
+    };
+  });
+  assert.ok(settled.width <= 400, `the builds plaque stays compact (${Math.round(settled.width)}px)`);
+  assert.ok(settled.top >= 0 && settled.bottom <= 1000, 'the settled plaque fits the viewport');
+  assert.equal(settled.overflow, 0, 'the hanging plaque never widens the page');
+  assert.equal(settled.cardOverflow, 0, 'the plaque content never scrolls sideways');
 
-  // The builds card tilts in depth like the plug-in card.
-  const buildsBox = await page.locator('#studio-builds').boundingBox();
+  // The plaque tilts in depth like the plug-in card.
+  const buildsBox = await page.locator('#studio-builds .studio-builds__hang').boundingBox();
   await page.mouse.move(buildsBox.x + buildsBox.width * .82, buildsBox.y + buildsBox.height * .18);
   await page.waitForTimeout(160);
   const buildTilt = await page.evaluate(() => {
-    const node = document.querySelector('#studio-builds');
+    const node = document.querySelector('#studio-builds .studio-builds__hang');
     return {
       rx: node.style.getPropertyValue('--rx'),
       ry: node.style.getPropertyValue('--ry'),
@@ -385,30 +414,39 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
       transform: getComputedStyle(node.querySelector('.studio-card__inner')).transform,
     };
   });
-  assert.match(buildTilt.rx, /deg$/, 'the builds card takes a depth angle');
-  assert.match(buildTilt.ry, /deg$/, 'the builds card takes a depth angle on both axes');
-  assert.notEqual(buildTilt.transform, 'none', 'the builds card surface is transformed in 3D');
-  assert.equal(buildTilt.glow, '1', 'the pointer lights the builds card');
+  assert.match(buildTilt.rx, /deg$/, 'the builds plaque takes a depth angle');
+  assert.match(buildTilt.ry, /deg$/, 'the builds plaque takes a depth angle on both axes');
+  assert.notEqual(buildTilt.transform, 'none', 'the builds plaque surface is transformed in 3D');
+  assert.equal(buildTilt.glow, '1', 'the pointer lights the builds plaque');
 
-  // The CTA toggles the card shut and Escape dismisses it too.
+  // The CTA toggles the plaque shut and Escape dismisses it too.
   await jump.click();
   await page.waitForTimeout(120);
+  const retracting = await page.evaluate(() => ({
+    hidden: document.querySelector('#studio-builds').hidden,
+    closing: document.querySelector('#studio-builds').classList.contains('is-closing'),
+    animation: getComputedStyle(document.querySelector('#studio-builds .studio-builds__hang')).animationName,
+    expanded: document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded'),
+  }));
+  assert.equal(retracting.hidden, false, 'the plaque retracts before it is hidden');
+  assert.equal(retracting.closing, true, 'the close animation owns the plaque');
+  assert.equal(retracting.animation, 'studioHangRetract', 'the plaque lifts back up the cord');
+  assert.equal(retracting.expanded, 'false', 'the CTA reports the plaque as closed immediately');
+  await page.waitForTimeout(700);
   assert.equal(await page.evaluate(() => document.querySelector('#studio-builds').hidden), true,
-    'the CTA toggles the card shut');
-  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-builds-toggle]').getAttribute('aria-expanded')), 'false',
-    'the CTA reports the card as closed');
+    'the plaque is hidden after the retract');
   await jump.click();
-  await page.waitForTimeout(160);
+  await page.waitForTimeout(120);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(700);
   assert.equal(await page.evaluate(() => document.querySelector('#studio-builds').hidden), true,
-    'Escape dismisses the builds card');
+    'Escape dismisses the builds plaque');
   assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('[data-studio-builds-toggle]')), true,
     'closing returns focus to the CTA');
 
-  // The all-builds card is the only download surface; reopen it and hand one file over.
+  // The plaque is the only download surface; reopen it and hand one file over.
   await jump.click();
-  await page.waitForTimeout(160);
+  await page.waitForTimeout(1450);
   const appleRow = page.locator('[data-studio-build="macArm64"]');
   await appleRow.click();
   await page.waitForTimeout(120);
@@ -469,11 +507,15 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   const reducedBuilds = await reducedPage.evaluate(() => ({
     hidden: document.querySelector('#studio-builds').hidden,
     animation: getComputedStyle(document.querySelector('#studio-builds .studio-card__inner')).animationName,
-    rx: document.querySelector('#studio-builds').style.getPropertyValue('--rx'),
+    drop: getComputedStyle(document.querySelector('#studio-builds .studio-builds__hang')).animationName,
+    cord: getComputedStyle(document.querySelector('#studio-builds .studio-builds__cord')).animationName,
+    rx: document.querySelector('#studio-builds .studio-builds__hang').style.getPropertyValue('--rx'),
   }));
-  assert.equal(reducedBuilds.hidden, false, 'reduced motion still opens the builds card');
-  assert.equal(reducedBuilds.animation, 'none', 'the card reveals without animation under reduced motion');
-  assert.equal(reducedBuilds.rx, '', 'reduced motion never tilts the builds card');
+  assert.equal(reducedBuilds.hidden, false, 'reduced motion still opens the builds plaque');
+  assert.equal(reducedBuilds.animation, 'none', 'the plaque reveals without animation under reduced motion');
+  assert.equal(reducedBuilds.drop, 'none', 'reduced motion skips the hanging drop');
+  assert.equal(reducedBuilds.cord, 'none', 'reduced motion skips the cord animation');
+  assert.equal(reducedBuilds.rx, '', 'reduced motion never tilts the builds plaque');
   await reducedPage.waitForTimeout(120);
   await reducedPage.locator('[data-studio-build="macArm64"]').click();
   await reducedPage.waitForTimeout(90);
@@ -509,6 +551,27 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(phone.columns, 1, 'the showcase stacks to one column on a phone');
   assert.ok(phone.nav.left >= 0 && phone.nav.right <= 390, 'the category menu stays on screen');
   assert.ok(phone.command.left >= 0 && phone.command.right <= 390, 'the Terminal command panel fits the phone');
+
+  // The hanging plaque fits a phone too and never widens it.
+  await phonePage.locator('[data-studio-builds-toggle]').click();
+  await phonePage.waitForTimeout(1500);
+  const phoneBuilds = await phonePage.evaluate(() => {
+    const card = document.querySelector('#studio-builds');
+    const box = card.getBoundingClientRect();
+    return {
+      hidden: card.hidden,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      left: box.left,
+      right: box.right,
+      bottom: box.bottom,
+      position: getComputedStyle(card).position,
+    };
+  });
+  assert.equal(phoneBuilds.hidden, false, 'the plaque opens on a phone');
+  assert.equal(phoneBuilds.position, 'fixed', 'the plaque hangs from the phone viewport');
+  assert.equal(phoneBuilds.overflow, 0, 'the open plaque never causes sideways scroll');
+  assert.ok(phoneBuilds.left >= 0 && phoneBuilds.right <= 390, 'the plaque stays within the phone screen');
+  assert.ok(phoneBuilds.bottom <= 844, 'the plaque fits the phone viewport height');
 
   for (const failure of errors) assert.fail(`page error: ${failure}`);
   await phoneContext.close();
