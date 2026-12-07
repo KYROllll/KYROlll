@@ -245,7 +245,7 @@
      edge: the certificate reads as a full-bleed document, not a narrow strip
      floating on black. Both margins are equal, and the column stays clear of
      the double frame by the same 16 pt inset on either side. */
-  const M = 34;                    // outer margin
+  const M = 28;                    // outer margin (minimal, fills the page)
   const INNER = 6;                 // inner hairline inset inside the frame
   const COL_X = M + 16;            // content column, clear of the frame
   const COL_W = PAGE_W - COL_X * 2;
@@ -432,9 +432,13 @@
       putTracked(COL_X, y, label, "F2", 10, WHITE, 0.4);
       if (rightValue) {
         const text = toAsciiExact(rightValue);
+        /* The credit sits immediately beside the clause heading instead of being
+           pushed out to the far right edge of the line. */
+        const gapX = 16;
+        const avail = COL_W - labelWidth - gapX;
         let size = 10;
-        while (size > 6 && trackedWidthExact(text, "F2", size, 0.6) + labelWidth + 24 > COL_W) size -= 0.5;
-        putRightExact(COL_X + COL_W, y, text, "F2", size, WHITE, 0.6);
+        while (size > 6 && trackedWidthExact(text, "F2", size, 0.6) > avail) size -= 0.5;
+        putExact(COL_X + labelWidth + gapX, y, text, "F2", size, WHITE, 0.6);
       }
       gap(7);
       rule(y + 3, HAIR, 0.6);
@@ -555,7 +559,7 @@
          on the strong white line, the seal legend in silver beneath it, and the
          authority line closing the plate. */
       const tx = divX + 10;
-      putExact(tx, bottom + h - 14, "KYROlll", "F2", 10, WHITE, 0.9);
+      putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
       putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
       putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
     };
