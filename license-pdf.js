@@ -599,9 +599,9 @@
         const sw = sh * (seal.width / seal.height);
         raw("q " + sw.toFixed(2) + " 0 0 " + sh.toFixed(2) + " " + tx.toFixed(2) + " " +
           (bottom + h - 16).toFixed(2) + " cm /Im2 Do Q");
-      } else {
-        putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
       }
+      /* Always embed KYROlll 0001 wordmark text in the right compartment, alongside the seal image. */
+      putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
       putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
       putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
     };
