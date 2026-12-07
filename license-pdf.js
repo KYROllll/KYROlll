@@ -600,11 +600,18 @@
        (`loopCredit`) can therefore never wrap this clause onto a second page,
        which the single-page artwork license has no room for. The `KYROlll`
        token keeps its authored case (`putExact`), never shouted into KYROLLL. */
-    const creditLine = toAsciiExact(data.credit || "PROD. KYROlll");
+    const creditLine = toAsciiExact(data.credit || "KYROlll");
     let creditSize = 12;
     while (creditSize > 6.5 && measure(creditLine, "F2", creditSize) > COL_W - 12) creditSize -= 0.5;
     putExact(COL_X + 12, y, creditLine, "F2", creditSize, WHITE, 0.6);
-    gap(12);
+    gap(9);
+    /* The wordmark's three trailing ells are the brand, not capital I's. This
+       note is set with `putExact` so the lowercase sample (`lll`) actually
+       prints lowercase — the one place besides the wordmark, serial and credit
+       where the authored case is load-bearing. */
+    putExact(COL_X + 12, y, "SPELLING NOTE: KYROlll IS SPELLED WITH THREE LOWERCASE L (lll), NOT THREE UPPERCASE I (III).",
+      "F1", 6.5, MUTED, 0.6);
+    gap(10);
     /* Streaming platforms surface a producer in the track/release credits rather
        than in the title, so the credit is described that way. A collaboration or
        a sample-based drop names its contributor; an original beat states that the
@@ -877,9 +884,14 @@
       key: String(beat.key),
       /* The compulsory credit, rendered once from the beat's own data so a
          collaboration drop (`loopCredit`) prints both producers here without a
-         second copy of the rule. */
-      credit: (window.KYROlll_HELPERS && window.KYROlll_HELPERS.creditFor &&
-        window.KYROlll_HELPERS.creditFor(beat)) || "PROD. KYROlll",
+         second copy of the rule. The certificate presents the name in the
+         production credits rather than as a title prefix, so the catalog's
+         `PROD. ` prefix is dropped here and only here. */
+      credit: (() => {
+        const derived = (window.KYROlll_HELPERS && window.KYROlll_HELPERS.creditFor &&
+          window.KYROlll_HELPERS.creditFor(beat)) || "KYROlll";
+        return String(derived).replace(/^PROD\.\s+/i, "") || "KYROlll";
+      })(),
       /* Which credit note clause 2.0 prints: a loop collaboration credits its
          contributor(s); a sample-based drop credits the source record; every
          other beat is original to the producer. */

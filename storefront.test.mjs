@@ -1780,8 +1780,11 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
   assert.match(licenseDownload.suggestedFilename(), /^KYROIII - LICENSE - TEXAS TAPE /,
     'the license is named for the beat');
   assert.equal(pdf.slice(0, 5), '%PDF-');
-  assert(pdf.includes('PROD. KYROlll'), 'the certificate prints the producer credit');
-  assert.equal(pdf.includes('PROD. KYROlll X'), false, 'the sampled artist is not a co-producer');
+  assert(pdf.includes('(KYROlll) Tj'), 'the certificate prints the producer credit');
+  assert.equal(pdf.includes('PROD. KYROlll'), false, 'the credit carries no title prefix');
+  assert.equal(pdf.includes('KYROlll X'), false, 'the sampled artist is not a co-producer');
+  assert(pdf.includes('SPELLING NOTE: KYROlll IS SPELLED WITH THREE LOWERCASE L \\(lll\\), NOT THREE UPPERCASE I \\(III\\).'),
+    'the certificate spells out the three lowercase ells');
   assert(pdf.includes('SAMPLE CREDIT'), 'the certificate labels the sample credit');
   assert(pdf.includes('WHITEHEAD BROS - LOVE GOES ON'), 'the certificate names the source record');
   assert(pdf.includes('PAGE 1 OF 1'), 'the sample line still fits one page');
@@ -1794,9 +1797,9 @@ test('the license stays one page and carries the KYROlll credit, serial and note
   const page = await browser.newPage({ acceptDownloads: true, reducedMotion: 'reduce', viewport: { width: 1024, height: 900 } });
   const now = '2026-12-10T12:00:00Z';
   const cases = [
-    { slug: 'flesh', credit: 'PROD. KYROlll', note: 'THE BEAT IS ORIGINAL' },
-    { slug: 'no-cap', credit: 'PROD. KYROlll X nickzbeatz', note: 'CREDIT THE LOOP' },
-    { slug: 'beat-0009', credit: 'PROD. KYROlll', note: 'COVER ART LICENSE' },
+    { slug: 'flesh', credit: 'KYROlll', note: 'THE BEAT IS ORIGINAL' },
+    { slug: 'no-cap', credit: 'KYROlll X nickzbeatz', note: 'CREDIT THE LOOP' },
+    { slug: 'beat-0009', credit: 'KYROlll', note: 'COVER ART LICENSE' },
   ];
   for (const entry of cases) {
     await page.goto(`${base}/download.html?beat=${entry.slug}&package=exclusive&t=test&sign=Jordan%20Vega&now=${encodeURIComponent(now)}`, { waitUntil: 'domcontentloaded' });
@@ -1811,7 +1814,10 @@ test('the license stays one page and carries the KYROlll credit, serial and note
     assert.equal((pdf.match(/\/Type \/Page\b/g) || []).length, 1, `${entry.slug}: a single page object`);
     assert(pdf.includes(serial), `${entry.slug}: the page serial is printed in the PDF`);
     assert(pdf.includes(entry.credit), `${entry.slug}: the credit is printed`);
+    assert.equal(pdf.includes('PROD. ' + entry.credit), false, `${entry.slug}: the credit has no title prefix`);
     assert(pdf.includes(entry.note), `${entry.slug}: the credit note matches the beat type`);
+    assert(pdf.includes('THREE LOWERCASE L \\(lll\\), NOT THREE UPPERCASE I \\(III\\)'),
+      `${entry.slug}: the spelling note is printed`);
   }
   await page.close();
 });
