@@ -89,17 +89,26 @@
   // page and in the PDF certificate. The string is derived from the beat, never
   // restated per surface, so a collaboration drop attributes both producers
   // without another edit:
-  //   a listed beat                         -> "PROD. KYROIII"
+  //   a listed beat                         -> "PROD. KYROlll"
   //   a drop built on someone else's loop
-  //   or sample (future drops)              -> "PROD. KYROIII X <CREATOR NAME>"
+  //   or sample (future drops)              -> "PROD. KYROlll X <CREATOR NAME>"
   // A future drop declares its collaborator with `loopCredit` on its catalog
   // entry (a string, or an array for several creators). `creditFor(beat)` is
   // the single source of the rendered credit.
   window.KYROlll_CREDIT = {
-    producer: "KYROIII",
+    producer: "KYROlll",
     prefix: "PROD. ",
     join: " X "
   };
+
+  // Optional same-origin-free media relay. GitHub release assets rewrite spaces
+  // and parentheses in their filenames to dots, and a static host cannot rename
+  // a cross-origin download, so WAV/stem hand-overs are streamed through a tiny
+  // relay (`worker/media-relay.js`) that sets the exact studio filename in its
+  // `Content-Disposition`. Point this at the deployed Worker (or leave it empty
+  // to use the local `server.mjs` `/download-remote` route). A `?relay=<url>`
+  // query parameter overrides it for a one-off test.
+  window.KYROlll_MEDIA_RELAY = window.KYROlll_MEDIA_RELAY || "";
 
   // A drop with an original hand-drawn cover declares it on the beat itself
   // (`coverArt: "assets/BEAT COVERR.PNG"`, or an image entry in its exclusive
@@ -277,9 +286,9 @@
       releaseAt: "2026-11-07T22:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/gunna-type.mp3", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type.wav", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip", name: "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/gunna-type.mp3", name: "KYROIII - VVS MOTION (146 BPM - FM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type.wav", name: "KYROIII - VVS MOTION (146 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip", name: "KYROIII - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -347,7 +356,7 @@
       preview: "assets/previews/love-goes-on.mp3",
       youtube: "https://www.youtube.com/@KYROlll00",
       // The sample credit is separate from the compulsory producer credit, so
-      // the license reads "PROD. KYROIII" and names the source record on its
+      // the license reads "PROD. KYROlll" and names the source record on its
       // own SAMPLE CREDIT line.
       sampleCredit: "WHITEHEAD BROS - LOVE GOES ON",
       // Scheduled drop tonight at 23:00 (Israel time).
@@ -1015,11 +1024,11 @@
   }
 
   /* The one producer-credit renderer. A listed beat has no `loopCredit`, so it
-     reads `PROD. KYROIII`; a collaboration drop carries the original loop or
-     sample creator (a string or an array) and reads `PROD. KYROIII X NAME`. */
+     reads `PROD. KYROlll`; a collaboration drop carries the original loop or
+     sample creator (a string or an array) and reads `PROD. KYROlll X NAME`. */
   function producerCredit(beat) {
     const config = window.KYROlll_CREDIT || {};
-    const producer = config.producer || "KYROIII";
+    const producer = config.producer || "KYROlll";
     const raw = beat && beat.loopCredit;
     const creators = (Array.isArray(raw) ? raw : [raw])
       .map((name) => (typeof name === "string" ? name.trim() : ""))
@@ -1071,8 +1080,8 @@
     coverArtFor(beat) {
       return coverArtFor(beat);
     },
-    // The compulsory producer credit for a beat: `PROD. KYROIII` for the
-    // listed catalog, `PROD. KYROIII X <CREATOR>` for a drop that credits the
+    // The compulsory producer credit for a beat: `PROD. KYROlll` for the
+    // listed catalog, `PROD. KYROlll X <CREATOR>` for a drop that credits the
     // original loop/sample creator through its `loopCredit` field.
     creditFor(beat) {
       return producerCredit(beat);

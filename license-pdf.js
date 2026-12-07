@@ -35,9 +35,11 @@
  * border. The borders themselves are pure white and silver: a crisp white outer
  * frame with a silver inner hairline, silver rules and silver column separators.
  *
- * Every issuance mints a fresh serial (`KYRO-<year>-<SLUG>-<6 random digits>`
+ * Every issuance mints a fresh serial (`KYROlll-<year>-<SLUG>-<6 random digits>`
  * from `crypto.getRandomValues`), so no two licenses ever share an id, and the
- * serial shown on `download.html` is exactly the one printed in the PDF.
+ * serial shown on `download.html` is exactly the one printed in the PDF. The
+ * serial and the brand wordmark are the two strings that keep their authored
+ * case (`KYROlll`, never shouted into `KYROLLL`); everything else is uppercase.
  *
  * One layout rule holds the whole document together: it must stay on a single
  * page. `FOOT_Y` is the hard floor the flow may not cross, and `ensure(...)`
@@ -63,12 +65,12 @@
   "use strict";
 
   const FLOWER_SRC = "assets/kyrolll-flower-label.png?v=1";
-  const SERIAL_PREFIX = "KYRO";
+  const SERIAL_PREFIX = "KYROlll";
   const SUPPORT_EMAIL = "kyrolll00@gmail.com";
   const STORE_URL = "WWW.KYROLLL.STORE";
   const SEAL_FLOWER = 28;          // points — the 3D flower inside the stamp's left compartment
   const SEAL_PLATE_H = 46;         // height of the LICENSOR approval stamp plate
-  const SIG_LEAD = 20;             // clearance above the signature band (the stamp's room)
+  const SIG_LEAD = 14;             // clearance above the signature band (the stamp's room)
 
   /* ------------------------------------------------------ font metrics */
   /* Adobe AFM advance widths for Helvetica / Helvetica-Bold, ASCII 32..126,
@@ -99,6 +101,19 @@
   function toAscii(value) {
     return String(value == null ? "" : value)
       .toUpperCase()
+      .replace(/[\u2014\u2013]/g, "-")
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u00ae\u00a9]/g, "(c)")
+      .replace(/\u00b7/g, "-")
+      .replace(/[\u2192\u2197]/g, ">")
+      .replace(/[^\x20-\x7E]/g, "");
+  }
+
+  /* The brand wordmark and the license serial keep their authored case: the
+     name is `KYROlll` (five caps, three lowercase ells) and must not be shouted
+     into `KYROLLL`. This sanitises to printable ASCII without uppercasing. */
+  function toAsciiExact(value) {
+    return String(value == null ? "" : value)
       .replace(/[\u2014\u2013]/g, "-")
       .replace(/[\u2018\u2019]/g, "'")
       .replace(/[\u00ae\u00a9]/g, "(c)")
@@ -163,9 +178,9 @@
     return out;
   }
 
-  /* `KYRO-2026-FLESH-482913` / `KYRO-2026-THE-FLOW-482913` — one unique serial
-     per issued license. The slug keeps its internal hyphens (so a multi-word
-     beat reads as itself), but never a leading or trailing one. */
+  /* `KYROlll-2026-FLESH-482913` / `KYROlll-2026-THE-FLOW-482913` — one unique
+     serial per issued license. The slug keeps its internal hyphens (so a
+     multi-word beat reads as itself), but never a leading or trailing one. */
   function makeLicenseId(beat) {
     const year = String(new Date().getFullYear());
     const raw = toAscii((beat && (beat.slug || beat.id)) || "BEAT").toUpperCase()
@@ -232,7 +247,7 @@
   const COL_W = PAGE_W - M * 2 - 36;
   const MID = PAGE_W / 2;          // the masthead's centre line
   const FOOT_Y = M + 40;           // flow stops here; footer lives below
-  const MARK = 120;                // the flower mark, centred in the masthead
+  const MARK = 104;                // the flower mark, centred in the masthead
   const MARK_TOP = PAGE_H - M - 20;
   /* Strictly monochromatic greys — every channel equal, so the document is deep
      black, crisp white and silver with zero blue cast. The two border values are
@@ -332,6 +347,22 @@
       const w = tracking ? trackedWidth(str, font, size, tracking) : measure(str, font, size);
       return put(cx - w / 2, baseline, str, font, size, color, tracking);
     };
+    /* The same run, but case-preserving — used only for the brand wordmark and
+       the license serial, which keep their authored `KYROlll` casing. */
+    const putExact = (x, baseline, str, font, size, color, tracking) => {
+      const text = toAsciiExact(str);
+      raw("BT /" + font + " " + size + " Tf " + (tracking || 0) + " Tc " + color + " " +
+        x.toFixed(2) + " " + baseline.toFixed(2) + " Td (" + escapePdfString(text) + ") Tj ET");
+      return tracking ? measure(text, font, size) + tracking * Math.max(0, text.length - 1) : measure(text, font, size);
+    };
+    const trackedWidthExact = (str, font, size, tracking) => {
+      const text = toAsciiExact(str);
+      return measure(text, font, size) + tracking * Math.max(0, text.length - 1);
+    };
+    const putCenterExact = (cx, baseline, str, font, size, color, tracking) => {
+      const w = tracking ? trackedWidthExact(str, font, size, tracking) : measure(str, font, size);
+      return putExact(cx - w / 2, baseline, str, font, size, color, tracking);
+    };
     /* A micro-line that must never run into the neighbouring column (the LICENSEE
        metadata line can carry the signature's full name AND the address): step
        the size and tracking down until the one line fits its own rule. */
@@ -381,18 +412,19 @@
     const gap = (amount) => { y -= amount; };
     const heading = (label) => {
       ensure(24);
-      gap(4);
+      gap(2);
       putTracked(COL_X, y, label, "F2", 10, WHITE, 0.4);
-      gap(7);
+      gap(6);
       rule(y + 3, HAIR, 0.6);
-      gap(7);
+      gap(6);
     };
-    const LEAD = 3.6;
-    const paragraph = (text, size) => {
+    const LEAD = 3.2;
+    const paragraph = (text, size, indent) => {
       const s = size || 9;
-      wrapToWidth(text, "F1", s, COL_W).forEach((line) => {
+      const inset = Number(indent) || 0;
+      wrapToWidth(text, "F1", s, COL_W - inset).forEach((line) => {
         ensure(s + 4);
-        put(COL_X, y, line, "F1", s, BODY, 0);
+        put(COL_X + inset, y, line, "F1", s, BODY, 0);
         gap(s + LEAD);
       });
     };
@@ -436,7 +468,7 @@
       gap(2);
       columns.forEach((col, i) => { if (i > 0) vline(col.x - 7, y + 6, labelY + 8, HAIR, 0.6); });
       rule(y + 8, HAIR, 0.6);
-      gap(12);
+      gap(10);
     };
 
     /* The drawn signature: the pointer polylines off the sign pad, re-emitted as
@@ -501,7 +533,7 @@
          on the strong white line, the seal legend in silver beneath it, and the
          authority line closing the plate. */
       const tx = divX + 10;
-      putTracked(tx, bottom + h - 14, "KYROIII", "F2", 10, WHITE, 0.9);
+      putExact(tx, bottom + h - 14, "KYROlll", "F2", 10, WHITE, 0.9);
       putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
       putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
     };
@@ -519,7 +551,7 @@
 
     /* Masthead — the centered hero: the mark, the wordmark, the programme name,
        then the divider the title hangs under. */
-    putCenter(MID, MARK_TOP - MARK - 25, "KYROIII", "F2", 26, WHITE, 1.4);
+    putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
     putCenter(MID, MARK_TOP - MARK - 40, "100% EXCLUSIVE OWNERSHIP - ARCHIVE GRANT", "F1", 7.5, MUTED, 1.9);
     rule(MARK_TOP - MARK - 54, FRAME, 0.9);
     putCenter(MID, MARK_TOP - MARK - 79, "CERTIFICATE OF EXCLUSIVE OWNERSHIP", "F2", 19, WHITE, 0.9);
@@ -530,13 +562,13 @@
     const boxH = 46;
     box(COL_X, boxTop - boxH, COL_W, boxH, FRAME, 1);
     putTracked(COL_X + 14, boxTop - 13, "LICENSE ID", "F1", 7, MUTED, 1.4);
-    putTracked(COL_X + 14, boxTop - 33, data.serial, "F2", 15, WHITE, 0.9);
+    putExact(COL_X + 14, boxTop - 33, data.serial, "F2", 15, WHITE, 0.9);
     putRight(COL_X + COL_W - 14, boxTop - 13, "ISSUED", "F1", 7, MUTED, 1.4);
     putRight(COL_X + COL_W - 14, boxTop - 33, data.issued, "F2", 11, WHITE, 0);
-    /* 28, not 40: the mandatory-credit clause below is paid for here, so the
+    /* 22, not 40: the streaming-credit clause below is paid for here, so the
        artwork drop's four clauses still land above the signature band on one
        page. Do not widen this gap without reclaiming the same space. */
-    y = boxTop - boxH - 28;
+    y = boxTop - boxH - 22;
 
     gridRow([
       { label: "BEAT", value: data.title },
@@ -559,19 +591,31 @@
     heading("1.0    GRANT OF FULL EXCLUSIVE OWNERSHIP");
     paragraph("FIRST COME, FIRST SERVED: 100% EXCLUSIVE FULL OWNERSHIP. Once claimed, no one else " +
       "may use, license or claim it. Unlimited COMMERCIAL + NON-COMMERCIAL use - streaming, " +
-      "distribution, sync, live and monetization - ZERO ROYALTIES to KYROIII.");
+      "distribution, sync, live and monetization - ZERO ROYALTIES to the licensor.");
 
     heading("2.0    MANDATORY PRODUCER CREDIT");
     /* The credit is the subject of the clause, so it is set as its own bold line
-       and stepped down in half-points until it fits one line. A long
-       collaboration credit (`loopCredit`) can therefore never wrap this clause
-       onto a second page, which the single-page artwork license has no room for. */
-    const creditLine = toAscii(data.credit || "PROD. KYROIII");
+       — indented to read as the clause's subject — and stepped down in
+       half-points until it fits one line. A long collaboration credit
+       (`loopCredit`) can therefore never wrap this clause onto a second page,
+       which the single-page artwork license has no room for. The `KYROlll`
+       token keeps its authored case (`putExact`), never shouted into KYROLLL. */
+    const creditLine = toAsciiExact(data.credit || "PROD. KYROlll");
     let creditSize = 12;
-    while (creditSize > 6.5 && measure(creditLine, "F2", creditSize) > COL_W) creditSize -= 0.5;
-    putTracked(COL_X, y, creditLine, "F2", creditSize, WHITE, 0.6);
-    gap(16);
-    paragraph("Carry it on every release, exactly as written - a condition of this grant.");
+    while (creditSize > 6.5 && measure(creditLine, "F2", creditSize) > COL_W - 12) creditSize -= 0.5;
+    putExact(COL_X + 12, y, creditLine, "F2", creditSize, WHITE, 0.6);
+    gap(12);
+    /* Streaming platforms surface a producer in the track/release credits rather
+       than in the title, so the credit is described that way. A collaboration or
+       a sample-based drop names its contributor; an original beat states that the
+       producer credit is the only attribution required. No absolute legal claim
+       is made about how a platform renders the credit. */
+    const creditNote = data.hasLoopCredit
+      ? "Carry this credit in the track and release credits on every platform, including Spotify and Apple Music; a title format is not required. Credit the loop contributor(s) above alongside the producer on every release. This is a condition of this grant."
+      : data.hasSample
+        ? "Carry this credit in the track and release credits on every platform, including Spotify and Apple Music; a title format is not required. Also credit the source record named in SAMPLE CREDIT in the release metadata. This is a condition of this grant."
+        : "Carry this credit in the track and release credits on every platform, including Spotify and Apple Music; a title format is not required. The beat is original to the producer, so this is the only attribution required. This is a condition of this grant.";
+    paragraph(creditNote, 9, 12);
 
     heading("3.0    WHAT THIS PACKAGE INCLUDES");
     /* The artwork drop lists its files on four compact lines instead of six, so
@@ -591,7 +635,7 @@
       heading("4.0    COVER ART LICENSE + ARTIST IP RETAINED");
       paragraph("The artwork file is licensed EXCLUSIVELY as the OFFICIAL RELEASE COVER on " +
         "Spotify, Apple Music, YouTube and other digital streaming platforms, and for that " +
-        "release's promotion. KYROIII retains 100% ownership, copyright and all intellectual " +
+        "release's promotion. The licensor retains 100% ownership, copyright and all intellectual " +
         "property rights in the original artwork for exhibitions, prints, art books and " +
         "merchandise.");
     }
@@ -644,8 +688,8 @@
        sitting cleanly above its signature line, in place of a plain name. */
     hline(sigX2, sigX2 + sigW, sigTop - 42, FRAME, 0.9);
     licensorStamp(sigX2, sigTop - 42 + 10, sigW, SEAL_PLATE_H);
-    putTracked(sigX2, sigTop - 55, "LICENSOR (KYROIII)", "F1", 7, MUTED, 1.2);
-    putTracked(sigX2, sigTop - 66, "AUTHORIZED SIGNATORY - KYROIII", "F1", 6.5, MUTED, 0.9);
+    putExact(sigX2, sigTop - 55, "LICENSOR (KYROlll)", "F1", 7, MUTED, 1.2);
+    putExact(sigX2, sigTop - 66, "AUTHORIZED SIGNATORY - KYROlll", "F1", 6.5, MUTED, 0.9);
     gap(84);
 
     /* ------------------------------------------------ document footer */
@@ -673,7 +717,7 @@
       /* Deterministic from the serial: the same license id always yields the
          same barcode, a different one always yields a different pattern. */
       let seed = 7;
-      const serial = toAscii(data.serial || "KYRO");
+      const serial = toAscii(data.serial || "KYROlll");
       for (let i = 0; i < serial.length; i += 1) seed = (seed * 31 + serial.charCodeAt(i)) % 2147483647;
       let bc = "1 1 1 rg\n";
       let x = barsX;
@@ -691,7 +735,7 @@
 
     pages.forEach((content, i) => {
       const right = "PAGE " + (i + 1) + " OF " + pageCount;
-      const center = toAscii(data.serial || "");
+      const center = toAsciiExact(data.serial || "");
       const left = toAscii("SUPPORT " + SUPPORT_EMAIL);
       const footer =
         HAIR + " 0.6 RG\n" +
@@ -835,7 +879,15 @@
          collaboration drop (`loopCredit`) prints both producers here without a
          second copy of the rule. */
       credit: (window.KYROlll_HELPERS && window.KYROlll_HELPERS.creditFor &&
-        window.KYROlll_HELPERS.creditFor(beat)) || "PROD. KYROIII",
+        window.KYROlll_HELPERS.creditFor(beat)) || "PROD. KYROlll",
+      /* Which credit note clause 2.0 prints: a loop collaboration credits its
+         contributor(s); a sample-based drop credits the source record; every
+         other beat is original to the producer. */
+      hasLoopCredit: !!(beat && (Array.isArray(beat.loopCredit)
+        ? beat.loopCredit.some((name) => String(name || "").trim())
+        : String(beat.loopCredit || "").trim())),
+      hasSample: !!(window.KYROlll_HELPERS && window.KYROlll_HELPERS.sampleCreditFor &&
+        window.KYROlll_HELPERS.sampleCreditFor(beat)),
       /* A sample-based drop names its source record here, separately from the
          producer credit, so the license never presents the sampled artist as a
          co-producer. */

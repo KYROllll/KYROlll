@@ -152,10 +152,12 @@
      mints a fresh one with the same generator the PDF uses. Either way the id
      shown here is the id printed in the document, and the prebuilt blob is
      cached under that same serial. */
-  const SERIAL_RE = /^KYRO-\d{4}-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{6}$/i;
+  const SERIAL_RE = /^KYROlll-\d{4}-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{6}$/i;
   const serialParam = String(params.get("serial") || "").trim();
+  /* Keep the case exactly as minted: the id starts with `KYROlll`, and the page
+     serial, the analytics record and the PDF must all read the same string. */
   let serial = SERIAL_RE.test(serialParam)
-    ? serialParam.toUpperCase()
+    ? serialParam
     : ((window.KYROlll_LICENSE_PDF && beat && window.KYROlll_LICENSE_PDF.makeLicenseId(beat)) || "");
 
   function fileRowHTML(item, index) {
@@ -177,7 +179,7 @@
   function metaChips(items) {
     const hasStems = items.some((item) => /\.zip$/i.test((item && item.file) || ""));
     const hasArt = !!(helpers() && helpers().hasCoverArt && helpers().hasCoverArt(beat));
-    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. KYROIII";
+    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. KYROlll";
     const sample = (helpers() && helpers().sampleCreditFor && helpers().sampleCreditFor(beat)) || "";
     const tag = !items.length ? "" : (hasStems ? "STEMS + WAV + MP3" : (items.length > 1 ? "WAV + MP3" : "MP3"));
     return [beat.bpm + " BPM", String(beat.key).toUpperCase(), tag,
@@ -210,9 +212,9 @@
     /* Every package's blurb is a gate instruction (email + license), so it is
        not repeated after the unlock; the page states the grant and the credit
        the claimant must carry instead. */
-    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. KYROIII";
+    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. KYROlll";
     subEl.textContent = (helpers() && helpers().hasCoverArt && helpers().hasCoverArt(beat))
-      ? "100% EXCLUSIVE AUDIO OWNERSHIP — NO ROYALTIES OWED. EVERY RELEASE MUST CARRY THE CREDIT " + credit + ", PLUS AN EXCLUSIVE COVER ART LICENSE FOR YOUR RELEASE. KYROIII RETAINS THE ORIGINAL ARTWORK'S COPYRIGHT."
+      ? "100% EXCLUSIVE AUDIO OWNERSHIP — NO ROYALTIES OWED. EVERY RELEASE MUST CARRY THE CREDIT " + credit + ", PLUS AN EXCLUSIVE COVER ART LICENSE FOR YOUR RELEASE. THE LICENSOR RETAINS THE ORIGINAL ARTWORK'S COPYRIGHT."
       : "100% EXCLUSIVE OWNERSHIP — FULL RIGHTS, NO ROYALTIES OWED. EVERY RELEASE MUST CARRY THE CREDIT " + credit + ". RELEASE ANYWHERE AND KEEP EVERYTHING YOU EARN.";
     renderMeta(items);
 

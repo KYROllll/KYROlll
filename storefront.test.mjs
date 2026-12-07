@@ -1323,7 +1323,7 @@ test('signing in the sheet unlocks the files in the same row, with no redirect',
   assert.equal(unlocked.inRow, true, 'the files open inside the package row that was signed');
   assert.equal(unlocked.rowSelected, 1, 'the row stays the selected one');
   assert(unlocked.files >= 1, 'the unlocked files are listed inline');
-  assert.match(unlocked.serial, /^KYRO-\d{4}-/, 'the license serial is shown inline');
+  assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the license serial is shown inline');
   assert.equal(unlocked.pdf, 1, 'the license PDF is offered inline');
   assert.match(unlocked.fileName, /^KYROIII - /, 'the file carries its studio name');
   assert.equal(unlocked.fixed, 0, 'the files are never a fixed overlay');
@@ -1710,10 +1710,12 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
 
   const terms = await page.evaluate(() => document.querySelector('.sign-terms').innerText.replace(/\s+/g, ' '));
   assert.match(terms, /MANDATORY PRODUCER CREDIT/);
-  assert.match(terms, /PROD\. KYROIII/);
-  assert.doesNotMatch(terms, /PROD\. KYROIII X/, 'the sampled artist is not a co-producer');
-  assert.match(terms, /THIS BEAT SAMPLES WHITEHEAD BROS - LOVE GOES ON/,
+  assert.match(terms, /PROD\. KYROLLL/, 'the rendered credit is the brand wordmark');
+  assert.doesNotMatch(terms, /PROD\. KYROLLL X/, 'the sampled artist is not a co-producer');
+  assert.match(terms, /SOURCE RECORD WHITEHEAD BROS - LOVE GOES ON/,
     'the license names the source record as the sample credit');
+  assert.match(terms, /IN THE TRACK AND RELEASE CREDITS ON EVERY PLATFORM/,
+    'the credit is described as a platform credit, not a title format');
 
   await page.locator('#sign-name').fill('Jordan Vega');
   await page.evaluate(() => {
@@ -1778,12 +1780,38 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
   assert.match(licenseDownload.suggestedFilename(), /^KYROIII - LICENSE - TEXAS TAPE /,
     'the license is named for the beat');
   assert.equal(pdf.slice(0, 5), '%PDF-');
-  assert(pdf.includes('PROD. KYROIII'), 'the certificate prints the producer credit');
-  assert.equal(pdf.includes('PROD. KYROIII X'), false, 'the sampled artist is not a co-producer');
+  assert(pdf.includes('PROD. KYROlll'), 'the certificate prints the producer credit');
+  assert.equal(pdf.includes('PROD. KYROlll X'), false, 'the sampled artist is not a co-producer');
   assert(pdf.includes('SAMPLE CREDIT'), 'the certificate labels the sample credit');
   assert(pdf.includes('WHITEHEAD BROS - LOVE GOES ON'), 'the certificate names the source record');
   assert(pdf.includes('PAGE 1 OF 1'), 'the sample line still fits one page');
   assert.equal((pdf.match(/\/Type \/Page\b/g) || []).length, 1, 'the certificate is a single page');
   for (const failure of errors) assert.fail(`page error: ${failure}`);
   await context.close();
+});
+
+test('the license stays one page and carries the KYROlll credit, serial and note for every beat type', async () => {
+  const page = await browser.newPage({ acceptDownloads: true, reducedMotion: 'reduce', viewport: { width: 1024, height: 900 } });
+  const now = '2026-12-10T12:00:00Z';
+  const cases = [
+    { slug: 'flesh', credit: 'PROD. KYROlll', note: 'THE BEAT IS ORIGINAL' },
+    { slug: 'no-cap', credit: 'PROD. KYROlll X nickzbeatz', note: 'CREDIT THE LOOP' },
+    { slug: 'beat-0009', credit: 'PROD. KYROlll', note: 'COVER ART LICENSE' },
+  ];
+  for (const entry of cases) {
+    await page.goto(`${base}/download.html?beat=${entry.slug}&package=exclusive&t=test&sign=Jordan%20Vega&now=${encodeURIComponent(now)}`, { waitUntil: 'domcontentloaded' });
+    const serial = await page.locator('#license-serial').innerText();
+    assert.match(serial, /^KYROlll-\d{4}-/, `${entry.slug}: the id starts with KYROlll`);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('[data-license-pdf]').click(),
+    ]);
+    const pdf = (await fs.readFile(await download.path())).toString('latin1');
+    assert(pdf.includes('PAGE 1 OF 1'), `${entry.slug}: the certificate is one page`);
+    assert.equal((pdf.match(/\/Type \/Page\b/g) || []).length, 1, `${entry.slug}: a single page object`);
+    assert(pdf.includes(serial), `${entry.slug}: the page serial is printed in the PDF`);
+    assert(pdf.includes(entry.credit), `${entry.slug}: the credit is printed`);
+    assert(pdf.includes(entry.note), `${entry.slug}: the credit note matches the beat type`);
+  }
+  await page.close();
 });

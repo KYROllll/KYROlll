@@ -1,0 +1,74 @@
+/* KYROlll media relay — a tiny Cloudflare Worker.
+
+   GitHub release assets cannot be downloaded under a chosen filename: GitHub
+   rewrites spaces and parentheses in the asset name to dots and serves that
+   stored name in `Content-Disposition`, and GitHub sends no CORS headers, so a
+   static storefront (GitHub Pages) cannot rename the bytes in the browser
+   either. This Worker streams the same bytes with the exact studio filename the
+   page shows, e.g. `KYROlll - GREEN FLESH (138 BPM - B).wav`.
+
+   Contract:
+     GET  /?url=<github release url>&name=<studio filename>
+     HEAD /?probe=1            -> 204 when the relay is live
+     Range requests are forwarded, so playback/partial fetch still works.
+
+   Only the store's own release prefix is ever fetched, so this is not an open
+   proxy. `name` is sanitised (no quotes/CR/LF) before it becomes a header. */
+
+const ALLOW_PREFIX = "https://github.com/KYROllll/KYROlll/releases/download/";
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, OPTIONS",
+  "access-control-allow-headers": "Range",
+  "access-control-expose-headers": "Content-Length, Content-Range, Content-Disposition",
+};
+
+function dispositionName(raw) {
+  return String(raw || "")
+    .replace(/[\r\n]/g, "")
+    .replace(/["\\]/g, "")
+    .trim()
+    .slice(0, 200);
+}
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (url.searchParams.get("probe") === "1") return new Response(null, { status: 204, headers: CORS });
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response("Method not allowed", { status: 405, headers: CORS });
+    }
+
+    const target = url.searchParams.get("url") || "";
+    if (!target.startsWith(ALLOW_PREFIX)) return new Response("Not found", { status: 404, headers: CORS });
+
+    const headers = {};
+    const range = request.headers.get("range");
+    if (range) headers.Range = range;
+
+    let upstream;
+    try {
+      upstream = await fetch(target, { method: request.method, headers, redirect: "follow" });
+    } catch (err) {
+      // GitHub itself is the fallback if the upstream request fails.
+      return Response.redirect(target, 302);
+    }
+
+    const name = dispositionName(url.searchParams.get("name"));
+    const out = new Headers(CORS);
+    out.set("content-type", upstream.headers.get("content-type") || "application/octet-stream");
+    const length = upstream.headers.get("content-length");
+    if (length) out.set("content-length", length);
+    const contentRange = upstream.headers.get("content-range");
+    if (contentRange) out.set("content-range", contentRange);
+    out.set("accept-ranges", upstream.headers.get("accept-ranges") || "bytes");
+    if (name) out.set("content-disposition", 'attachment; filename="' + name + '"');
+
+    return new Response(request.method === "HEAD" ? null : upstream.body, {
+      status: upstream.status,
+      headers: out,
+    });
+  },
+};

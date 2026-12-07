@@ -73,17 +73,36 @@
   /* ------------------------------------------------------ low-level download */
   /* The GitHub Release hand-overs (every WAV and every stems archive) live on
      another origin, where a browser ignores the `download` attribute and saves
-     a clean beat slug (`green-flesh.wav`, `green-flesh-stems.zip`) — the assets
-     are named after their beat slug, so a static host still saves a clean,
-     identifiable file. `server.mjs` can hand the same bytes over at
-     `/download-remote`, which makes the file same-origin and keeps the full
-     studio name the page shows. A static host has no such route, so one HEAD at
-     load decides; when it is absent the direct GitHub link remains the fallback. */
+     whatever name GitHub stored for the asset. The media relay (`worker/`) hands
+     the same bytes over with the exact studio filename the page shows, and
+     `server.mjs` offers the same route locally at `/download-remote`. A HEAD at
+     load decides whether the relay is live; when it is not, the direct GitHub
+     link remains the fallback. */
   const REMOTE_ASSET_RE = /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\//i;
   const REMOTE_ROUTE = "/download-remote";
-  let remoteProxyReady = false;
+  /* The relay is what makes a cross-origin WAV/stem save under the exact studio
+     name. It is either the deployed Worker named by `window.KYROlll_MEDIA_RELAY`
+     or, on a host that runs `server.mjs`, the same-origin `/download-remote`
+     route. `?relay=<url>` overrides it for a one-off test. */
+  function relayBase() {
+    let configured = "";
+    try {
+      configured = String(window.KYROlll_MEDIA_RELAY || "");
+      if (!configured && typeof location !== "undefined" && location.search) {
+        configured = String(new URLSearchParams(location.search).get("relay") || "");
+      }
+    } catch (err) { configured = ""; }
+    return String(configured || REMOTE_ROUTE).replace(/\/+$/, "");
+  }
+  const RELAY_BASE = relayBase();
+  /* A same-origin host answers the probe itself; a deployed Worker answers 204
+     too. A relay the store was explicitly configured with is used optimistically
+     (a click can beat the probe), while the relative `/download-remote` route is
+     only trusted once it answers. A failed probe turns the relay off and leaves
+     the direct link as the fallback. */
+  let remoteProxyReady = /^https?:\/\//i.test(RELAY_BASE);
   try {
-    fetch(REMOTE_ROUTE + "?probe=1", { method: "HEAD", cache: "no-store" })
+    fetch(RELAY_BASE + "?probe=1", { method: "HEAD", cache: "no-store" })
       .then((res) => { remoteProxyReady = res.status === 204; })
       .catch(() => { /* the direct link stays the fallback */ });
   } catch (err) { /* the direct link stays the fallback */ }
@@ -94,7 +113,7 @@
   function downloadHref(file, name) {
     if (REMOTE_ASSET_RE.test(file)) {
       if (remoteProxyReady) {
-        return REMOTE_ROUTE + "?url=" + encodeURIComponent(file) +
+        return RELAY_BASE + "?url=" + encodeURIComponent(file) +
           (name ? "&name=" + encodeURIComponent(name) : "");
       }
       return file;
@@ -109,10 +128,10 @@
      either GitHub's own direct link or the server's same-origin relay above. */
   function triggerDownload(href, name) {
     const resolved = downloadHref(href, name);
-    /* On a host without the relay the asset is fetched straight from GitHub:
-       the `download` attribute is ignored cross-origin, but the release assets
-       are now named after their beat slug (green-flesh.wav, …), so the saved
-       file keeps a clean, identifiable name instead of a stale alias. */
+    /* With the relay live the response carries the exact studio filename in its
+       `Content-Disposition`, so Safari saves it under the right name. Without
+       the relay the browser follows GitHub's own link and uses the asset name,
+       which is why the relay is the supported path on a static host. */
     fallbackDownload(resolved, name);
     showToast("DOWNLOAD STARTED — CHECK YOUR DOWNLOADS");
   }
@@ -225,7 +244,7 @@
      in the flow URL and the page adopts it, so the Formspree record, the serial
      on screen and the serial printed in the PDF are the same string. On the
      store `license-pdf.js` is not loaded yet, so the fallback reproduces its
-     exact `KYRO-<year>-<SLUG>-<6 digits>` contract locally. */
+     exact `KYROlll-<year>-<SLUG>-<6 digits>` contract locally. */
   function makeLicenseSerial(beat) {
     const pdf = window.KYROlll_LICENSE_PDF;
     if (pdf && pdf.makeLicenseId) return pdf.makeLicenseId(beat);
@@ -237,7 +256,7 @@
     const values = new Uint32Array(6);
     if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(values);
     else for (let i = 0; i < values.length; i += 1) values[i] = Math.floor(Math.random() * 4294967296);
-    return "KYRO-" + year + "-" + slug + "-" + Array.prototype.map.call(values, (value) => String(value % 10)).join("");
+    return "KYROlll-" + year + "-" + slug + "-" + Array.prototype.map.call(values, (value) => String(value % 10)).join("");
   }
 
   /* The complete record Formspree receives. This is the one and only POST in the
@@ -1055,7 +1074,7 @@
       '</div>' +
       '<p class="gate-panel__hint">100% EXCLUSIVE OWNERSHIP — MANDATORY CREDIT: ' +
         escapeHTML((window.KYROlll_HELPERS && window.KYROlll_HELPERS.creditFor &&
-          window.KYROlll_HELPERS.creditFor(beat)) || "PROD. KYROIII") +
+          window.KYROlll_HELPERS.creditFor(beat)) || "PROD. KYROlll") +
         (window.KYROlll_HELPERS && window.KYROlll_HELPERS.hasCoverArt &&
           window.KYROlll_HELPERS.hasCoverArt(beat) ? ' — ORIGINAL COVER ART INCLUDED' : '') + '</p>';
     resizeHost();
@@ -1286,8 +1305,11 @@
       '<li>' + escapeHTML(line) + '</li>').join("");
     const helpers = window.KYROlll_HELPERS || {};
     const hasArt = !!(helpers.hasCoverArt && helpers.hasCoverArt(beat));
-    const credit = (helpers.creditFor && helpers.creditFor(beat)) || "PROD. KYROIII";
+    const credit = (helpers.creditFor && helpers.creditFor(beat)) || "PROD. KYROlll";
     const sample = (helpers.sampleCreditFor && helpers.sampleCreditFor(beat)) || "";
+    const hasLoop = !!(beat && (Array.isArray(beat.loopCredit)
+      ? beat.loopCredit.some((name) => String(name || "").trim())
+      : String(beat.loopCredit || "").trim()));
     /* A drop that ships an original hand-drawn cover adds two clauses: the
        exclusive cover-art usage license and the artist's retained IP. The audio
        grant, its mandatory producer credit and its zero-royalty rule stay the
@@ -1299,7 +1321,7 @@
         '(SPOTIFY, APPLE MUSIC, YOUTUBE, AND THE LIKE) AND IN THE PROMOTION OF THAT RELEASE. THE COVER ' +
         'LICENSE IS EXCLUSIVE TO THIS RELEASE AND NO ONE ELSE IS GRANTED IT.</p>' +
         '<p class="sign-terms__item"><span class="sign-terms__no">5.0</span>ARTIST IP RETAINED — THE ' +
-        'COVER-ART USAGE LICENSE DOES NOT TRANSFER THE DRAWING ITSELF. KYROIII RETAINS 100% OWNERSHIP, ' +
+        'COVER-ART USAGE LICENSE DOES NOT TRANSFER THE DRAWING ITSELF. THE LICENSOR RETAINS 100% OWNERSHIP, ' +
         'COPYRIGHT AND ALL INTELLECTUAL PROPERTY RIGHTS IN THE ORIGINAL ARTWORK, FOR FUTURE USE, ' +
         'EXHIBITIONS, PRINTS, ART BOOKS AND MERCHANDISE. YOU MAY NOT RESELL, RE-LICENSE OR OTHERWISE ' +
         'REDISTRIBUTE THE ARTWORK AS A STANDALONE WORK.</p>'
@@ -1311,12 +1333,15 @@
         'USE, LICENSE OR CLAIM THIS BEAT — IT IS RETIRED FROM THE STORE AND NEVER ISSUED AGAIN.</p>' +
       '<p class="sign-terms__item"><span class="sign-terms__no">2.0</span>MANDATORY PRODUCER CREDIT. EVERY ' +
         'RELEASE, UPLOAD AND DISTRIBUTION OF THIS BEAT MUST CARRY THE CREDIT ' + escapeHTML(credit) +
-        ', EXACTLY AS WRITTEN, IN THE TRACK TITLE OR DESCRIPTION. THE CREDIT IS A CONDITION OF THIS GRANT ' +
-        'AND MAY NOT BE ABBREVIATED OR OMITTED.' +
-        (sample ? ' THIS BEAT SAMPLES ' + escapeHTML(sample) + '.' : '') + '</p>' +
+        ' IN THE TRACK AND RELEASE CREDITS ON EVERY PLATFORM, INCLUDING SPOTIFY AND APPLE MUSIC. ' +
+        'A SPECIFIC TITLE FORMAT IS NOT REQUIRED. THE CREDIT IS A CONDITION OF THIS GRANT AND MAY NOT BE ' +
+        'ABBREVIATED OR OMITTED.' +
+        (hasLoop ? ' THE LOOP CONTRIBUTOR(S) MUST ALSO BE CREDITED ALONGSIDE THE PRODUCER.' : '') +
+        (sample ? ' THE SOURCE RECORD ' + escapeHTML(sample) + ' MUST ALSO BE CREDITED IN THE RELEASE METADATA.' : '') +
+        (!hasLoop && !sample ? ' THE BEAT AND ITS SAMPLES ARE ORIGINAL TO THE PRODUCER.' : '') + '</p>' +
       '<p class="sign-terms__item"><span class="sign-terms__no">3.0</span>UNLIMITED COMMERCIAL AND ' +
         'NON-COMMERCIAL USE — STREAMING, DISTRIBUTION, SYNC, LIVE PERFORMANCES AND MONETIZATION — WITH ' +
-        'ZERO ROYALTIES OWED TO KYROIII. YOU KEEP 100% OF WHAT YOU EARN.</p>' +
+        'ZERO ROYALTIES OWED TO THE LICENSOR. YOU KEEP 100% OF WHAT YOU EARN.</p>' +
       artClause +
       '<p class="sign-terms__item"><span class="sign-terms__no">' + (hasArt ? "6.0" : "4.0") +
         '</span>WHAT THIS PACKAGE INCLUDES:</p>' +

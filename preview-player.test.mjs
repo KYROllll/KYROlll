@@ -122,9 +122,9 @@ test("the GUNNA drop is scheduled for 22:00 today and every record keeps the ori
     "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
-    "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).mp3",
-    "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM).wav",
-    "KYROIII - GUNNA TYPE BEAT - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip",
+    "KYROIII - VVS MOTION (146 BPM - FM).mp3",
+    "KYROIII - VVS MOTION (146 BPM - FM).wav",
+    "KYROIII - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip",
   ]);
   [
     "assets/beat-cover.webp",
@@ -162,7 +162,7 @@ test("the TEXAS TAPE drop is scheduled for tonight at 23:00 and never hands over
   assert.equal(helpers.releaseAt(beat), releaseAt);
   assert.equal(helpers.isReleased(beat, releaseAt - 1), false, "the beat stays scheduled until 23:00");
   assert.equal(helpers.isReleased(beat, releaseAt), true, "the beat unlocks on the clock");
-  assert.equal(helpers.creditFor(beat), "PROD. KYROIII",
+  assert.equal(helpers.creditFor(beat), "PROD. KYROlll",
     "the sampled artist is not presented as a co-producer");
   assert.equal(helpers.sampleCreditFor(beat), "WHITEHEAD BROS - LOVE GOES ON",
     "the source record stays in the sample credit field");
@@ -334,14 +334,14 @@ test("every beat is audited for one uniform license, package set and secured loc
   // beat credits KYROIII alone, and a collaboration/sample drop adds the
   // original creator through its `loopCredit` field.
   assert.equal(typeof helpers.creditFor, "function", "the shared credit renderer is exposed");
-  assert.equal(helpers.creditFor(helpers.beatById("flesh")), "PROD. KYROIII");
-  assert.equal(helpers.creditFor({ loopCredit: "JANE DOE" }), "PROD. KYROIII X JANE DOE");
-  assert.equal(helpers.creditFor({ loopCredit: ["JANE DOE", "SAM ROE"] }), "PROD. KYROIII X JANE DOE X SAM ROE");
-  assert.equal(helpers.creditFor({ loopCredit: "  " }), "PROD. KYROIII", "a blank collaborator credits the producer alone");
-  assert.equal(helpers.creditFor(null), "PROD. KYROIII");
+  assert.equal(helpers.creditFor(helpers.beatById("flesh")), "PROD. KYROlll");
+  assert.equal(helpers.creditFor({ loopCredit: "JANE DOE" }), "PROD. KYROlll X JANE DOE");
+  assert.equal(helpers.creditFor({ loopCredit: ["JANE DOE", "SAM ROE"] }), "PROD. KYROlll X JANE DOE X SAM ROE");
+  assert.equal(helpers.creditFor({ loopCredit: "  " }), "PROD. KYROlll", "a blank collaborator credits the producer alone");
+  assert.equal(helpers.creditFor(null), "PROD. KYROlll");
   catalog.forEach((beat) => {
     const creators = [].concat(beat.loopCredit || []).filter((name) => String(name).trim());
-    const expected = creators.length ? "PROD. KYROIII X " + creators.join(" X ") : "PROD. KYROIII";
+    const expected = creators.length ? "PROD. KYROlll X " + creators.join(" X ") : "PROD. KYROlll";
     assert.equal(helpers.creditFor(beat), expected, `${beat.slug}: the credit derives from the beat`);
   });
 
@@ -381,7 +381,13 @@ test("every beat is audited for one uniform license, package set and secured loc
     "the certificate grants the one exclusive license");
   assert.match(pdf, /FULL OWNERSHIP/, "the certificate grants full ownership");
   assert.match(pdf, /Once claimed,[\s\S]*?may use, license or claim it/, "the certificate retires the beat for everyone else");
-  assert.match(pdf, /ZERO ROYALTIES to KYROIII/, "the certificate waives royalties");
+  assert.match(pdf, /ZERO ROYALTIES to the licensor/, "the certificate waives royalties");
+  assert.match(pdf, /const SERIAL_PREFIX = "KYROlll"/, "every serial starts with the KYROlll wordmark");
+  assert.match(pdf, /Spotify and Apple Music/, "the credit names the streaming credits section");
+  assert.match(pdf, /title format is not required/, "the credit does not mandate a title format");
+  assert.match(pdf, /loop contributor\(s\)/, "a loop collaboration credits its contributor(s)");
+  assert.match(pdf, /source record named in SAMPLE CREDIT/, "a sample-based drop credits its source record");
+  assert.match(pdf, /only attribution required/, "an original beat credits the producer alone");
   assert.match(pdf, /Unlimited COMMERCIAL \+ NON-COMMERCIAL use/, "the certificate grants unlimited use");
   assert.match(pdf, /"EXCLUSIVE - WORLDWIDE - PERPETUAL - ROYALTY-FREE"/, "the masthead names the exclusive grant");
   assert.equal(/NON-EXCLUSIVE - WORLDWIDE/.test(pdf), false, "no lease branch survives in the certificate");
@@ -422,7 +428,7 @@ test("every beat is audited for one uniform license, package set and secured loc
   const downloadsSource = readFileSync(new URL("./downloads.js", import.meta.url), "utf8");
   assert.match(downloadsSource, /ORIGINAL COVER ART LICENSE/, "the agreement contains the cover-art usage license");
   assert.match(downloadsSource, /ARTIST IP RETAINED/, "the agreement states the artist retains the artwork IP");
-  assert.match(downloadsSource, /KYROIII RETAINS 100% OWNERSHIP/, "the agreement spells out retained ownership");
+  assert.match(downloadsSource, /THE LICENSOR RETAINS 100% OWNERSHIP/, "the agreement spells out retained ownership");
   assert.match(downloadsSource, /EXHIBITIONS, PRINTS, ART BOOKS AND MERCHANDISE/, "the retained rights cover future art uses");
   assert.match(downloadsSource, /MANDATORY PRODUCER CREDIT/, "the agreement requires the producer credit");
   assert.match(downloadsSource, /creditFor/, "the agreement renders the beat's own derived credit");
@@ -684,4 +690,43 @@ test("failed files remain retryable, and stopping cancels a late playback event"
   assert.equal(item.button.attributes["aria-pressed"], "false");
   root.emit("error", item.audio);
   assert.equal(item.player.dataset.state, "error");
+});
+
+test("every beat saves its WAV and tracked stems under the full studio filename", () => {
+  const { window } = catalogContextFor();
+  const catalog = window.KYROlll_CATALOG;
+  // The same studio-name rule `downloads.js` applies on the way out.
+  const callName = (beat) => {
+    const short = String((beat && beat.shortTitle) || "").trim();
+    if (short) return short.toUpperCase();
+    const tail = String((beat && beat.title) || "").trim().split(/\s+-\s+/).pop() || "";
+    return String(tail || (beat && beat.slug) || "BEAT").toUpperCase();
+  };
+  catalog.forEach((beat) => {
+    const stem = "KYROIII - " + callName(beat) + " (" + beat.bpm + " BPM - " + String(beat.key).toUpperCase() + ")";
+    const items = window.KYROlll_HELPERS.deliverablesFor(beat.id, "exclusive");
+    const wav = items.find((item) => /\.wav$/i.test(item.file));
+    const zip = items.find((item) => /\.zip$/i.test(item.file));
+    assert(wav, `${beat.slug}: the exclusive license hands over a WAV`);
+    assert(zip, `${beat.slug}: the exclusive license hands over tracked stems`);
+    assert.equal(wav.name, stem + ".wav", `${beat.slug}: the WAV saves under the full studio name`);
+    assert.equal(zip.name, stem + " - TRACKED STEMS.zip", `${beat.slug}: the stems save under the full studio name`);
+    // The asset slug may differ from the save name, but it still has to point at
+    // a real WAV / stems archive in the store's release.
+    assert.match(wav.file, /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\/media-v1\/[a-z0-9-]+\.wav$/,
+      `${beat.slug}: the WAV points at a release asset`);
+    assert.match(zip.file, /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\/media-v1\/[a-z0-9-]+-stems\.zip$/,
+      `${beat.slug}: the stems point at a release asset`);
+  });
+});
+
+test("the media relay is what lets a cross-origin WAV keep the studio name", () => {
+  const downloads = readFileSync(new URL("./downloads.js", import.meta.url), "utf8");
+  assert.match(downloads, /window\.KYROlll_MEDIA_RELAY/, "the store reads the deployed relay URL");
+  assert.match(downloads, /RELAY_BASE \+ "\?url="/, "remote assets are relayed for an exact Content-Disposition name");
+  assert.match(downloads, /relayBase\(\)/, "the relay can be overridden for testing");
+  const worker = readFileSync(new URL("./worker/media-relay.js", import.meta.url), "utf8");
+  assert.match(worker, /content-disposition.*filename/, "the Worker sets the exact filename");
+  assert.match(worker, /KYROllll\/KYROlll\/releases\/download\//, "the Worker only relays the store's own release");
+  assert.match(worker, /probe/, "the Worker answers the store's probe");
 });

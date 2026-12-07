@@ -39,9 +39,12 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   and `.site-footer__brand` are the casing opt-outs: each declares `text-transform: none` so the
   transform can never shout the ells into `KYROLLL`. Only the *value* a visitor types keeps its
   own casing — it is what travels to the provider and into the flow URL — while everything
-  rendered is shouted in the brand voice. The PDF is forced again in `toAscii`
-  (`license-pdf.js`), which uppercases before it sanitises, so the certificate and the
-  `PROD. KYROIII` credit keep their own caps contract while the page wordmark is `KYROlll`.
+  rendered is shouted in the brand voice. In the PDF most strings go through `toAscii`
+  (`license-pdf.js`), which uppercases before it sanitises; the two exceptions are the
+  brand wordmark and the license serial, which use `toAsciiExact` and keep their authored
+  `KYROlll` case (and the credit line, which is rendered the same way). The page and the
+  certificate therefore share the same `KYROlll` wordmark, and `.license-cert__serial` /
+  `.gate-serial__id` carry `text-transform: none` for the id.
 - **One typeface: the storefront is set in a code monospace.** `--font-mono`
   (`JetBrains Mono` → `Space Mono` → `Fira Code` → `IBM Plex Mono` → `ui-monospace` → the
   platform mono) on `:root` is the only family in `style.css`; `body` sets it and every
@@ -865,15 +868,15 @@ payment gateway.
   without the field is unchanged.
 - `window.KYROlll_CREDIT` — the producer-credit contract, `{ producer, prefix, join }`.
   The credit is **mandatory on every release** and is rendered from the beat by
-  `KYROlll_HELPERS.creditFor(beat)`: a listed beat reads `PROD. KYROIII`, and a drop that
+  `KYROlll_HELPERS.creditFor(beat)`: a listed beat reads `PROD. KYROlll`, and a drop that
   declares `loopCredit` (a creator name, or an array for several) reads
-  `PROD. KYROIII X <CREATOR NAME>` or `PROD. KYROIII X A X B`. `loopCredit` is the whole
+  `PROD. KYROlll X <CREATOR NAME>` or `PROD. KYROlll X A X B`. `loopCredit` is the whole
   edit for a future collaboration drop — the gate terms, the files shelf, the download
   page and the PDF all follow. The credit is a condition of the grant, so no surface may
   re-waive it. A **sample-based** drop is separate: it declares `sampleCredit` (the source
   record, or an array) and `KYROlll_HELPERS.sampleCreditFor(beat)` feeds the certificate's
   `SAMPLE CREDIT` metadata line, the gate terms and the download page chip, while
-  `creditFor` stays `PROD. KYROIII`. A sample is metadata, never a co-producer and never
+  `creditFor` stays `PROD. KYROlll`. A sample is metadata, never a co-producer and never
   the beat's title.
 - `window.KYROlll_CATALOG` — one entry per beat: `id` (the uuid, also the `?beat=` value),
   `slug` (kept only so old `?beat=flesh` links resolve), `title`, `img`, `bpm`, `key`,
@@ -1212,8 +1215,15 @@ never arrive half-empty:
   `/download-remote` route, which streams the same bytes with our `Content-Disposition`; the route
   is locked to `https://github.com/KYROllll/KYROlll/releases/download/` (never an open proxy) and
   answers with a 302 to GitHub if the upstream request fails. A page load sends one `HEAD` probe to
-  `/download-remote`; only a `204` uses the relay, so a static host (no `server.mjs`) keeps the
-  direct link as its fallback. There is no text license any
+  the relay; only a `204` uses it, so a static host (no `server.mjs`) keeps the direct link as its
+  fallback.
+  `worker/media-relay.js` is the static-host half: a tiny Cloudflare Worker that streams the same
+  release asset with the exact studio `Content-Disposition`. Point `window.KYROlll_MEDIA_RELAY`
+  (in `catalog.js`) at the deployed Worker; `?relay=<url>` overrides it for a test. `wrangler`
+  prints the URL on deploy, and `worker/README.md` has the steps. GitHub rewrites spaces and
+  parentheses in asset names to dots and sends no CORS headers, so without the relay a static
+  host can only save the asset's own name — the relay is the supported way to get the full studio
+  filename there. There is no text license any
   more: `downloads.js` hands over files and gates only, and the license is a PDF issued by
   `license-pdf.js` (see below). There is one license and it is always the same: a **100%
   exclusive, first-come, first-served grant of full ownership**. The claimant receives all
@@ -1221,8 +1231,8 @@ never arrive half-empty:
   beat is retired from the store and never issued again. The grant is unlimited for
   **commercial and non-commercial use** (streaming, distribution, sync, live performances,
   monetization) with **zero royalties** owed to KYROIII, and the producer credit is
-  **mandatory**: every release must carry `PROD. KYROIII` (or, on a collaboration drop,
-  `PROD. KYROIII X <CREATOR>`) exactly as written. The credit is a condition of the grant,
+  **mandatory**: every release must carry `PROD. KYROlll` (or, on a collaboration drop,
+  `PROD. KYROlll X <CREATOR>`) exactly as written. The credit is a condition of the grant,
   rendered per beat by `KYROlll_HELPERS.creditFor` and stated in clause 2.0 of the gate
   terms and the PDF — no surface may waive it. A drop that ships an
   original hand-drawn cover (`coverArt`, see `KYROlll_PACKAGES` above) adds the artwork
@@ -1237,7 +1247,7 @@ never arrive half-empty:
 
 `license-pdf.js` is the whole license: a dependency-free PDF writer (`window.KYROlll_LICENSE_PDF`
 = `{ makeLicenseId, normalizeSignature, primeLicensePDF, generateLicensePDF }`).
-`makeLicenseId(beat)` mints a fresh `KYRO-<year>-<SLUG>-<6 random digits>` per issuance from
+`makeLicenseId(beat)` mints a fresh `KYROlll-<year>-<SLUG>-<6 random digits>` per issuance from
 `crypto.getRandomValues`, so no two licenses ever share an id; `download-page.js` mints it once
 per page view and passes it to the PDF, so the id on screen is the id in the document. The
 document is an A4 certificate built around one centered masthead: the flower still as an
@@ -1266,8 +1276,8 @@ ALL-CAPS type in the right compartment — `KYROIII` (bold white) / `OFFICIAL VE
 in place of the old plain name, with zero collisions or crooked text. Reusing the
 already-embedded `/Im1` costs the stamp nothing.
 
-The producer credit is clause 2.0 and it is set as its own bold line — `PROD. KYROIII`, or
-`PROD. KYROIII X <CREATOR>` from `creditFor` — followed by one sentence making it a
+The producer credit is clause 2.0 and it is set as its own bold line — `PROD. KYROlll`, or
+`PROD. KYROlll X <CREATOR>` from `creditFor` — followed by one sentence making it a
 condition of the grant. `creditSize` steps that line down in half-points until it fits the
 column, so a long collaboration name can never wrap the clause. The line is paid for by the
 12 pt reclaimed from the gap under the serial block (`y = boxTop - boxH - 28`); the artwork
@@ -1281,8 +1291,10 @@ constant, the `/Im1` resource reference and the `total` xref count together.
 
 Three rules hold that document together and are easy to break by accident:
 
-- **It is 100% ALL CAPS.** Every string goes through `toAscii`, which uppercases before it
-  sanitises, so no lowercase letter can reach a page whatever the source data says. The two
+- **It is ALL CAPS except the brand wordmark, the serial and the credit line.** Every ordinary
+  string goes through `toAscii`, which uppercases before it sanitises. The `KYROlll` wordmark,
+  the `KYROlll-…` serial and the `PROD. KYROlll` credit use `toAsciiExact`, which sanitises to
+  ASCII without uppercasing, so they keep the brand's authored case on the page. The two
   signature faces are upright Helvetica, not a script font — that is why no third font object
   exists and the whole document is Helvetica / Helvetica-Bold.
 - **It is monochromatic, with crisp white/silver borders.** `#0B0B0B` field and `#FFFFFF`
@@ -1513,10 +1525,10 @@ Tests that ship with the repo:
   real pointer strokes, then lands on
   the download page: its 3D flower branding, the metadata chips, the file rows under their
   studio names (`KYROIII - FLESH (130 BPM - AM).mp3`, `… .wav`, `… - TRACKED STEMS.zip`) and the
-  certificate block (a minted `KYRO-YYYY-FLESH-NNNNNN` serial, no raw text). It then downloads
+  certificate block (a minted `KYROlll-YYYY-FLESH-NNNNNN` serial, no raw text). It then downloads
   the PDF license (asserting it saves directly as
-  `KYROIII - LICENSE - FLESH (KYRO-YYYY-FLESH-NNNNNN).pdf`) and asserts
-  the mandatory `PROD. KYROIII` credit (clause 2.0, set as its own bold line), the
+  `KYROIII - LICENSE - FLESH (KYROlll-YYYY-FLESH-NNNNNN).pdf`) and asserts
+  the mandatory `PROD. KYROlll` credit (clause 2.0, set as its own bold line), the
   commercial grant, the package's `includes`, the embedded
   flower image, the centred masthead, the **ALL-CAPS** rule (no lowercase in any drawn string),
   the monochrome palette (every colour an equal-channel grey, so zero blue), the footer barcode +

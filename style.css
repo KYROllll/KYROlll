@@ -3089,6 +3089,8 @@ html.vinyl-dragging * {
   color: #fff;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+  /* The license id starts with KYROlll and keeps its own case. */
+  text-transform: none;
 }
 .gate-files { border-top: 1px solid #262626; }
 .gate-file {
@@ -3578,6 +3580,9 @@ html.vinyl-dragging * {
   letter-spacing: .12em;
   color: var(--white);
   overflow-wrap: anywhere;
+  /* The id starts with the wordmark KYROlll, so it keeps its own case rather
+     than being shouted into KYROLLL by the page-wide uppercase. */
+  text-transform: none;
 }
 .license-cert__copy {
   margin: 0;
