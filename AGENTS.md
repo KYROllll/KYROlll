@@ -1146,7 +1146,13 @@ never arrive half-empty:
   the signature sheet — a **clean field** (nothing is drawn behind it, so the customer never signs over the
   brand's flower; the mark now lives in the PDF's LICENSOR approval stamp) around the pad
   (`.sign-pad__canvas`, pointer events, monochrome white ink,
-  `touch-action: none`, DPR-scaled bitmap so the ink is crisp on a retina phone) — the live
+  `touch-action: none`, DPR-scaled bitmap so the ink is crisp on a retina phone). The sheet is
+  labelled `SIGNATURE — SIGN IN THE BOX TO AGREE`, and an empty pad carries a centred
+  `SIGN HERE` prompt (`.sign-pad__prompt`) that the first stroke clears (`has-ink`), so the
+  box reads unmistakably as the place to sign. On entry the stage scrolls its action row —
+  name field and pad directly above it — into clear view (`block: "nearest"`, once, smooth
+  unless reduced motion), so nobody has to hunt for **SIGN & UNLOCK**, and the name field is
+  focused with `preventScroll` so that deliberate scroll is not fought. The live
   stamp (`[data-sign-stamp]`) and the one action that unlocks, `[data-sign-submit]`
   (**SIGN & UNLOCK**). The button only comes alive once the terms have been read **to the
   end** — `scrollHeight <= clientHeight`, or the pane scrolled to the bottom — *and* the
@@ -1276,13 +1282,18 @@ ALL-CAPS type in the right compartment — `KYROIII` (bold white) / `OFFICIAL VE
 in place of the old plain name, with zero collisions or crooked text. Reusing the
 already-embedded `/Im1` costs the stamp nothing.
 
-The producer credit is clause 2.0 and it is set as its own bold line — `PROD. KYROlll`, or
-`PROD. KYROlll X <CREATOR>` from `creditFor` — followed by one sentence making it a
-condition of the grant. `creditSize` steps that line down in half-points until it fits the
-column, so a long collaboration name can never wrap the clause. The line is paid for by the
-12 pt reclaimed from the gap under the serial block (`y = boxTop - boxH - 28`); the artwork
-drop has only ~6 pt of slack at the foot, so do not widen that gap without reclaiming the
-space elsewhere.
+The producer credit is clause 2.0 and it prints **on the clause's own heading line**, right-
+aligned beside `2.0    MANDATORY PRODUCER CREDIT` — `KYROlll`, or `KYROlll X <CREATOR>` from
+`creditFor`, with the catalog's `PROD. ` prefix dropped here and only here. `heading()`'s
+right-hand run steps its size down in half-points until it clears the label, so a long
+collaboration name can never collide with the heading or wrap the clause. Below it stay the
+spelling note (`three lowercase L (lll), not three uppercase I (III)`) and the sentence that
+makes the credit a condition of the grant. The certificate's frame is close to the trim
+(`M = 34`, `COL_X = 50`, `COL_W ≈ 495`), so the page is a full-bleed document rather than a
+narrow strip with wide black side margins; the vertical rhythm (`LEAD 3.9`, the heading and
+metadata gaps) is tuned so the plain license ends just above the footer while the artwork
+drop's extra 4.0 clause still fits one page. Do not widen that rhythm without re-checking the
+artwork certificate's page count.
 
 Object numbering is positional and easy to break: 1 catalog, 2 pages, 3 Helvetica, 4
 Helvetica-Bold, **5 the flower image**, then two objects per
@@ -1307,7 +1318,7 @@ Three rules hold that document together and are easy to break by accident:
 - **It fits one page.** `FOOT_Y` (where the flow stops above the footer rule) and the
   `ensure(...)` reservations are the page-count knobs. The footer needs a rule, a row of control
   text and a row for the barcode + link, and the single exclusive grant is the tightest fit
-  on the page — it sets `SIG_LEAD` (20 pt), the clearance that keeps the LICENSOR
+  on the page — it sets `SIG_LEAD` (22 pt), the clearance that keeps the LICENSOR
   approval stamp above its rule while still landing the signature block above `FOOT_Y`.
   **The centered masthead is paid for
   above the clauses, not below them**: it spends ~70 pt more than the old corner layout, and

@@ -1254,6 +1254,28 @@ test('signing in the sheet unlocks the files in the same row, with no redirect',
   await page.locator('[data-gate-submit]').click();
   await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--sign');
 
+  /* Entering REVIEW & SIGN brings the form and its action row into clear view
+     on its own — the visitor never has to hunt for the pad or SIGN & UNLOCK —
+     and the pad is labelled as the box where they sign to agree. */
+  await page.waitForTimeout(800);
+  const signView = await page.evaluate(() => {
+    const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+    return {
+      label: (document.querySelector('.sign-sheet__label') || {}).textContent || '',
+      prompt: (document.querySelector('.sign-pad__prompt') || {}).textContent || '',
+      name: box(document.querySelector('#sign-name')),
+      pad: box(document.querySelector('.sign-pad__canvas')),
+      actions: box(document.querySelector('.gate-panel__card--sign .gate-panel__actions')),
+      viewport: window.innerHeight,
+    };
+  });
+  assert.match(signView.label, /SIGN IN THE BOX TO AGREE/, 'the pad is labelled as the box to sign in');
+  assert.equal(signView.prompt, 'SIGN HERE', 'an empty pad prompts the visitor to sign');
+  for (const part of ['name', 'pad', 'actions']) {
+    assert(signView[part].top >= 0 && signView[part].bottom <= signView.viewport + 2,
+      `${part} is scrolled into clear view on entering the sign stage`);
+  }
+
   /* The whole REVIEW & SIGN stage is in that same row: the terms pane, the full
      name and the pad, with nothing pinned over the page. */
   await page.locator('#sign-name').fill('Jordan Vega');
@@ -1289,6 +1311,16 @@ test('signing in the sheet unlocks the files in the same row, with no redirect',
     }
     fire('pointerup', 0.16 + 14 * 0.045, 0.5 + Math.sin(14 / 2) * 0.2);
   });
+  /* The first stroke hides the pad's empty-state prompt — the ink is never read
+     through a label. */
+  await page.waitForTimeout(250);
+  const padState = await page.evaluate(() => ({
+    inked: document.querySelector('[data-sign-pad]').classList.contains('has-ink'),
+    promptOpacity: getComputedStyle(document.querySelector('.sign-pad__prompt')).opacity,
+  }));
+  assert.equal(padState.inked, true, 'the signed pad leaves its empty state');
+  assert.equal(padState.promptOpacity, '0', 'the SIGN HERE prompt clears once the pad is inked');
+
   /* Re-pin the terms pane at the bottom after the stroke reflowed the card,
      so `termsRead` stays true no matter what the hint line did to the height. */
   await page.evaluate(() => { const t = document.querySelector('.sign-terms'); t.scrollTop = t.scrollHeight; });
@@ -1881,6 +1913,21 @@ test('the license stays one page and carries the KYROlll credit, serial and note
     assert(pdf.includes(entry.note), `${entry.slug}: the credit note matches the beat type`);
     assert(pdf.includes('THREE LOWERCASE L \\(lll\\), NOT THREE UPPERCASE I \\(III\\)'),
       `${entry.slug}: the spelling note is printed`);
+    /* Clause 2.0 carries the credit on its own heading baseline, right-aligned,
+       instead of dropping it onto a separate line below the heading. */
+    const headingRun = pdf.split('\n').find((line) => line.includes('(2.0    MANDATORY PRODUCER CREDIT) Tj'));
+    assert(headingRun, `${entry.slug}: clause 2.0 carries its heading`);
+    const headingBox = headingRun.match(/ ([\d.]+) ([\d.]+) Td \(2\.0/);
+    const creditRun = pdf.split('\n').find((line) => line.includes('(' + entry.credit + ') Tj') &&
+      new RegExp(' ' + headingBox[2] + ' Td').test(line));
+    assert(creditRun, `${entry.slug}: the credit prints beside the clause 2.0 heading, not below it`);
+    assert(Number(creditRun.match(/ ([\d.]+) [\d.]+ Td /)[1]) > Number(headingBox[1]),
+      `${entry.slug}: the credit sits to the right of the heading`);
+    /* The frame is expanded to the page, so the certificate is not a narrow
+       strip floating in wide black side margins. */
+    const frame = pdf.match(/([\d.]+) [\d.]+ ([\d.]+) [\d.]+ re S/);
+    assert(frame && Number(frame[1]) <= 40 && Number(frame[2]) >= 500,
+      `${entry.slug}: the certificate frame fills the page`);
   }
   await page.close();
 });

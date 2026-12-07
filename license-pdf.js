@@ -70,7 +70,7 @@
   const STORE_URL = "WWW.KYROLLL.STORE";
   const SEAL_FLOWER = 28;          // points — the 3D flower inside the stamp's left compartment
   const SEAL_PLATE_H = 46;         // height of the LICENSOR approval stamp plate
-  const SIG_LEAD = 14;             // clearance above the signature band (the stamp's room)
+  const SIG_LEAD = 22;             // clearance above the signature band (the stamp's room)
 
   /* ------------------------------------------------------ font metrics */
   /* Adobe AFM advance widths for Helvetica / Helvetica-Bold, ASCII 32..126,
@@ -241,10 +241,14 @@
 
   const PAGE_W = 595.28;
   const PAGE_H = 841.89;
-  const M = 56;                    // outer margin
-  const INNER = 7;                 // inner hairline inset inside the frame
-  const COL_X = M + 18;            // content column, clear of the frame
-  const COL_W = PAGE_W - M * 2 - 36;
+  /* The frame sits close to the trim and the content column fills it edge to
+     edge: the certificate reads as a full-bleed document, not a narrow strip
+     floating on black. Both margins are equal, and the column stays clear of
+     the double frame by the same 16 pt inset on either side. */
+  const M = 34;                    // outer margin
+  const INNER = 6;                 // inner hairline inset inside the frame
+  const COL_X = M + 16;            // content column, clear of the frame
+  const COL_W = PAGE_W - COL_X * 2;
   const MID = PAGE_W / 2;          // the masthead's centre line
   const FOOT_Y = M + 40;           // flow stops here; footer lives below
   const MARK = 104;                // the flower mark, centred in the masthead
@@ -343,6 +347,10 @@
       const w = tracking ? trackedWidth(str, font, size, tracking) : measure(str, font, size);
       return put(xRight - w, baseline, str, font, size, color, tracking);
     };
+    const putRightExact = (xRight, baseline, str, font, size, color, tracking) => {
+      const w = tracking ? trackedWidthExact(str, font, size, tracking) : measure(str, font, size);
+      return putExact(xRight - w, baseline, str, font, size, color, tracking);
+    };
     const putCenter = (cx, baseline, str, font, size, color, tracking) => {
       const w = tracking ? trackedWidth(str, font, size, tracking) : measure(str, font, size);
       return put(cx - w / 2, baseline, str, font, size, color, tracking);
@@ -410,15 +418,29 @@
 
     /* Flow primitives, all expressed as a moving baseline. */
     const gap = (amount) => { y -= amount; };
-    const heading = (label) => {
-      ensure(24);
-      gap(2);
+    /* A clause heading, optionally answered on its own baseline by a value at
+       the right edge of the column — clause 2.0 prints the mandatory credit
+       there, so the producer's name sits beside the clause that requires it
+       instead of taking a separate line below. The right-hand run steps its
+       size down until it clears the label, so a long collaboration credit can
+       never collide with the heading. It is case-preserving (`putExact`),
+       because the credit's `KYROlll` is the brand wordmark. */
+    const heading = (label, rightValue) => {
+      ensure(26);
+      gap(4);
+      const labelWidth = trackedWidth(label, "F2", 10, 0.4);
       putTracked(COL_X, y, label, "F2", 10, WHITE, 0.4);
-      gap(6);
+      if (rightValue) {
+        const text = toAsciiExact(rightValue);
+        let size = 10;
+        while (size > 6 && trackedWidthExact(text, "F2", size, 0.6) + labelWidth + 24 > COL_W) size -= 0.5;
+        putRightExact(COL_X + COL_W, y, text, "F2", size, WHITE, 0.6);
+      }
+      gap(7);
       rule(y + 3, HAIR, 0.6);
-      gap(6);
+      gap(7);
     };
-    const LEAD = 3.2;
+    const LEAD = 3.9;
     const paragraph = (text, size, indent) => {
       const s = size || 9;
       const inset = Number(indent) || 0;
@@ -458,17 +480,17 @@
       });
       const rows = columns.reduce((max, col) => Math.max(max, col.lines.length), 1);
       const labelY = y;
-      ensure(10.5 + rows * 10 + 15);
+      ensure(13 + rows * 12 + 20);
       columns.forEach((col) => putTracked(col.x, labelY, col.label, "F1", 7, MUTED, 0.5));
-      gap(10.5);
+      gap(13);
       for (let r = 0; r < rows; r += 1) {
         columns.forEach((col) => { if (col.lines[r]) put(col.x, y, col.lines[r], "F2", 9.5, WHITE, 0); });
-        gap(10);
+        gap(12);
       }
-      gap(2);
+      gap(4);
       columns.forEach((col, i) => { if (i > 0) vline(col.x - 7, y + 6, labelY + 8, HAIR, 0.6); });
       rule(y + 8, HAIR, 0.6);
-      gap(10);
+      gap(14);
     };
 
     /* The drawn signature: the pointer polylines off the sign pad, re-emitted as
@@ -565,10 +587,10 @@
     putExact(COL_X + 14, boxTop - 33, data.serial, "F2", 15, WHITE, 0.9);
     putRight(COL_X + COL_W - 14, boxTop - 13, "ISSUED", "F1", 7, MUTED, 1.4);
     putRight(COL_X + COL_W - 14, boxTop - 33, data.issued, "F2", 11, WHITE, 0);
-    /* 22, not 40: the streaming-credit clause below is paid for here, so the
-       artwork drop's four clauses still land above the signature band on one
-       page. Do not widen this gap without reclaiming the same space. */
-    y = boxTop - boxH - 22;
+    /* 30: the streaming-credit clause below is paid for here, so the artwork
+       drop's four clauses still land above the signature band on one page. Do
+       not widen this gap without reclaiming the same space. */
+    y = boxTop - boxH - 30;
 
     gridRow([
       { label: "BEAT", value: data.title },
@@ -593,18 +615,12 @@
       "may use, license or claim it. Unlimited COMMERCIAL + NON-COMMERCIAL use - streaming, " +
       "distribution, sync, live and monetization - ZERO ROYALTIES to the licensor.");
 
-    heading("2.0    MANDATORY PRODUCER CREDIT");
-    /* The credit is the subject of the clause, so it is set as its own bold line
-       — indented to read as the clause's subject — and stepped down in
-       half-points until it fits one line. A long collaboration credit
-       (`loopCredit`) can therefore never wrap this clause onto a second page,
-       which the single-page artwork license has no room for. The `KYROlll`
-       token keeps its authored case (`putExact`), never shouted into KYROLLL. */
-    const creditLine = toAsciiExact(data.credit || "KYROlll");
-    let creditSize = 12;
-    while (creditSize > 6.5 && measure(creditLine, "F2", creditSize) > COL_W - 12) creditSize -= 0.5;
-    putExact(COL_X + 12, y, creditLine, "F2", creditSize, WHITE, 0.6);
-    gap(9);
+    /* The credit is the subject of the clause, so it prints on the clause's own
+       heading line, right-aligned — `2.0 MANDATORY PRODUCER CREDIT` on the
+       left, `KYROlll` (or the collaboration credit) on the right. That keeps
+       the name beside the rule that requires it, reclaims the line it used to
+       occupy below, and keeps the single-page artwork license on one page. */
+    heading("2.0    MANDATORY PRODUCER CREDIT", data.credit || "KYROlll");
     /* The wordmark's three trailing ells are the brand, not capital I's. This
        note is set with `putExact` so the lowercase sample (`lll`) actually
        prints lowercase — the one place besides the wordmark, serial and credit
@@ -657,7 +673,9 @@
     ensure(SIG_LEAD + 66 + 4);
     /* The lead-in gap opens the band the approval stamp sits in, so the plate
        stands cleanly above the Licensor's signature line without crowding the
-       last clause. */
+       last clause. `ensure` above is the one-page guard: if the clauses have
+       taken too much room the block starts a fresh page instead of colliding
+       with the footer. */
     gap(SIG_LEAD);
     const sigTop = y;
     const sigW = (COL_W - 40) / 2;

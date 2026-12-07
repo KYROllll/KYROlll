@@ -402,6 +402,12 @@ test("every beat is audited for one uniform license, package set and secured loc
     assert.equal(helpers.deliverablesFor(beat.id, "wav").length, 0, `${beat.slug}: the WAV lease is retired`);
     assert.match(helpers.deliverablesFor(beat.id, "exclusive").map((item) => item.file).join(" "), /stems\.zip/,
       `${beat.slug}: the exclusive license hands over its tracked stems`);
+    /* The gate's final step is uniform across the catalogue: the claim call
+       succeeds for this beat, which is what lets SIGN & UNLOCK hand over the
+       files instead of closing as "claimed". A future drop inherits this audit
+       by being added to the catalog — nothing is special-cased per beat. */
+    assert.equal(helpers.lockExclusive(beat.id), true,
+      `${beat.slug}: SIGN & UNLOCK grants the exclusive claim and opens the files`);
   });
 
   // The certificate's terms are shared: one exclusive first-come grant with

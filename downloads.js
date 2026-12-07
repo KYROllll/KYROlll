@@ -1406,10 +1406,18 @@
          switch through. */
       nameField +
       /* The signature sheet: a clean field, so the customer never signs over the
-         brand's flower mark. */
+         brand's flower mark. It is clearly labelled as the box to sign in, and
+         the pad carries a "SIGN HERE" prompt until the first stroke lands. */
       '<div class="sign-sheet">' +
+        '<div class="sign-sheet__head">' +
+          '<span class="sign-sheet__label">SIGNATURE — SIGN IN THE BOX TO AGREE</span>' +
+          '<span class="sign-sheet__note">DRAW YOUR FULL SIGNATURE BELOW. IT IS STAMPED ONTO YOUR LICENSE PDF.</span>' +
+        '</div>' +
         '<div class="sign-pad" data-sign-pad>' +
-          '<canvas class="sign-pad__canvas" data-sign-canvas width="' + SIGN_PAD.w + '" height="' + SIGN_PAD.h + '"></canvas>' +
+          '<div class="sign-pad__field">' +
+            '<canvas class="sign-pad__canvas" data-sign-canvas width="' + SIGN_PAD.w + '" height="' + SIGN_PAD.h + '"></canvas>' +
+            '<span class="sign-pad__prompt" data-sign-prompt aria-hidden="true">SIGN HERE</span>' +
+          '</div>' +
           '<div class="sign-pad__row"><span class="sign-pad__hint">DRAG TO SIGN — MOUSE OR FINGER</span>' +
             '<button type="button" class="sign-pad__clear" data-sign-clear>CLEAR</button></div>' +
         '</div>' +
@@ -1428,6 +1436,7 @@
     const terms = card.querySelector("[data-sign-terms]");
     const field = card.querySelector("[data-sign-field]");
     const nameInput = card.querySelector("#sign-name");
+    const padEl = card.querySelector("[data-sign-pad]");
     const canvas = card.querySelector("[data-sign-canvas]");
     const stamp = card.querySelector("[data-sign-stamp]");
     const errEl = card.querySelector("#gate-error");
@@ -1523,6 +1532,9 @@
       const ready = read && signed;
       if (submitBtn) submitBtn.disabled = !ready;
       if (field) field.classList.toggle("is-valid", named);
+      /* The pad's "SIGN HERE" prompt belongs to the empty state: the first
+         stroke hides it so the ink is never read through a label. */
+      if (padEl) padEl.classList.toggle("has-ink", strokes.length > 0);
       if (inlineSign) setRail(!read ? "terms" : (named ? "sign" : "name"));
       if (stamp) {
         let label = "NOTHING SIGNED YET";
@@ -1658,8 +1670,24 @@
         event.preventDefault();
         submitBtn && submitBtn.click();
       });
-      setTimeout(() => { try { nameInput.focus(); } catch (err) { /* ignore */ } }, 60);
+      setTimeout(() => {
+        try { nameInput.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+      }, 60);
     }
+    /* Entering REVIEW & SIGN lands the visitor on the form itself. The stage is
+       taller than most viewports (terms pane + name + pad + actions), so once
+       the card has laid out, the action row — with the name field and the pad
+       directly above it — is scrolled into clear view. `block: "nearest"`
+       never moves a form that already fits, and reduced motion switches the
+       glide for an instant jump. It runs once, on entry, so it can never fight
+       a visitor who is scrolling or signing. */
+    setTimeout(() => {
+      const actions = card.querySelector(".gate-panel__actions") || card;
+      const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      try {
+        actions.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+      } catch (err) { /* ignore */ }
+    }, 140);
     /* Reading the terms is not an edit: it moves the button's state and nothing
        else. `refresh` here is what made a scroll dismiss a refusal. */
     if (terms) terms.addEventListener("scroll", () => {

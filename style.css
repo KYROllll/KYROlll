@@ -3028,6 +3028,10 @@ html.vinyl-dragging * {
 .yx-pack__gate .sign-sheet { margin: 0; }
 .yx-pack__gate .sign-pad { margin: 0 0 4px; }
 .yx-pack__gate .sign-pad__canvas { max-height: none; width: 100%; height: auto; border-color: rgba(255, 255, 255, .22); }
+.yx-pack__gate .sign-sheet__head { margin: 0 0 4px; }
+.yx-pack__gate .sign-sheet__label { font-size: 7px; letter-spacing: .16em; }
+.yx-pack__gate .sign-sheet__note { display: none; }
+.yx-pack__gate .sign-pad__prompt { font-size: 7px; letter-spacing: .26em; }
 .yx-pack__gate .sign-pad__row { margin-top: 3px; }
 .yx-pack__gate .sign-pad__hint { font-size: 6.5px; }
 .yx-pack__gate .sign-pad__clear { padding: 1px 5px; font-size: 6.5px; }
@@ -3221,6 +3225,10 @@ html.vinyl-dragging * {
   justify-content: center;
 }
 
+/* The sign stage scrolls its action row into view on entry; keep a little air
+   between the buttons and the edge of the scrollport. */
+.gate-panel__card--sign .gate-panel__actions { scroll-margin-block: 16px; }
+
 .gate-panel__actions .kyrolll-btn { flex: 1 1 auto; }
 .gate-panel__actions .kyrolll-btn[disabled] { opacity: .4; cursor: not-allowed; }
 
@@ -3373,8 +3381,40 @@ html.vinyl-dragging * {
 
 /* ---- The signature sheet ---- */
 /* The sheet is a clean field: nothing is drawn behind whatever is signed, so the
-   customer never signs over the brand's flower mark. */
+   customer never signs over the brand's flower mark. It is labelled as the box
+   where the visitor signs and agrees, and an empty pad carries its own prompt. */
 .sign-sheet { position: relative; }
+.sign-sheet__head { margin: 0 0 9px; }
+.sign-sheet__label {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  line-height: 1.4;
+  color: var(--white);
+}
+.sign-sheet__note {
+  display: block;
+  margin-top: 3px;
+  font-size: 7.5px;
+  letter-spacing: .12em;
+  line-height: 1.5;
+  color: var(--gray);
+}
+.sign-pad__field { position: relative; }
+.sign-pad__prompt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .34em;
+  color: rgba(255, 255, 255, .42);
+  transition: opacity .18s ease;
+}
+.sign-pad.has-ink .sign-pad__prompt { opacity: 0; }
 .sign-pad__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .sign-pad__hint { font-size: 7.5px; letter-spacing: .22em; color: var(--gray); }
 .sign-pad__clear {
