@@ -227,6 +227,38 @@ test("the WHITE NIGHT drop is scheduled for 20:00 today with its cover, MP3, WAV
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
 });
 
+test("GREEN FLESH is permanently released and can never be painted as claimed", () => {
+  const storage = new Map();
+  const greenFlesh = "a4acc928-410a-4200-8463-13bd9258058d";
+  storage.set("kyrolll_exclusive_claims", JSON.stringify({
+    version: 2,
+    generation: "stale-generation",
+    buyerId: "buyer-stale",
+    claims: {
+      [greenFlesh]: { at: "2026-12-01T00:00:00.000Z", ownerId: "buyer-stale", msgId: "stale-1", nonce: "stale-1" },
+      squish: { at: "2026-11-17T09:56:34.000Z", ownerId: "buyer-other", msgId: "kept-1", nonce: "kept-1" },
+    },
+    outbox: [{ beatId: greenFlesh, at: "2026-12-01T00:00:00.000Z", ownerId: "buyer-stale", nonce: "stale-2" }],
+  }));
+  const { window } = catalogContextFor(storage);
+  const helpers = window.KYROlll_HELPERS;
+  const beat = helpers.beatById("green-flesh");
+  assert(beat, "the released beat is still in the catalog");
+  assert.equal(helpers.isExclusiveLocked("green-flesh"), false, "a stale cached claim is ignored");
+  assert.equal(helpers.isExclusiveLocked(greenFlesh), false, "the override answers the id as well as the slug");
+  assert.equal(helpers.isExclusiveOwned("green-flesh"), false, "a stale buyer record is ignored");
+  assert.equal(helpers.exclusiveClaim("green-flesh"), null, "no claim is reported for the released beat");
+  assert.equal(beat.exclusiveLocked, undefined, "the live catalog entry carries no lock");
+  assert.equal(beat.exclusiveOwned, undefined, "the live catalog entry carries no owner");
+  assert.equal(helpers.lockExclusive("green-flesh"), false, "the released beat refuses a new claim");
+  assert.equal(helpers.isExclusiveLocked("green-flesh"), false, "and it stays unclaimed after the attempt");
+  const saved = JSON.parse(storage.get("kyrolll_exclusive_claims"));
+  assert.equal(saved.claims[greenFlesh], undefined, "the stale claim is purged from the cache");
+  assert.equal(saved.outbox.length, 0, "a pending claim for the released beat is dropped");
+  assert.equal(helpers.isExclusiveLocked("squish"), true, "every other beat keeps its claim");
+  assert.equal(saved.claims.squish.at, "2026-11-17T09:56:34.000Z");
+});
+
 test("the exclusive license claims the beat globally and retires its public leases", () => {
   const storage = new Map();
   const { window, events } = catalogContextFor(storage);

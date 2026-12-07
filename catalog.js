@@ -479,6 +479,30 @@
   const EXCLUSIVE_POLL_MS = 20000;
   const EXCLUSIVE_SEED_MS = 300000;
 
+  /* Beats that are permanently available again. A claim is never honoured for
+     one of these: the seed, a stale localStorage cache, a shipped
+     `exclusiveLocked` flag and every live bus message are filtered out, and
+     `lockExclusive` refuses, so no browser can paint the beat as claimed or
+     owned. Remove an entry here only when a new claim should be possible. */
+  const EXCLUSIVE_RELEASED = ["a4acc928-410a-4200-8463-13bd9258058d", "green-flesh", "steam"];
+  const forcedAvailableIds = (function () {
+    const ids = {};
+    const beats = (window.KYROlll_CATALOG || []);
+    EXCLUSIVE_RELEASED.forEach((key) => {
+      ids[key] = true;
+      beats.forEach((beat) => {
+        if (!beat) return;
+        const names = [beat.id, beat.slug].concat(Array.isArray(beat.aliases) ? beat.aliases : []);
+        if (names.indexOf(key) !== -1) ids[beat.id] = true;
+      });
+    });
+    return ids;
+  })();
+  function isForcedAvailable(beatIdOrSlug) {
+    if (beatIdOrSlug == null) return false;
+    return !!forcedAvailableIds[String(beatIdOrSlug)];
+  }
+
   /* The live bus is off on a local preview by default, so the Playwright suite
      never publishes test claims into the real store. Add `?globalsync=1` (or
      set `window.KYROlll_EXCLUSIVE_SYNC = { enabled: true, topic: "..." }`)
@@ -636,6 +660,23 @@
     outbox: []
   };
   if (!exclusiveClaims.buyerId) exclusiveClaims.buyerId = mintBuyerId();
+  /* Retires any claim or pending outbox item for a released beat, so a stale
+     cache written by an older build can never reopen the lock. */
+  function dropForcedClaims() {
+    let changed = false;
+    Object.keys(exclusiveClaims.claims).forEach((id) => {
+      if (!isForcedAvailable(id)) return;
+      delete exclusiveClaims.claims[id];
+      changed = true;
+    });
+    const kept = exclusiveClaims.outbox.filter((item) => {
+      if (item && isForcedAvailable(item.beatId)) { changed = true; return false; }
+      return true;
+    });
+    if (changed) exclusiveClaims.outbox = kept;
+    return changed;
+  }
+  if (dropForcedClaims()) saveExclusiveClaims();
   function saveExclusiveClaims() {
     const storage = exclusiveStorage();
     if (!storage) return false;
@@ -651,11 +692,17 @@
      as a public sale — never as this browser's purchase. */
   const shippedExclusiveClaims = {};
   window.KYROlll_CATALOG.forEach((beat) => {
-    if (beat && beat.exclusiveLocked) shippedExclusiveClaims[beat.id] = true;
+    if (beat && beat.exclusiveLocked && !isForcedAvailable(beat.id)) shippedExclusiveClaims[beat.id] = true;
   });
   function projectExclusiveClaims() {
     window.KYROlll_CATALOG.forEach((beat) => {
       if (!beat) return;
+      if (isForcedAvailable(beat.id)) {
+        delete beat.exclusiveLocked;
+        delete beat.exclusiveLockedAt;
+        delete beat.exclusiveOwned;
+        return;
+      }
       const record = exclusiveClaims.claims[beat.id];
       if (record) {
         beat.exclusiveLocked = true;
@@ -704,7 +751,7 @@
       const record = parseClaimRecord(records[id]);
       if (!record) return;
       const beat = window.KYROlll_HELPERS && window.KYROlll_HELPERS.beatById ? window.KYROlll_HELPERS.beatById(id) : null;
-      if (!beat) return;
+      if (!beat || isForcedAvailable(beat.id)) return;
       const current = exclusiveClaims.claims[beat.id];
       if (earlierClaim(record, current)) {
         exclusiveClaims.claims[beat.id] = record;
@@ -740,7 +787,8 @@
       reset = true;
     }
     const merged = mergeExclusiveClaims(data.claims, { silent: true });
-    if (reset || merged) {
+    const dropped = dropForcedClaims();
+    if (reset || merged || dropped) {
       saveExclusiveClaims();
       projectExclusiveClaims();
       announceExclusiveClaims();
@@ -908,14 +956,17 @@
   }
 
   function isExclusiveLocked(beatId) {
+    if (isForcedAvailable(beatId)) return false;
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     return !!(beat && beat.exclusiveLocked);
   }
   function isExclusiveOwned(beatId) {
+    if (isForcedAvailable(beatId)) return false;
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     return !!(beat && beat.exclusiveLocked && beat.exclusiveOwned);
   }
   function exclusiveClaim(beatId) {
+    if (isForcedAvailable(beatId)) return null;
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     if (!beat) return null;
     const record = exclusiveClaims.claims[beat.id];
@@ -930,7 +981,7 @@
   }
   function lockExclusive(beatId, meta) {
     const beat = window.KYROlll_HELPERS.beatById(beatId);
-    if (!beat || beat.exclusiveLocked || exclusiveClaims.claims[beat.id]) return false;
+    if (!beat || isForcedAvailable(beat.id) || beat.exclusiveLocked || exclusiveClaims.claims[beat.id]) return false;
     const ownerId = (meta && meta.ownerId) || exclusiveClaims.buyerId;
     const at = new Date(timeNow()).toISOString();
     const nonce = mintClaimNonce();
