@@ -65,7 +65,7 @@
   "use strict";
 
   const FLOWER_SRC = "assets/kyrolll-flower-label.png?v=1";
-  const SEAL_SRC = "assets/kyrolll-0001.jpg?v=1";
+  const SEAL_SRC = "assets/kyrolll-0001.jpg?v=2";
   const SERIAL_PREFIX = "KYROlll";
   const SUPPORT_EMAIL = "kyrolll00@gmail.com";
   const STORE_URL = "WWW.KYROLLL.STORE";
