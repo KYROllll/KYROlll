@@ -1034,7 +1034,9 @@
     // Once the flower is warmed this whole branch runs synchronously before any
     // `await`, so the save still happens inside the click — which is what Safari
     // and iOS require to download a generated file instead of opening a viewer.
-    if (flowerCache !== undefined) {
+    // The seal travels with the flower: both must be warmed before this fast
+    // path, otherwise the on-demand branch below loads them together.
+    if (flowerCache !== undefined && sealCache !== undefined) {
       try { saveBuilt(beat, pack, sid, signature, flowerCache, sealCache, downloads); }
       catch (err) {
         if (typeof console !== "undefined") console.error("KYROIII license PDF failed:", err);
