@@ -1328,6 +1328,8 @@
       : "";
     return '<p class="sign-terms__lead">A 100% EXCLUSIVE, FIRST-COME, FIRST-SERVED GRANT OF FULL ' +
         'OWNERSHIP TO ' + escapeHTML(beat.title) + ' — THE ' + escapeHTML(pack.name) + '.</p>' +
+      '<p class="sign-terms__item"><span class="sign-terms__no">0.0</span>READ THE FULL TERMS BELOW BEFORE SIGNING. SCROLL TO THE END — SIGNING AND SUBMITTING ' +
+        'INDICATES YOUR AGREEMENT TO ALL OF THESE TERMS.</p>' +
       '<p class="sign-terms__item"><span class="sign-terms__no">1.0</span>WHOEVER CLAIMS AND DOWNLOADS ' +
         'THIS BEAT RECEIVES 100% EXCLUSIVE RIGHTS AND FULL OWNERSHIP OF IT. ONCE TAKEN, NO ONE ELSE MAY ' +
         'USE, LICENSE OR CLAIM THIS BEAT — IT IS RETIRED FROM THE STORE AND NEVER ISSUED AGAIN.</p>' +

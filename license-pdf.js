@@ -65,6 +65,7 @@
   "use strict";
 
   const FLOWER_SRC = "assets/kyrolll-flower-label.png?v=1";
+  const SEAL_SRC = "assets/kyrolll-0001.jpg?v=1";
   const SERIAL_PREFIX = "KYROlll";
   const SUPPORT_EMAIL = "kyrolll00@gmail.com";
   const STORE_URL = "WWW.KYROLLL.STORE";
@@ -237,6 +238,39 @@
     });
   }
 
+  /* ---------------------------------------------------- the seal graphic */
+
+  /* The official "KYROlll 0001" wordmark graphic, embedded beside the flower
+     emblem in the LICENSOR approval stamp. It degrades to the typed wordmark
+     when the asset cannot be decoded, so the PDF is never blocked by it. */
+  let sealCache;
+  function sealJpeg() {
+    if (sealCache !== undefined) return Promise.resolve(sealCache);
+    return new Promise((resolve) => {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#0b0b0b";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(image, 0, 0);
+          const base64 = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
+          const binary = atob(base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+          sealCache = { bytes: bytes, width: canvas.width, height: canvas.height };
+          resolve(sealCache);
+        } catch (err) { sealCache = null; resolve(null); }
+      };
+      image.onerror = () => { sealCache = null; resolve(null); };
+      image.src = SEAL_SRC;
+    });
+  }
+
   /* ------------------------------------------------------------- palette */
 
   const PAGE_W = 595.28;
@@ -305,6 +339,7 @@
 
   function buildPdf(data) {
     const flower = data.flower;
+    const seal = data.seal;
     const sig = data.signature;
     const pages = [];
     let current = null;
@@ -559,7 +594,14 @@
          on the strong white line, the seal legend in silver beneath it, and the
          authority line closing the plate. */
       const tx = divX + 10;
-      putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
+      if (seal) {
+        const sh = 12;
+        const sw = sh * (seal.width / seal.height);
+        raw("q " + sw.toFixed(2) + " 0 0 " + sh.toFixed(2) + " " + tx.toFixed(2) + " " +
+          (bottom + h - 16).toFixed(2) + " cm /Im2 Do Q");
+      } else {
+        putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
+      }
       putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
       putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
     };
@@ -779,7 +821,7 @@
     /* ---- assemble: objects are emitted in number order --------------------
        1 catalog, 2 pages, 3 Helvetica, 4 Helvetica-Bold, 5 the flower image,
        then two objects per page (the page and its content stream) from 6 on. */
-    const FIRST_PAGE_OBJ = 6;
+    const FIRST_PAGE_OBJ = 7;
     const kids = [];
     for (let i = 0; i < pageCount; i += 1) kids.push((FIRST_PAGE_OBJ + i * 2) + " 0 R");
 
@@ -807,6 +849,17 @@
     } else {
       putObject(5, toBytes("5 0 obj << >> endobj\n"));
     }
+    /* The official "KYROlll 0001" wordmark graphic, embedded beside the flower
+       emblem in the LICENSOR approval stamp. Object 6 keeps the page numbering
+       stable whether or not the asset decodes. */
+    if (seal) {
+      putObject(6, toBytes("6 0 obj << /Type /XObject /Subtype /Image /Width " + seal.width + " /Height " + seal.height +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + seal.bytes.length + " >> stream\n"));
+      push(seal.bytes);
+      push(toBytes("\nendstream\nendobj\n"));
+    } else {
+      putObject(6, toBytes("6 0 obj << >> endobj\n"));
+    }
     /* Two base-14 faces carry the whole document — Helvetica (F1) and
        Helvetica-Bold (F2) — so nothing is embedded and no third font is
        needed (the signatures are straight, not script). */
@@ -815,7 +868,7 @@
       const contentObj = pageObj + 1;
       const stream = toBytes(content);
       putObject(pageObj, toBytes(pageObj + " 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PAGE_W + " " + PAGE_H + "]" +
-        " /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >>" +
+        " /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R /Im2 6 0 R >> >>" +
         " /Contents " + contentObj + " 0 R >> endobj\n"));
       putObject(contentObj, toBytes(contentObj + " 0 obj << /Length " + stream.length + " >> stream\n"));
       push(stream);
@@ -888,7 +941,7 @@
     return "KYROIII - LICENSE - " + beatLabel(beat) + (tag ? " (" + tag + ")" : "") + ".pdf";
   }
 
-  function buildDocument(beat, pack, serial, signature, flower) {
+  function buildDocument(beat, pack, serial, signature, flower, seal) {
     return buildPdf({
       title: beat.title,
       packageName: pack.name,
@@ -931,15 +984,16 @@
       includes: pack.includes || [],
       serial: serial,
       signature: normalizeSignature(signature),
-      flower: flower
+      flower: flower,
+      seal: seal
     });
   }
 
-  function saveBuilt(beat, pack, serial, signature, flower, downloads) {
+  function saveBuilt(beat, pack, serial, signature, flower, seal, downloads) {
     const key = cacheKey(beat, pack, serial, signature);
     let entry = cache.get(key);
     if (!entry) {
-      entry = { blob: buildDocument(beat, pack, serial, signature, flower), name: safeFileName(beat, serial) };
+      entry = { blob: buildDocument(beat, pack, serial, signature, flower, seal), name: safeFileName(beat, serial) };
       cache.set(key, entry);
     }
     try {
@@ -958,8 +1012,8 @@
     const key = cacheKey(beat, pack, sid, signature);
     const cached = cache.get(key);
     if (cached) return cached.blob;
-    const flower = await flowerJpeg();
-    const blob = buildDocument(beat, pack, sid, signature, flower);
+    const [flower, seal] = await Promise.all([flowerJpeg(), sealJpeg()]);
+    const blob = buildDocument(beat, pack, sid, signature, flower, seal);
     cache.set(key, { blob: blob, name: safeFileName(beat, sid) });
     return blob;
   }
@@ -981,7 +1035,7 @@
     // `await`, so the save still happens inside the click — which is what Safari
     // and iOS require to download a generated file instead of opening a viewer.
     if (flowerCache !== undefined) {
-      try { saveBuilt(beat, pack, sid, signature, flowerCache, downloads); }
+      try { saveBuilt(beat, pack, sid, signature, flowerCache, sealCache, downloads); }
       catch (err) {
         if (typeof console !== "undefined") console.error("KYROIII license PDF failed:", err);
         if (downloads && downloads.showToast) downloads.showToast("LICENSE UNAVAILABLE - TRY AGAIN");
@@ -989,8 +1043,8 @@
       return;
     }
     try {
-      const flower = await flowerJpeg();
-      saveBuilt(beat, pack, sid, signature, flower, downloads);
+      const [flower, seal] = await Promise.all([flowerJpeg(), sealJpeg()]);
+      saveBuilt(beat, pack, sid, signature, flower, seal, downloads);
     } catch (err) {
       /* The still image is the only fragile part and it already degrades to a
          text-only document, so a throw here is a real bug — surface it rather
