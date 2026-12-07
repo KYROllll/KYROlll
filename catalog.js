@@ -108,7 +108,8 @@
   // `Content-Disposition`. Point this at the deployed Worker (or leave it empty
   // to use the local `server.mjs` `/download-remote` route). A `?relay=<url>`
   // query parameter overrides it for a one-off test.
-  window.KYROlll_MEDIA_RELAY = window.KYROlll_MEDIA_RELAY || "";
+  window.KYROlll_MEDIA_RELAY = window.KYROlll_MEDIA_RELAY ||
+    "https://kyrolll-relay.matan-mamadov-5567.workers.dev";
 
   // A drop with an original hand-drawn cover declares it on the beat itself
   // (`coverArt: "assets/BEAT COVERR.PNG"`, or an image entry in its exclusive
