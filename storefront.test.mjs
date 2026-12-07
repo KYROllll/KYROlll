@@ -1344,6 +1344,69 @@ test('signing in the sheet unlocks the files in the same row, with no redirect',
   await context.close();
 });
 
+test('GREEN FLESH unlocks its files after SIGN & UNLOCK instead of locking out', async () => {
+  const { context, page, errors } = await openHome({ viewport: { width: 1440, height: 900 } });
+  await page.route('https://formspree.io/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: '{"ok":true}',
+  }));
+  await page.locator('#yx-grid [data-yx-beat="a4acc928-410a-4200-8463-13bd9258058d"]').click();
+  await page.waitForFunction(() => !document.querySelector('#yx-focus').hidden);
+  await page.locator('[data-yx-pack]').first().click();
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel');
+  await page.locator('#gate-email').fill('green-flesh@example.com');
+  await page.locator('[data-gate-submit]').click();
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--sign');
+
+  await page.locator('#sign-name').fill('Jordan Vega');
+  await page.evaluate(() => { const t = document.querySelector('.sign-terms'); t.scrollTop = t.scrollHeight; });
+  await page.evaluate(() => {
+    const canvas = document.querySelector('.sign-pad__canvas');
+    const rect = canvas.getBoundingClientRect();
+    const at = (fx, fy) => ({ clientX: rect.left + rect.width * fx, clientY: rect.top + rect.height * fy });
+    const fire = (type, fx, fy) => {
+      const p = at(fx, fy);
+      canvas.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true,
+        pointerId: 1, pointerType: 'mouse', isPrimary: true,
+        clientX: p.clientX, clientY: p.clientY, buttons: type === 'pointerup' ? 0 : 1,
+      }));
+    };
+    fire('pointerdown', 0.16, 0.5);
+    for (let i = 0; i <= 14; i += 1) fire('pointermove', 0.16 + i * 0.045, 0.5 + Math.sin(i / 2) * 0.2);
+    fire('pointerup', 0.16 + 14 * 0.045, 0.5 + Math.sin(7) * 0.2);
+  });
+  await page.evaluate(() => { const t = document.querySelector('.sign-terms'); t.scrollTop = t.scrollHeight; });
+  await page.waitForFunction(() => {
+    const submit = document.querySelector('[data-sign-submit]');
+    return submit && !submit.disabled;
+  }, null, { timeout: 15000 });
+  const before = page.url();
+  await page.locator('[data-sign-submit]').click();
+
+  /* The released beat hands over its files in the same row: it must never be
+     refused as a claim by another buyer. */
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--files', { timeout: 15000 });
+  const unlocked = await page.evaluate(() => ({
+    files: document.querySelectorAll('[data-gate-file]').length,
+    pdf: document.querySelectorAll('[data-gate-license]').length,
+    serial: (document.querySelector('.gate-serial__id') || {}).textContent || '',
+    sheetOpen: !document.querySelector('#yx-focus').hidden,
+    lockBadges: document.querySelectorAll('.yx-stamp, .exclusive-badge, [data-exclusive-lock]').length,
+  }));
+  assert.equal(page.url(), before, 'the released beat never bounces out of the flow');
+  assert.equal(unlocked.sheetOpen, true, 'the record stays focused after the signature');
+  assert(unlocked.files >= 1, 'the released beat hands over its files');
+  assert.equal(unlocked.pdf, 1, 'the license download is offered');
+  assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the serial is minted for the released beat');
+  assert.equal(unlocked.lockBadges, 0, 'the released beat is never painted as claimed or owned');
+  const claims = await page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('kyrolll_exclusive_claims') || '{}'); } catch (err) { return {}; }
+  });
+  assert.equal((claims.claims || {})['a4acc928-410a-4200-8463-13bd9258058d'], undefined, 'no claim is recorded for the released beat');
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
 test('a claimed record keeps its cover vivid and wears the locked stamp', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();

@@ -250,8 +250,10 @@ test("GREEN FLESH is permanently released and can never be painted as claimed", 
   assert.equal(helpers.exclusiveClaim("green-flesh"), null, "no claim is reported for the released beat");
   assert.equal(beat.exclusiveLocked, undefined, "the live catalog entry carries no lock");
   assert.equal(beat.exclusiveOwned, undefined, "the live catalog entry carries no owner");
-  assert.equal(helpers.lockExclusive("green-flesh"), false, "the released beat refuses a new claim");
+  assert.equal(helpers.lockExclusive("green-flesh"), true, "the claim step succeeds so the gate can hand over its files");
   assert.equal(helpers.isExclusiveLocked("green-flesh"), false, "and it stays unclaimed after the attempt");
+  assert.equal(helpers.isExclusiveOwned("green-flesh"), false, "and it is never marked owned");
+  assert.equal(helpers.exclusiveClaim("green-flesh"), null, "no claim record is written for the released beat");
   const saved = JSON.parse(storage.get("kyrolll_exclusive_claims"));
   assert.equal(saved.claims[greenFlesh], undefined, "the stale claim is purged from the cache");
   assert.equal(saved.outbox.length, 0, "a pending claim for the released beat is dropped");

@@ -981,7 +981,12 @@
   }
   function lockExclusive(beatId, meta) {
     const beat = window.KYROlll_HELPERS.beatById(beatId);
-    if (!beat || isForcedAvailable(beat.id) || beat.exclusiveLocked || exclusiveClaims.claims[beat.id]) return false;
+    if (!beat) return false;
+    /* A released beat is always available, so its exclusive tier still hands
+       over its files: report the claim as granted without recording one, which
+       keeps the gate moving while the beat never paints as claimed or owned. */
+    if (isForcedAvailable(beat.id)) return true;
+    if (beat.exclusiveLocked || exclusiveClaims.claims[beat.id]) return false;
     const ownerId = (meta && meta.ownerId) || exclusiveClaims.buyerId;
     const at = new Date(timeNow()).toISOString();
     const nonce = mintClaimNonce();
