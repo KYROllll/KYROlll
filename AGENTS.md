@@ -545,7 +545,13 @@ drops the spring and settles instantly.
 
 ## The archive home (`storefront.js`)
 
-The home route is the storefront, not a document below it. `index.html` renders a
+The archive is a view of the storefront, not a document below it. A bare landing
+(no query at all) opens the GREEN FLESH record directly through
+`?beat=green-flesh`, so the gate, WAV/stems hand-over and license PDF can be
+exercised from the store address itself; any explicit query is honoured exactly
+as written. The archive therefore has its own address, `?view=beats`, and every
+in-site archive link (the brand, `FREE BEATS`, the download/support return links)
+points there. `index.html` renders a
 Yeezy-minimal archive on a solid pitch-black field: a sticky category bar
 (`FREE BEATS` active; `ARTWORK` locked with a 2028 badge while its register is
 empty; `APPAREL` locked with a 2030 badge), one compact grid, and a focused
@@ -1602,10 +1608,11 @@ and the ntfy topic is public — so a rights sale made outside the browser shoul
 
 `index.html` pre-renders the active release's beat card so a direct beat link
 (`?beat=…`) paints without a flash; `script.js` replaces the grid contents right after
-parse. Home is the default state: the head only adds `beat-page` when the URL carries
-`?beat=`, and `html:not(.beat-page) #grid > .beat-detail` keeps that pre-rendered card
-hidden on the home route — so entering the store never flashes a beat page before the
-homepage hero. That rule is **`display: none`, not `visibility: hidden`**: a
+parse. A query-less landing is redirected in the head to `?beat=green-flesh`; otherwise
+the head adds `beat-page` only when the URL carries `?beat=`, and
+`html:not(.beat-page) #grid > .beat-detail` keeps that pre-rendered card hidden on the
+archive view (`?view=beats`) — so entering the archive never flashes a beat page. That
+rule is **`display: none`, not `visibility: hidden`**: a
 visually-hidden card is still laid out, so the browser fetched its cover (93KB, at
 `fetchpriority="high"`), its `assets/vinyl-classic.png` record background (266KB) and its
 label artwork (28KB) on every home visit — ~390KB, competing with the hero's own flower —

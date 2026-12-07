@@ -19,12 +19,23 @@
   <meta name="twitter:image" content="https://www.kyrolll.store/assets/kyrolll-social.jpg">
   <title>KYROlll — FREE TYPE BEATS, UNTAGGED MP3, WAV &amp; STEMS</title>
   <script>
-    // Home is the default landing state. Only a direct beat link (?beat=…)
-    // starts as a beat page, so the store never flashes a beat card before the
-    // archive. script.js re-syncs this class on every navigation.
-    if (new URLSearchParams(location.search).has("beat")) {
-      document.documentElement.classList.add("beat-page");
-    }
+    // A bare landing opens the GREEN FLESH record directly, so the exclusive
+    // gate, the WAV/stems hand-over and the license PDF can be exercised from
+    // the store address itself. Any explicit query (?beat=, ?focus=, ?view=,
+    // ?now= …) is honoured exactly as written, and the archive stays one link
+    // away at ?view=beats. script.js re-syncs the beat-page class on navigation.
+    (function () {
+      const search = location.search;
+      if (!search || search === "?") {
+        const target = new URL(location.href);
+        target.search = "?beat=green-flesh";
+        location.replace(target);
+        return;
+      }
+      if (new URLSearchParams(search).has("beat")) {
+        document.documentElement.classList.add("beat-page");
+      }
+    })();
     document.documentElement.classList.add("js");
   </script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=1">
@@ -36,9 +47,9 @@
   <div class="viewport">
 
     <header class="site-header">
-      <a class="site-brand" href="index.html" aria-label="KYROlll home">KYROlll</a>
+      <a class="site-brand" href="index.html?view=beats" aria-label="KYROlll archive">KYROlll</a>
       <nav class="site-nav" aria-label="Store categories">
-        <a class="site-nav__link is-active" href="index.html" data-yx-view="beats" aria-current="page">FREE BEATS</a>
+        <a class="site-nav__link is-active" href="index.html?view=beats" data-yx-view="beats" aria-current="page">FREE BEATS</a>
         <a class="site-nav__link" href="index.html?view=tools" data-yx-view="tools">TOOLS</a>
       </nav>
       <div class="site-header__end">
@@ -266,7 +277,7 @@
     <main>
       <div class="catalog-heading catalog-heading--empty" id="catalog-heading" hidden></div>
       <nav class="beat-navigation" id="beat-navigation" aria-label="Back to all beats">
-        <a href="index.html" id="all-beats-link" aria-label="Back to all beats"><span aria-hidden="true">←</span> ALL BEATS</a>
+        <a href="index.html?view=beats" id="all-beats-link" aria-label="Back to all beats"><span aria-hidden="true">←</span> ALL BEATS</a>
       </nav>
       <section class="grid grid--detail" id="grid" aria-label="Beat details">
         <article class="beat-detail" id="card-6c56eda2-df4a-45b0-b9b7-68f8efdbb1af">
