@@ -2,8 +2,8 @@
   "version": 2,
   "generation": "2026-12-07T15:11:50.000Z",
   "topic": "kyroiii-claims-6f2a9d4c8b1e7f30",
-  "updatedAt": "2026-12-07T15:11:50.539Z",
-  "cursor": 1796656310,
+  "updatedAt": "2026-12-08T00:49:23.859Z",
+  "cursor": 1796659050,
   "claims": {
     "squish": {
       "at": "2026-11-17T09:56:34.000Z",
@@ -40,6 +40,12 @@
       "ownerId": "buyer-9c18fa6682ebd7fe147c525c83c55fad",
       "msgId": "KMu3I59qZ3uG",
       "nonce": "claim-71245d23a85cfd81"
+    },
+    "a4acc928-410a-4200-8463-13bd9258058d": {
+      "at": "2026-12-07T15:57:30.000Z",
+      "ownerId": "buyer-14841e47d4529c695153baccc6d60406",
+      "msgId": "kGBFZKXL24oe",
+      "nonce": "claim-590176f16783d865"
     }
   }
 }
