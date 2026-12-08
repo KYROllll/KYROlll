@@ -917,6 +917,39 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.7 9.7 17.6 19.4 6.9"/></svg>';
   }
 
+  /* The owner's own shelf. A claimed beat is retired from the market, but the
+     buyer still owns what they purchased — the master, the stems and the signed
+     license — so an owned record reopens this same files shelf without a gate.
+     There is nothing left to sign: the claim itself already recorded the grant.
+     It is keyed on the register's anonymous buyer id, so only the browser that
+     holds the claim sees the shelf; everyone else still gets the archive badge. */
+  function openOwnedFiles(beatId, packageId, opts) {
+    const catalog = helpers();
+    const beat = catalog && catalog.beatById(beatId);
+    const pack = catalog && catalog.packageById(packageId);
+    if (!beat || !pack) return null;
+    if (!(catalog.isExclusiveOwned && catalog.isExclusiveOwned(beat.id))) {
+      showToast("OWNED RECORD NOT FOUND IN THIS BROWSER");
+      return null;
+    }
+    closeGate();
+    const host = resolveGateHost(opts && opts.host);
+    const panel = document.createElement("div");
+    panel.className = "gate-panel";
+    panel.setAttribute("data-gate-panel", "");
+    panel.innerHTML = '<div class="gate-panel__card"></div>';
+    gate = { el: panel, host: host, inline: true };
+    document.documentElement.classList.add("gate-open");
+    document.dispatchEvent(new CustomEvent("kyrolll:gate-open", {
+      detail: { beatId: beat.id, packageId: pack.id, owned: true }
+    }));
+    if (host) expandHost(host, panel);
+    else (document.querySelector("main") || document.body).appendChild(panel);
+    const serial = makeLicenseSerial(beat);
+    showFilesStage(beat, pack, "", serial);
+    return serial;
+  }
+
   /* One single-line breadcrumb for the inline micro-flow: the whole path is
      always visible, the current step is white and the ones behind it are silver.
      It replaces the old stack of per-step paragraphs, so a stage gains one thin
@@ -1094,6 +1127,15 @@
     }
     wireGateDismiss(card);
     primeInlineLicense(beat, pack, serial);
+    /* Land the visitor on the unlocked files. A stage switch keeps the sheet's
+       scroll where the sign stage left it, so on a phone the shelf could open
+       below the fold and read as "nothing happened". This is the same gentle
+       arrive as the sign stage: `nearest` never moves a shelf already in view. */
+    window.setTimeout(() => {
+      const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      try { card.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" }); }
+      catch (err) { /* ignore */ }
+    }, 80);
     return card;
   }
 
@@ -2053,6 +2095,7 @@
     downloadUrl, start, goToDownload, openMenu, closeMenu, openGate, closeGate,
     deliverablesFor: deliverablesFor,
     proFileName: proFileName,
+    openOwnedFiles: openOwnedFiles,
     newsletterEndpoint, postAnalytics,
     downloadItem, showToast
   };

@@ -257,6 +257,12 @@
   }
 
   function renderFocus(beat, keepAudio) {
+    /* A rebuild replaces the package rows, so a gate open inside them could only
+       be orphaned. Close it first (a no-op when nothing is open): downloads.js
+       collapses the real panel, so `gate-open` and the DOM can never disagree. */
+    if (window.KYROlll_DOWNLOADS && window.KYROlll_DOWNLOADS.closeGate) {
+      window.KYROlll_DOWNLOADS.closeGate();
+    }
     const { name, type } = splitTitle(beat);
     const locked = isLocked(beat);
     const owned = locked && isOwned(beat);
@@ -285,9 +291,21 @@
     focusStatus.classList.toggle("is-locked", locked);
 
     if (locked) {
-      focusPacks.innerHTML = `<p class="yx-focus__closed">${owned
-        ? "THIS RECORD IS YOURS. THE FILES ARE IN YOUR DOWNLOAD HISTORY."
-        : "THE EXCLUSIVE RIGHTS TO THIS RECORD HAVE BEEN CLAIMED. NO FURTHER LEASES ARE ISSUED."}</p>`;
+      /* The buyer keeps what they bought: an owned record offers its own files
+         row, which reopens the same shelf without a gate. Everyone else sees
+         only the closed notice — the record is retired from the market. */
+      focusPacks.innerHTML = owned
+        ? `<p class="yx-focus__closed">THIS RECORD IS YOURS — THE EXCLUSIVE RIGHTS ARE RECORDED TO THIS BROWSER.</p>
+           <div class="yx-pack" data-yx-pack-row="owned">
+             <button class="yx-pack__btn" type="button" data-yx-owned-files aria-expanded="false" aria-controls="yx-owned-gate-${esc(beat.id)}">
+               <span class="yx-pack__name">YOUR FILES</span>
+               <span class="yx-pack__includes">MASTER · TRACKED STEMS · SIGNED LICENSE</span>
+               <span class="yx-pack__tag">OWNED / YOURS</span>
+               <span class="yx-pack__arrow" aria-hidden="true">↗</span>
+             </button>
+             <div class="yx-pack__gate" id="yx-owned-gate-${esc(beat.id)}" data-gate-host hidden></div>
+           </div>`
+        : `<p class="yx-focus__closed">THE EXCLUSIVE RIGHTS TO THIS RECORD HAVE BEEN CLAIMED. NO FURTHER LEASES ARE ISSUED.</p>`;
     } else if (pending) {
       focusPacks.innerHTML = '<p class="yx-focus__closed">THE PACKAGES OPEN THE MOMENT THIS RECORD LANDS.</p>';
     } else {
@@ -749,6 +767,13 @@
         else focusCount.textContent = countdown(state.beat);
       }
       if (due) {
+        /* A drop landing is not a reason to tear a live gate down: the sheet
+           and its signature pad are mid-flow, so the repaint waits for the
+           gate to close rather than rebuilding the record underneath it. */
+        if (document.documentElement.classList.contains("gate-open")) {
+          state.releaseTimeout = window.setTimeout(tick, 800);
+          return;
+        }
         state.releaseBusy = true;
         try {
           renderGrid();
@@ -840,6 +865,29 @@
       renderGrid();
       if (lockedNow) renderFocus(state.beat, true);
     }, 360);
+  });
+
+  /* The owned record's files row behaves like a package row: the shelf grows
+     inside the row itself, and a second tap closes it again. */
+  focusPacks.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-yx-owned-files]");
+    if (!button || !state.beat) return;
+    const row = button.closest("[data-yx-pack-row]");
+    if (!row || !window.KYROlll_DOWNLOADS || !window.KYROlll_DOWNLOADS.openOwnedFiles) return;
+    const open = row.classList.contains("is-selected");
+    if (open) {
+      window.KYROlll_DOWNLOADS.closeGate();
+      return;
+    }
+    focusPacks.querySelectorAll("[data-yx-pack-row]").forEach((other) => {
+      const selected = other === row;
+      other.classList.toggle("is-selected", selected);
+      const trigger = other.querySelector("[data-yx-pack], [data-yx-owned-files]");
+      if (trigger) trigger.setAttribute("aria-expanded", selected ? "true" : "false");
+    });
+    window.KYROlll_DOWNLOADS.openOwnedFiles(state.beat.id, "exclusive", {
+      host: row.querySelector("[data-gate-host]")
+    });
   });
 
   focus.querySelectorAll("[data-yx-close]").forEach((button) => {

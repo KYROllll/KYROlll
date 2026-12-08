@@ -64,6 +64,16 @@
      only counts together with the signature the REVIEW & SIGN stage handed
      forward (`?sign=` / `?sig=`): a bare `?t=` can never skip the signature step. */
   const granted = !!params.get("t") && !!(params.get("sign") || params.get("sig"));
+  /* The buyer's own claim is a grant that outlives the flow URL. The register's
+     anonymous buyer id says this browser signed for the exclusive license, so
+     the page treats it as the same entitlement a one-shot token carries: the
+     files stay reachable on a cold link, a reload or a visit next month, while
+     everyone else still sees the secured archive. */
+  const ownedHere = () => {
+    const h = helpers();
+    return !!(h && h.isExclusiveOwned && beat && h.isExclusiveOwned(beat.id));
+  };
+  const entitled = () => granted || (pack && pack.id === "exclusive" && ownedHere());
 
   /* A scheduled drop is closed until its clock lands (catalog.js owns the
      clock). A flow that just passed a gate holds a grant token, so it is already
@@ -460,7 +470,7 @@
     try {
       ensureFreeFormspreeEndpoint();
       if (!beat || !pack) { showError(); return; }
-      if (exclusiveLocked() && !(granted && pack.id === "exclusive")) { showExclusiveLocked(); return; }
+      if (exclusiveLocked() && !(entitled() && pack.id === "exclusive")) { showExclusiveLocked(); return; }
       if (releasePending() && !granted) { showLocked(); return; }
       /* The signature captured in the gate's sign step arrives in this flow's
          URL (`?sign=` / `?sig=`) and is adopted before anything is rendered, so
@@ -472,7 +482,7 @@
       // Without the grant token from a just-passed gate this is a cold entry
       // point, so the package's gate opens over the page — nothing about this
       // browser is consulted, because nothing about it is remembered.
-      if (d && pack.gate !== "instant" && !granted) {
+      if (d && pack.gate !== "instant" && !entitled()) {
         kickerEl.textContent = pack.name;
         titleEl.textContent = beat.title;
         subEl.textContent = "ONE QUICK STEP AND YOUR FILES UNLOCK.";
@@ -507,7 +517,14 @@
      exclusive page keeps its hand-off. */
   function refreshExclusiveState() {
     if (!beat || !exclusiveLocked()) return;
+    /* The buyer's own hand-off is never retired by the register echoing that
+       same claim back — the bus, the seed poll and the local write all announce
+       `kyrolll:exclusive-claims`, and flipping the buyer to SOLD OUT seconds
+       after they signed was the page contradicting its own purchase. A gate in
+       progress owns the page for the same reason. */
     if (granted && pack && pack.id === "exclusive") return;
+    if (ownedHere()) return;
+    if (document.documentElement.classList.contains("gate-open")) return;
     const d = downloads();
     if (d && d.closeGate) d.closeGate();
     showExclusiveLocked();

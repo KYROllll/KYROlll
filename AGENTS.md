@@ -951,6 +951,15 @@ payment gateway.
   signature badge (never a `.download-trigger`), and its specs read `// CLAIMED / SOLD OUT` (or
   `// OWNED / YOURS` for the buyer). The cover, the vinyl reveal and the player stay exactly as
   they are on an unclaimed beat; the claim only replaces the way the beat is acquired.
+  **The buyer never loses the files they bought.** An owned record's focused sheet carries one
+  extra row, `YOUR FILES` (`[data-yx-owned-files]`), which reopens the same inline files shelf
+  through `KYROlll_DOWNLOADS.openOwnedFiles()` — no gate, because the claim is already the
+  recorded grant. It is keyed on the register's anonymous `buyerId`, so another browser still
+  gets the closed notice and no row at all, and the API refuses with a toast. `download.html`
+  gives the owner the same hand-off on a cold link (`ownedHere()` is treated as the grant the
+  one-shot token carries), so a bookmark or a reload still lists the master, the stems and a
+  freshly issued license; `refreshExclusiveState()` returns early for the owner, so the claim
+  bus echoing their own claim can never flip the buyer's page to SOLD OUT.
   `start`/`openMenu` refuse it with a toast even when called directly; a cold `download.html`
   link to a claimed beat shows the secured archive view instead of the files or a gate.
   `isExclusiveLocked(beatId)` answers the register, `isExclusiveOwned(beatId)` answers the
@@ -1327,6 +1336,16 @@ Three rules hold that document together and are easy to break by accident:
   page) and by dropping the old 4.0 SUPPORT section into the footer. Nothing may be pushed up
   without reclaiming the same space: bigger flower, looser leading, a longer grant clause or a
   fourth clause puts the exclusive license onto a second page.
+  **The page is composed twice so it is never left half empty.** `composePage(perGap)` draws the
+  whole certificate; the first call runs at the authored cadence and reports `endY`, the second
+  adds a solved amount of air to every gap in the clause section (`spreadZone`), so the signature
+  band always closes the page just above the footer instead of leaving a wide dead black band
+  under it. The per-gap growth is capped at 2.6 pt and a reflow that would cost the single page
+  is discarded (the first pass is kept). Wrapping never depends on the vertical cadence, so both
+  passes break every line identically. The LICENSOR stamp's left compartment holds the 3D flower
+  and, right beside it, the official `KYROlll 0001` graphic (`/Im2`), while the right compartment
+  is type only — the vector `KYROlll 0001` line is always drawn there, so the plate keeps its
+  wordmark when the graphic fails to decode, and no glyph is ever painted over the image.
 
 Letter-spacing uses the text-space `Tc` operator, so each run stays one string and the PDF
 remains searchable and copyable. Base-14 Helvetica with real AFM metrics (`measure`,

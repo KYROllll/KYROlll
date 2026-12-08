@@ -451,8 +451,20 @@
       return false;
     };
 
-    /* Flow primitives, all expressed as a moving baseline. */
-    const gap = (amount) => { y -= amount; };
+    /* Flow primitives, all expressed as a moving baseline. The clause section
+       is composed twice (measure, then draw), so a solved amount of extra air
+       is added per gap there; everywhere else the cadence is fixed. */
+    let spread = 0;        // extra points added to every clause-section gap
+    let spreadZone = false;
+    let spreadGaps = 0;    // how many gaps the clause section made
+    const gap = (amount) => {
+      if (spreadZone) {
+        spreadGaps += 1;
+        y -= amount + spread;
+        return;
+      }
+      y -= amount;
+    };
     /* A clause heading, optionally answered on its own baseline by a value at
        the right edge of the column — clause 2.0 prints the mandatory credit
        there, so the producer's name sits beside the clause that requires it
@@ -581,26 +593,30 @@
         hline(c[0], c[0] + t * c[2], c[1], FRAME, 1);
         vline(c[0], c[1], c[1] + t * c[3], FRAME, 1);
       });
-      /* Left compartment: the flower, centred with padding on every side. */
-      const leftW = 56;
+      /* Left compartment: the two marks sit together — the 3D flower, then the
+         official "KYROlll 0001" wordmark graphic right beside it. The wide
+         compartment gives each mark its own air, so neither is crowded and the
+         graphic can never be painted under type. */
+      const leftW = 108;
       const divX = x + leftW;
       vline(divX, bottom + inset, bottom + h - inset, SEAL_SILVER, 0.5);
       if (flower) {
         const fw = SEAL_FLOWER;
         raw("q " + fw.toFixed(2) + " 0 0 " + fw.toFixed(2) + " " +
-          (x + leftW / 2 - fw / 2).toFixed(2) + " " + (bottom + h / 2 - fw / 2).toFixed(2) + " cm /Im1 Do Q");
+          (x + 28 - fw / 2).toFixed(2) + " " + (bottom + h / 2 - fw / 2).toFixed(2) + " cm /Im1 Do Q");
       }
-      /* Right compartment: perfectly left-aligned, tracked-out type — the wordmark
-         on the strong white line, the seal legend in silver beneath it, and the
-         authority line closing the plate. */
-      const tx = divX + 10;
       if (seal) {
         const sh = 12;
         const sw = sh * (seal.width / seal.height);
-        raw("q " + sw.toFixed(2) + " 0 0 " + sh.toFixed(2) + " " + tx.toFixed(2) + " " +
-          (bottom + h - 16).toFixed(2) + " cm /Im2 Do Q");
+        raw("q " + sw.toFixed(2) + " 0 0 " + sh.toFixed(2) + " " + (x + 50).toFixed(2) + " " +
+          (bottom + h / 2 - sh / 2).toFixed(2) + " cm /Im2 Do Q");
       }
-      /* Always embed KYROlll 0001 wordmark text in the right compartment, alongside the seal image. */
+      /* Right compartment: perfectly left-aligned, tracked-out type only — the
+         wordmark with its issue number on the strong white line, the seal legend
+         in silver beneath it, and the authority line closing the plate. The
+         "KYROlll 0001" line is always drawn, so the plate still carries its
+         wordmark if the graphic fails to decode. */
+      const tx = divX + 10;
       putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
       putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
       putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
@@ -615,125 +631,140 @@
 
     /* ------------------------------------------------------- page one */
 
-    startPage();
+    /* The certificate is composed twice. The first pass draws with the authored
+       cadence and reports where the flow ended; the second pass adds a solved
+       amount of air to every gap in the clause section, so the signature band
+       closes the page just above the footer instead of leaving a wide dead
+       band of black under it. Wrapping never depends on the vertical cadence,
+       so both passes break every line identically — only the spacing moves. */
+    function composePage(perGap) {
+      pages.length = 0;
+      current = null;
+      spread = perGap;
+      spreadZone = false;
+      spreadGaps = 0;
+      startPage();
 
-    /* Masthead — the centered hero: the mark, the wordmark, the programme name,
+      /* Masthead — the centered hero: the mark, the wordmark, the programme name,
        then the divider the title hangs under. */
-    putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
-    putCenter(MID, MARK_TOP - MARK - 40, "100% EXCLUSIVE OWNERSHIP - ARCHIVE GRANT", "F1", 7.5, MUTED, 1.9);
-    rule(MARK_TOP - MARK - 54, FRAME, 0.9);
-    putCenter(MID, MARK_TOP - MARK - 79, "CERTIFICATE OF EXCLUSIVE OWNERSHIP", "F2", 19, WHITE, 0.9);
-    putCenter(MID, MARK_TOP - MARK - 95, "EXCLUSIVE - WORLDWIDE - PERPETUAL - ROYALTY-FREE", "F1", 7.5, MUTED, 1.5);
+      putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
+      putCenter(MID, MARK_TOP - MARK - 40, "100% EXCLUSIVE OWNERSHIP - ARCHIVE GRANT", "F1", 7.5, MUTED, 1.9);
+      rule(MARK_TOP - MARK - 54, FRAME, 0.9);
+      putCenter(MID, MARK_TOP - MARK - 79, "CERTIFICATE OF EXCLUSIVE OWNERSHIP", "F2", 19, WHITE, 0.9);
+      putCenter(MID, MARK_TOP - MARK - 95, "EXCLUSIVE - WORLDWIDE - PERPETUAL - ROYALTY-FREE", "F1", 7.5, MUTED, 1.5);
 
-    /* Serial block — the hero of the document. */
-    const boxTop = MARK_TOP - MARK - 109;
-    const boxH = 46;
-    box(COL_X, boxTop - boxH, COL_W, boxH, FRAME, 1);
-    putTracked(COL_X + 14, boxTop - 13, "LICENSE ID", "F1", 7, MUTED, 1.4);
-    putExact(COL_X + 14, boxTop - 33, data.serial, "F2", 15, WHITE, 0.9);
-    putRight(COL_X + COL_W - 14, boxTop - 13, "ISSUED", "F1", 7, MUTED, 1.4);
-    putRight(COL_X + COL_W - 14, boxTop - 33, data.issued, "F2", 11, WHITE, 0);
-    /* 30: the streaming-credit clause below is paid for here, so the artwork
+      /* Serial block — the hero of the document. */
+      const boxTop = MARK_TOP - MARK - 109;
+      const boxH = 46;
+      box(COL_X, boxTop - boxH, COL_W, boxH, FRAME, 1);
+      putTracked(COL_X + 14, boxTop - 13, "LICENSE ID", "F1", 7, MUTED, 1.4);
+      putExact(COL_X + 14, boxTop - 33, data.serial, "F2", 15, WHITE, 0.9);
+      putRight(COL_X + COL_W - 14, boxTop - 13, "ISSUED", "F1", 7, MUTED, 1.4);
+      putRight(COL_X + COL_W - 14, boxTop - 33, data.issued, "F2", 11, WHITE, 0);
+      /* 30: the streaming-credit clause below is paid for here, so the artwork
        drop's four clauses still land above the signature band on one page. Do
        not widen this gap without reclaiming the same space. */
-    y = boxTop - boxH - 30;
+      y = boxTop - boxH - 30;
 
-    gridRow([
+      gridRow([
       { label: "BEAT", value: data.title },
       { label: "PACKAGE", value: data.packageName },
       { label: "BPM / KEY", value: data.bpm + " BPM  -  " + data.key },
       { label: "TERRITORY", value: "WORLDWIDE" }
-    ], [1.7, 1.25, 0.85, 0.85]);
+      ], [1.7, 1.25, 0.85, 0.85]);
 
-    /* A sample-based drop carries its source record as its own metadata line,
+      /* A sample-based drop carries its source record as its own metadata line,
        separate from the producer credit. Only drops with a sample print it, so
        every other certificate keeps its original one-row layout. */
-    if (data.sample) {
+      if (data.sample) {
       putTracked(COL_X, y, "SAMPLE CREDIT", "F1", 7, MUTED, 1.4);
       put(COL_X + 78, y, toAscii(data.sample), "F2", 9, WHITE, 0.2);
       gap(14);
-    }
+      }
 
-    /* ------------------------------------------------------- clauses */
+      /* ------------------------------------------------------- clauses */
 
-    heading("1.0    GRANT OF FULL EXCLUSIVE OWNERSHIP");
-    paragraph("FIRST COME, FIRST SERVED: 100% EXCLUSIVE FULL OWNERSHIP. Once claimed, no one else " +
+      spreadZone = true;
+      heading("1.0    GRANT OF FULL EXCLUSIVE OWNERSHIP");
+      paragraph("FIRST COME, FIRST SERVED: 100% EXCLUSIVE FULL OWNERSHIP. Once claimed, no one else " +
       "may use, license or claim it. Unlimited COMMERCIAL + NON-COMMERCIAL use - streaming, " +
       "distribution, sync, live and monetization - ZERO ROYALTIES to the licensor.");
 
-    /* The credit is the subject of the clause, so it prints on the clause's own
+      /* The credit is the subject of the clause, so it prints on the clause's own
        heading line, right-aligned — `2.0 MANDATORY PRODUCER CREDIT` on the
        left, `KYROlll` (or the collaboration credit) on the right. That keeps
        the name beside the rule that requires it, reclaims the line it used to
        occupy below, and keeps the single-page artwork license on one page. */
-    heading("2.0    MANDATORY PRODUCER CREDIT", data.credit || "KYROlll");
-    /* The wordmark's three trailing ells are the brand, not capital I's. This
+      heading("2.0    MANDATORY PRODUCER CREDIT", data.credit || "KYROlll");
+      /* The wordmark's three trailing ells are the brand, not capital I's. This
        note is set with `putExact` so the lowercase sample (`lll`) actually
        prints lowercase — the one place besides the wordmark, serial and credit
        where the authored case is load-bearing. */
-    putExact(COL_X + 12, y, "SPELLING NOTE: KYROlll IS SPELLED WITH THREE LOWERCASE L (lll), NOT THREE UPPERCASE I (III).",
+      putExact(COL_X + 12, y, "SPELLING NOTE: KYROlll IS SPELLED WITH THREE LOWERCASE L (lll), NOT THREE UPPERCASE I (III).",
       "F1", 6.5, MUTED, 0.6);
-    gap(10);
-    /* Streaming platforms surface a producer in the track/release credits rather
+      gap(10);
+      /* Streaming platforms surface a producer in the track/release credits rather
        than in the title, so the credit is described that way. A collaboration or
        a sample-based drop names its contributor; an original beat states that the
        producer credit is the only attribution required. No absolute legal claim
        is made about how a platform renders the credit. */
-    const creditNote = data.hasLoopCredit
+      const creditNote = data.hasLoopCredit
       ? "Carry this credit in the track and release credits on every platform, including Spotify and Apple Music; a title format is not required. Credit the loop contributor(s) above alongside the producer on every release. This is a condition of this grant."
       : data.hasSample
         ? "Carry this credit in the track and release credits on every platform, including Spotify and Apple Music; a title format is not required. Also credit the source record named in SAMPLE CREDIT in the release metadata. This is a condition of this grant."
         : "Carry this credit in the track and release credits on every platform, including Spotify and Apple Music; a title format is not required. The beat is original to the producer, so this is the only attribution required. This is a condition of this grant.";
-    paragraph(creditNote, 9, 12);
+      paragraph(creditNote, 9, 12);
 
-    heading("3.0    WHAT THIS PACKAGE INCLUDES");
-    /* The artwork drop lists its files on four compact lines instead of six, so
+      heading("3.0    WHAT THIS PACKAGE INCLUDES");
+      /* The artwork drop lists its files on four compact lines instead of six, so
        the extra cover clause still lands above the signature band on page one. */
-    const includes = data.hasCoverArt
+      const includes = data.hasCoverArt
       ? ["UNTAGGED MP3 + HIGH-QUALITY WAV + TRACKED STEMS",
         "100% EXCLUSIVE OWNERSHIP - FULL RIGHTS + MANDATORY CREDIT / ZERO ROYALTIES",
         "ORIGINAL HAND-DRAWN COVER ART FILE + COVER ART LICENSE"]
       : (data.includes || []);
-    includes.forEach(bullet);
+      includes.forEach(bullet);
 
-    /* Drops that ship an original drawing add one compact clause carrying both
+      /* Drops that ship an original drawing add one compact clause carrying both
        halves: the exclusive cover-art usage license and the artist's retained IP.
        It is deliberately one paragraph so the painting drop still fits a single
        page. The audio grant above is unchanged. */
-    if (data.hasCoverArt) {
+      if (data.hasCoverArt) {
       heading("4.0    COVER ART LICENSE + ARTIST IP RETAINED");
       paragraph("The artwork file is licensed EXCLUSIVELY as the OFFICIAL RELEASE COVER on " +
         "Spotify, Apple Music, YouTube and other digital streaming platforms, and for that " +
         "release's promotion. The licensor retains 100% ownership, copyright and all intellectual " +
         "property rights in the original artwork for exhibitions, prints, art books and " +
         "merchandise.");
-    }
+      }
 
-    /* --------------------------------------------------- signatures */
-    /* Two clean, straight, pre-filled signature blocks close the contract: the
+      spreadZone = false;
+
+      /* --------------------------------------------------- signatures */
+      /* Two clean, straight, pre-filled signature blocks close the contract: the
        licensee, stamped with the signature captured in the gate's review-and-sign
        step (falling back to the address submitted there), and the licensor
        KYROIII, closed by its official approval stamp. The licensee name is set
        upright — no script face — on its own white rule under a micro-label, so
        the block reads as a signed instrument rather than a blank to fill in. */
-    ensure(SIG_LEAD + 66 + 4);
-    /* The lead-in gap opens the band the approval stamp sits in, so the plate
+      ensure(SIG_LEAD + 66 + 4);
+      /* The lead-in gap opens the band the approval stamp sits in, so the plate
        stands cleanly above the Licensor's signature line without crowding the
        last clause. `ensure` above is the one-page guard: if the clauses have
        taken too much room the block starts a fresh page instead of colliding
        with the footer. */
-    gap(SIG_LEAD);
-    const sigTop = y;
-    const sigW = (COL_W - 40) / 2;
-    const sigX2 = COL_X + sigW + 40;
-    /* Long addresses must not run into the neighbouring column: step the name
+      gap(SIG_LEAD);
+      const sigTop = y;
+      const sigW = (COL_W - 40) / 2;
+      const sigX2 = COL_X + sigW + 40;
+      /* Long addresses must not run into the neighbouring column: step the name
        down in half-points until it fits its own rule. */
-    const fitSize = (value, size, maxWidth) => {
+      const fitSize = (value, size, maxWidth) => {
       let s = size;
       while (s > 6.5 && measure(toAscii(value), "F2", s) > maxWidth) s -= 0.5;
       return s;
-    };
-    const signatureBlock = (x, name, label, micro, strokes, pad) => {
+      };
+      const signatureBlock = (x, name, label, micro, strokes, pad) => {
       hline(x, x + sigW, sigTop - 42, FRAME, 0.9);
       if (strokes) {
         drawSignature(strokes, pad, x + 2, sigTop - 40, sigW - 4, 30);
@@ -742,26 +773,47 @@
       }
       putTracked(x, sigTop - 55, label, "F1", 7, MUTED, 1.2);
       putMicro(x, sigTop - 66, micro, sigW - 4);
-    };
-    const licenseeName = sig.name || "-";
-    /* The micro line under the LICENSEE rule records who this issuance went to:
+      };
+      const licenseeName = sig.name || "-";
+      /* The micro line under the LICENSEE rule records who this issuance went to:
        the FULL name that signed it — carried even when the signature is a drawing,
        so a hand-signed license is still attributed — alongside the date and the
        address the flow submitted at the gate. */
-    const signedLine = "SIGNED " + data.issued +
+      const signedLine = "SIGNED " + data.issued +
       (sig.name ? " - " + sig.name : "") +
       (sig.email ? " - " + sig.email : "");
-    /* Nothing is drawn behind the LICENSEE signature any more: the customer signs
+      /* Nothing is drawn behind the LICENSEE signature any more: the customer signs
        on a clean field, never over the brand's flower. */
-    signatureBlock(COL_X, licenseeName, "LICENSEE SIGNATURE", signedLine, sig.strokes, sig.pad);
-    /* The LICENSOR column carries the official approval stamp — the 3D flower
+      signatureBlock(COL_X, licenseeName, "LICENSEE SIGNATURE", signedLine, sig.strokes, sig.pad);
+      /* The LICENSOR column carries the official approval stamp — the 3D flower
        inside a precision architectural brand plate — aligned with the column and
        sitting cleanly above its signature line, in place of a plain name. */
-    hline(sigX2, sigX2 + sigW, sigTop - 42, FRAME, 0.9);
-    licensorStamp(sigX2, sigTop - 42 + 10, sigW, SEAL_PLATE_H);
-    putExact(sigX2, sigTop - 55, "LICENSOR (KYROlll)", "F1", 7, MUTED, 1.2);
-    putExact(sigX2, sigTop - 66, "AUTHORIZED SIGNATORY - KYROlll", "F1", 6.5, MUTED, 0.9);
-    gap(84);
+      hline(sigX2, sigX2 + sigW, sigTop - 42, FRAME, 0.9);
+      licensorStamp(sigX2, sigTop - 42 + 10, sigW, SEAL_PLATE_H);
+      putExact(sigX2, sigTop - 55, "LICENSOR (KYROlll)", "F1", 7, MUTED, 1.2);
+      putExact(sigX2, sigTop - 66, "AUTHORIZED SIGNATORY - KYROlll", "F1", 6.5, MUTED, 0.9);
+      gap(84);
+      const endY = y;
+      if (current !== null) { pages.push(current); current = null; }
+      return { endY: endY, gaps: spreadGaps, count: pages.length };
+    }
+
+    /* Measure, then fill: the slack between the measured flow and the footer
+       floor becomes additional leading in the clauses. The per-gap growth is
+       capped so a short grant never turns into a sparse poster, and a reflow
+       that would cost the single contract page is discarded. */
+    let body = composePage(0);
+    if (body.count === 1) {
+      const slack = body.endY - FOOT_Y;
+      if (slack > 8 && body.gaps > 0) {
+        const per = Math.min(2.6, (slack - 8) / body.gaps);
+        if (per > 0.05) {
+          const filled = composePage(per);
+          if (filled.count === 1) body = filled;
+          else composePage(0);
+        }
+      }
+    }
 
     /* ------------------------------------------------ document footer */
     /* Close the last page first: `startPage` only pushes when a new one begins,
