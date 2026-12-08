@@ -1200,14 +1200,22 @@ try {
   assert.equal(pdfText.includes('/GS1'), false, 'no LICENSEE watermark graphics state remains');
   const stampFlower = pdfText.match(/q 28\.00 0 0 28\.00 ([\d.]+) ([\d.]+) cm \/Im1 Do Q/);
   assert(stampFlower && Number(stampFlower[1]) > 300, 'the flower approval stamp sits in the LICENSOR (right) column');
-  // The seal carries its wordmark and nothing underneath it: the old legend
-  // lines were removed, so `KYROlll 0001` stands alone on the plate.
-  assert(pdfText.includes('KYROlll 0001'), 'the approval stamp carries its issue wordmark');
+  // The seal is one clean lockup: the wordmark graphic sits tight beside the
+  // flower emblem, and no duplicate vector `KYROlll 0001` text block is printed
+  // on the plate (the graphic itself carries the wordmark).
+  assert.equal(pdfText.includes('KYROlll 0001'), false,
+    'the seal carries the wordmark graphic alone, with no duplicate text block');
   assert.equal(pdfText.includes('OFFICIAL VERIFIED SEAL'), false, 'no seal legend line sits under the wordmark');
   assert.equal(pdfText.includes('AUTHORIZED LICENSOR'), false, 'no authority line sits under the wordmark');
   // The official wordmark graphic is used where the vector wordmark used to
   // stand: once beside the flower in the seal, once under the masthead flower.
-  assert.equal((pdfText.match(/\/Im2 Do/g) || []).length, 2, 'the wordmark graphic is drawn in the seal and the masthead');
+  const wordmarkDraws = [...pdfText.matchAll(/q ([\d.]+) 0 0 ([\d.]+) ([\d.]+) ([\d.]+) cm \/Im2 Do Q/g)];
+  assert.equal(wordmarkDraws.length, 2, 'the wordmark graphic is drawn in the seal and the masthead');
+  const stampWord = wordmarkDraws[wordmarkDraws.length - 1];
+  assert(Number(stampWord[3]) > 300, 'the wordmark graphic sits in the LICENSOR (right) column');
+  const flowerInkRight = Number(stampFlower[1]) + 28 * 0.802;
+  assert(Number(stampWord[3]) - flowerInkRight < 4,
+    'the wordmark ink sits tight against the flower emblem, not across a wide gap');
   assert(pdfText.includes('PAGE 1 OF 1'), 'document-control footer, one page for every package');
   // The brand wordmark, the license serial (both `KYROlll`) and the producer
   // credit keep their authored case; every other string is uppercase.

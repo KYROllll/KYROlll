@@ -19,9 +19,9 @@
  * stamp: the 3D flower mark — the same `/DCTDecode` image that leads the masthead
  * — set inside a razor-sharp architectural brand plate. A crisp white outer
  * hairline and a silver inner hairline (with the master frame's white corner
- * ticks) open the box; a silver divider splits a left compartment holding the
- * flower and the official `KYROlll 0001` wordmark graphic from a right
- * compartment carrying `KYROlll 0001` alone, centred on the plate.
+ * ticks) open the box; the flower and the official `KYROlll 0001` wordmark
+ * graphic then sit tight together as one centred lockup, with no duplicate
+ * vector wordmark or extra legend on the plate.
  * Nothing is drawn behind the LICENSEE signature any more: the customer signs on
  * a clean field, never over the brand mark, and the full name that signed rides
  * in the LICENSEE metadata micro-line even when a hand-drawn mark is used.
@@ -212,23 +212,46 @@
           ctx.fillStyle = "#0b0b0b";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(image, 0, 0);
+          let ink = { x0: 0, y0: 0, x1: 1, y1: 1 };
           /* Flatten the mark onto the field: any near-black background pixel is
              snapped to the page's own #0B0B0B so the flat logo floats instead of
              carrying a shaded square behind it. */
           try {
             const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const px = data.data;
+            let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
             for (let i = 0; i < px.length; i += 4) {
               const lum = (px[i] + px[i + 1] + px[i + 2]) / 3;
-              if (lum < 40) { px[i] = 11; px[i + 1] = 11; px[i + 2] = 11; }
+              if (lum < 40) {
+                px[i] = 11; px[i + 1] = 11; px[i + 2] = 11;
+              } else if (lum > 70) {
+                const p = i / 4;
+                const x = p % canvas.width;
+                const yy = (p - x) / canvas.width;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (yy < minY) minY = yy;
+                if (yy > maxY) maxY = yy;
+              }
             }
             ctx.putImageData(data, 0, 0);
+            /* The ink box (normalised) lets the stamp centre the flower and
+               the wordmark as one lockup without the still's own black margin
+               counting as part of the mark. */
+            if (maxX >= minX && maxY >= minY) {
+              ink = {
+                x0: minX / canvas.width,
+                y0: minY / canvas.height,
+                x1: (maxX + 1) / canvas.width,
+                y1: (maxY + 1) / canvas.height
+              };
+            }
           } catch (err) { /* leave as drawn if the canvas is tainted */ }
           const base64 = canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
           const binary = atob(base64);
           const bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-          flowerCache = { bytes: bytes, width: canvas.width, height: canvas.height };
+          flowerCache = { bytes: bytes, width: canvas.width, height: canvas.height, ink: ink };
           resolve(flowerCache);
         } catch (err) { flowerCache = null; resolve(null); }
       };
@@ -250,7 +273,7 @@
       image.crossOrigin = "anonymous";
       image.onload = () => {
         try {
-          const canvas = document.createElement("canvas");
+          let canvas = document.createElement("canvas");
           canvas.width = image.naturalWidth;
           canvas.height = image.naturalHeight;
           const ctx = canvas.getContext("2d");
@@ -260,15 +283,39 @@
           /* Key the plate's own near-black field to the page's #0B0B0B, so the
              graphic can be drawn anywhere on the certificate (the stamp and
              the masthead) without its bounding box showing as a slightly
-             different black rectangle. */
+             different black rectangle. The ink's bounding box is tracked at the
+             same time and the plate cropped to it, so the artwork carries no
+             black padding: in the seal it can sit right against the flower
+             emblem, and the masthead draws it at its true ink size. */
           try {
             const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const data = px.data;
+            let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
             for (let i = 0; i < data.length; i += 4) {
               const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
-              if (lum < 40) { data[i] = 11; data[i + 1] = 11; data[i + 2] = 11; }
+              if (lum < 40) {
+                data[i] = 11; data[i + 1] = 11; data[i + 2] = 11;
+              } else if (lum > 48) {
+                const p = i / 4;
+                const x = p % canvas.width;
+                const yy = (p - x) / canvas.width;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (yy < minY) minY = yy;
+                if (yy > maxY) maxY = yy;
+              }
             }
             ctx.putImageData(px, 0, 0);
+            if (maxX >= minX && maxY >= minY) {
+              const cropped = document.createElement("canvas");
+              cropped.width = maxX - minX + 1;
+              cropped.height = maxY - minY + 1;
+              cropped.getContext("2d").drawImage(
+                canvas, minX, minY, cropped.width, cropped.height,
+                0, 0, cropped.width, cropped.height
+              );
+              canvas = cropped;
+            }
           } catch (err) { /* leave as drawn if the canvas is tainted */ }
           const base64 = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
           const binary = atob(base64);
@@ -583,12 +630,13 @@
     /* The LICENSOR approval stamp: a precision architectural brand plate, aligned
        with the LICENSOR (KYROIII) column above its signature line. A crisp white
        outer hairline and a silver inner hairline — carrying the same white corner
-       ticks the master frame wears — open the box; a silver divider splits a left
-       compartment that holds the 3D flower mark (centred with generous padding, so
-       nothing touches its petals) from a right compartment of left-aligned,
-       tracked-out ALL-CAPS type on clean vertical rhythm, so no line collides with
-       the frame or with another line. It is real vector ink plus the masthead's
-       own embedded image, so it costs the file nothing extra and carries no hue. */
+       ticks the master frame wears — open the box; the 3D flower mark and the
+       official `KYROlll 0001` wordmark graphic then read as one tight lockup,
+       centred on the plate with the wordmark's ink a couple of points from the
+       flower's petals. The graphic is cropped to its ink at load, so its black
+       margin never pads the gap, and no duplicate vector wordmark is printed on
+       the plate. It is real vector ink plus the masthead's own embedded image, so
+       it costs the file nothing extra and carries no hue. */
     const licensorStamp = (x, bottom, w, h) => {
       const inset = 2.5;
       box(x, bottom, w, h, FRAME, 1);
@@ -604,31 +652,32 @@
         hline(c[0], c[0] + t * c[2], c[1], FRAME, 1);
         vline(c[0], c[1], c[1] + t * c[3], FRAME, 1);
       });
-      /* Left compartment: the two marks sit together — the 3D flower, then the
-         official "KYROlll 0001" wordmark graphic right beside it. The wide
-         compartment gives each mark its own air, so neither is crowded and the
-         graphic can never be painted under type. */
-      const leftW = 108;
-      const divX = x + leftW;
-      vline(divX, bottom + inset, bottom + h - inset, SEAL_SILVER, 0.5);
+      /* One lockup: the flower, then the official wordmark graphic tight beside
+         it. The flower's own still carries a black margin, so its ink box (read
+         off the image) is what gets centred; the seal graphic is already cropped
+         to its ink, so the gap is exactly the two points set here. */
+      const fw = SEAL_FLOWER;
+      const fInk = flower ? fw * (flower.ink ? flower.ink.x1 - flower.ink.x0 : 1) : 0;
+      const gap = flower ? 2.4 : 0;
+      const sealH = 12;
+      const sealW = seal ? sealH * (seal.width / seal.height) : 0;
+      const fallbackW = seal ? 0 : trackedWidthExact("KYROlll 0001", "F1", 8, 0.6);
+      const lockW = fInk + gap + (seal ? sealW : fallbackW);
+      const lockX = x + (w - lockW) / 2;
       if (flower) {
-        const fw = SEAL_FLOWER;
+        const fDrawX = lockX - fw * (flower.ink ? flower.ink.x0 : 0);
         raw("q " + fw.toFixed(2) + " 0 0 " + fw.toFixed(2) + " " +
-          (x + 28 - fw / 2).toFixed(2) + " " + (bottom + h / 2 - fw / 2).toFixed(2) + " cm /Im1 Do Q");
+          fDrawX.toFixed(2) + " " + (bottom + h / 2 - fw / 2).toFixed(2) + " cm /Im1 Do Q");
       }
       if (seal) {
-        const sh = 12;
-        const sw = sh * (seal.width / seal.height);
-        raw("q " + sw.toFixed(2) + " 0 0 " + sh.toFixed(2) + " " + (x + 50).toFixed(2) + " " +
-          (bottom + h / 2 - sh / 2).toFixed(2) + " cm /Im2 Do Q");
+        raw("q " + sealW.toFixed(2) + " 0 0 " + sealH.toFixed(2) + " " +
+          (lockX + fInk + gap).toFixed(2) + " " + (bottom + h / 2 - sealH / 2).toFixed(2) + " cm /Im2 Do Q");
+      } else {
+        /* Fallback only when the graphic cannot decode: the vector issue
+           wordmark takes the same slot beside the flower, so the plate still
+           carries its inscription and no other copy is added. */
+        putExact(lockX + fInk + gap, bottom + h / 2 - 3, "KYROlll 0001", "F1", 8, WHITE, 0.6);
       }
-      /* Right compartment: the wordmark with its issue number, alone on the
-         plate and centred on it — no legend or authority line beneath, so
-         "KYROlll 0001" stands cleanly as the seal's whole inscription. The line
-         is always drawn, so the plate still carries its wordmark if the
-         graphic fails to decode. */
-      const tx = divX + 10;
-      putExact(tx, bottom + h / 2 - 3.5, "KYROlll 0001", "F2", 10, WHITE, 0.9);
     };
 
     function startPage() {
@@ -660,13 +709,13 @@
        the flower; the vector wordmark is only the fallback for a decode that
        failed, so the page is never left brand-less. */
       if (seal) {
-        const wordH = 42;
+        /* The graphic is cropped to its ink at load, so this is its true wordmark
+           size — the same visual weight the padded plate carried before, now
+           without counting black margin as part of the mark. */
+        const wordH = 16;
         const wordW = wordH * (seal.width / seal.height);
-        /* The asset's ink sits inside a padded plate; at this height the light
-           band lands between the flower and the divider, so the lockup reads
-           as the same centred hero the vector wordmark was. */
         raw("q " + wordW.toFixed(2) + " 0 0 " + wordH.toFixed(2) + " " +
-          (MID - wordW / 2).toFixed(2) + " " + (MARK_TOP - MARK - 40).toFixed(2) + " cm /Im2 Do Q");
+          (MID - wordW / 2).toFixed(2) + " " + (MARK_TOP - MARK - 28.5).toFixed(2) + " cm /Im2 Do Q");
       } else {
         putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
       }

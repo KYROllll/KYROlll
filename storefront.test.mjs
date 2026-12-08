@@ -1503,6 +1503,18 @@ test('GREEN FLESH unlocks its files after SIGN & UNLOCK instead of locking out',
   assert.equal(unlocked.pdf, 1, 'the license download is offered');
   assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the serial is minted for the released beat');
   assert.equal(unlocked.lockBadges, 0, 'the released beat is never painted as claimed or owned');
+  /* The files shelf is a confirmation for a released beat too, not a
+     destination: it clears itself after the idle window so the record does not
+     sit with the shelf open forever. The record stays focused. */
+  await page.waitForFunction(() => !document.querySelector('.gate-panel'), null, { timeout: 20000 });
+  const shelfSettled = await page.evaluate(() => ({
+    open: document.documentElement.classList.contains('gate-open'),
+    sheetOpen: !document.querySelector('#yx-focus').hidden,
+    selected: document.querySelectorAll('.yx-pack.is-selected').length,
+  }));
+  assert.equal(shelfSettled.open, false, 'the released beat\'s files shelf closes itself too');
+  assert.equal(shelfSettled.sheetOpen, true, 'the record stays focused when the shelf clears');
+  assert.equal(shelfSettled.selected, 0, 'the package list returns to rest');
   const claims = await page.evaluate(() => {
     try { return JSON.parse(localStorage.getItem('kyrolll_exclusive_claims') || '{}'); } catch (err) { return {}; }
   });
