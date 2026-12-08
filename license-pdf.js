@@ -20,9 +20,8 @@
  * — set inside a razor-sharp architectural brand plate. A crisp white outer
  * hairline and a silver inner hairline (with the master frame's white corner
  * ticks) open the box; a silver divider splits a left compartment holding the
- * flower (generous padding, nothing touching its petals) from a right compartment
- * of left-aligned, tracked-out ALL-CAPS type — `KYROIII` / `OFFICIAL VERIFIED
- * SEAL` / `AUTHORIZED LICENSOR` — on clean vertical rhythm with zero collisions.
+ * flower and the official `KYROlll 0001` wordmark graphic from a right
+ * compartment carrying `KYROlll 0001` alone, centred on the plate.
  * Nothing is drawn behind the LICENSEE signature any more: the customer signs on
  * a clean field, never over the brand mark, and the full name that signed rides
  * in the LICENSEE metadata micro-line even when a hand-drawn mark is used.
@@ -258,6 +257,19 @@
           ctx.fillStyle = "#0b0b0b";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(image, 0, 0);
+          /* Key the plate's own near-black field to the page's #0B0B0B, so the
+             graphic can be drawn anywhere on the certificate (the stamp and
+             the masthead) without its bounding box showing as a slightly
+             different black rectangle. */
+          try {
+            const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = px.data;
+            for (let i = 0; i < data.length; i += 4) {
+              const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+              if (lum < 40) { data[i] = 11; data[i + 1] = 11; data[i + 2] = 11; }
+            }
+            ctx.putImageData(px, 0, 0);
+          } catch (err) { /* leave as drawn if the canvas is tainted */ }
           const base64 = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
           const binary = atob(base64);
           const bytes = new Uint8Array(binary.length);
@@ -300,7 +312,6 @@
   const WHITE = "1 1 1 rg";              // #FFFFFF — crisp pure white
   const SIG_INK = "1 1 1";               // #FFFFFF — the drawn signature's pen (pure crisp white)
   const SEAL_SILVER = "0.533 0.533 0.533";    // #888888 — the approval stamp's inner frame & divider
-  const SEAL_SILVER_TEXT = "0.533 0.533 0.533 rg"; // #888888 — the stamp's silver legend line
   const BODY = "0.85 0.85 0.85 rg";
   const MUTED = "0.55 0.55 0.55 rg";
 
@@ -611,15 +622,13 @@
         raw("q " + sw.toFixed(2) + " 0 0 " + sh.toFixed(2) + " " + (x + 50).toFixed(2) + " " +
           (bottom + h / 2 - sh / 2).toFixed(2) + " cm /Im2 Do Q");
       }
-      /* Right compartment: perfectly left-aligned, tracked-out type only — the
-         wordmark with its issue number on the strong white line, the seal legend
-         in silver beneath it, and the authority line closing the plate. The
-         "KYROlll 0001" line is always drawn, so the plate still carries its
-         wordmark if the graphic fails to decode. */
+      /* Right compartment: the wordmark with its issue number, alone on the
+         plate and centred on it — no legend or authority line beneath, so
+         "KYROlll 0001" stands cleanly as the seal's whole inscription. The line
+         is always drawn, so the plate still carries its wordmark if the
+         graphic fails to decode. */
       const tx = divX + 10;
-      putExact(tx, bottom + h - 14, "KYROlll 0001", "F2", 10, WHITE, 0.9);
-      putTracked(tx, bottom + 20, "OFFICIAL VERIFIED SEAL", "F1", 6.5, SEAL_SILVER_TEXT, 0.9);
-      putTracked(tx, bottom + 10, "AUTHORIZED LICENSOR", "F1", 6.5, WHITE, 1.1);
+      putExact(tx, bottom + h / 2 - 3.5, "KYROlll 0001", "F2", 10, WHITE, 0.9);
     };
 
     function startPage() {
@@ -646,8 +655,21 @@
       startPage();
 
       /* Masthead — the centered hero: the mark, the wordmark, the programme name,
-       then the divider the title hangs under. */
-      putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
+       then the divider the title hangs under. The wordmark is the official
+       `KYROlll 0001` graphic (the same asset the seal carries), centred under
+       the flower; the vector wordmark is only the fallback for a decode that
+       failed, so the page is never left brand-less. */
+      if (seal) {
+        const wordH = 42;
+        const wordW = wordH * (seal.width / seal.height);
+        /* The asset's ink sits inside a padded plate; at this height the light
+           band lands between the flower and the divider, so the lockup reads
+           as the same centred hero the vector wordmark was. */
+        raw("q " + wordW.toFixed(2) + " 0 0 " + wordH.toFixed(2) + " " +
+          (MID - wordW / 2).toFixed(2) + " " + (MARK_TOP - MARK - 40).toFixed(2) + " cm /Im2 Do Q");
+      } else {
+        putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
+      }
       putCenter(MID, MARK_TOP - MARK - 40, "100% EXCLUSIVE OWNERSHIP - ARCHIVE GRANT", "F1", 7.5, MUTED, 1.9);
       rule(MARK_TOP - MARK - 54, FRAME, 0.9);
       putCenter(MID, MARK_TOP - MARK - 79, "CERTIFICATE OF EXCLUSIVE OWNERSHIP", "F2", 19, WHITE, 0.9);

@@ -1200,8 +1200,14 @@ try {
   assert.equal(pdfText.includes('/GS1'), false, 'no LICENSEE watermark graphics state remains');
   const stampFlower = pdfText.match(/q 28\.00 0 0 28\.00 ([\d.]+) ([\d.]+) cm \/Im1 Do Q/);
   assert(stampFlower && Number(stampFlower[1]) > 300, 'the flower approval stamp sits in the LICENSOR (right) column');
-  assert(pdfText.includes('OFFICIAL VERIFIED SEAL'), 'the approval stamp carries its official legend');
-  assert(pdfText.includes('AUTHORIZED LICENSOR'), 'the approval stamp marks the document authorised');
+  // The seal carries its wordmark and nothing underneath it: the old legend
+  // lines were removed, so `KYROlll 0001` stands alone on the plate.
+  assert(pdfText.includes('KYROlll 0001'), 'the approval stamp carries its issue wordmark');
+  assert.equal(pdfText.includes('OFFICIAL VERIFIED SEAL'), false, 'no seal legend line sits under the wordmark');
+  assert.equal(pdfText.includes('AUTHORIZED LICENSOR'), false, 'no authority line sits under the wordmark');
+  // The official wordmark graphic is used where the vector wordmark used to
+  // stand: once beside the flower in the seal, once under the masthead flower.
+  assert.equal((pdfText.match(/\/Im2 Do/g) || []).length, 2, 'the wordmark graphic is drawn in the seal and the masthead');
   assert(pdfText.includes('PAGE 1 OF 1'), 'document-control footer, one page for every package');
   // The brand wordmark, the license serial (both `KYROlll`) and the producer
   // credit keep their authored case; every other string is uppercase.

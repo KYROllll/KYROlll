@@ -1376,6 +1376,78 @@ test('signing in the sheet unlocks the files in the same row, with no redirect',
   await context.close();
 });
 
+test('a claimed record\'s files shelf closes itself and the record repaints as owned', async () => {
+  const { context, page, errors } = await openHome({ viewport: { width: 1440, height: 900 } });
+  await page.route('https://formspree.io/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: '{"ok":true}',
+  }));
+  await page.locator('#yx-grid [data-yx-beat="white-night"]').click();
+  await page.waitForFunction(() => !document.querySelector('#yx-focus').hidden);
+  await page.locator('[data-yx-pack]').first().click();
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel');
+  await page.locator('#gate-email').fill('auto-close@example.com');
+  await page.locator('[data-gate-submit]').click();
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--sign');
+
+  await page.locator('#sign-name').fill('Jordan Vega');
+  await page.evaluate(() => { const terms = document.querySelector('.sign-terms'); terms.scrollTop = terms.scrollHeight; });
+  await page.evaluate(() => {
+    const canvas = document.querySelector('.sign-pad__canvas');
+    const rect = canvas.getBoundingClientRect();
+    const at = (fx, fy) => ({ clientX: rect.left + rect.width * fx, clientY: rect.top + rect.height * fy });
+    const fire = (type, fx, fy) => {
+      const p = at(fx, fy);
+      canvas.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true,
+        pointerId: 1, pointerType: 'mouse', isPrimary: true,
+        clientX: p.clientX, clientY: p.clientY, buttons: type === 'pointerup' ? 0 : 1,
+      }));
+    };
+    fire('pointerdown', 0.16, 0.5);
+    for (let i = 0; i <= 14; i += 1) fire('pointermove', 0.16 + i * 0.045, 0.5 + Math.sin(i / 2) * 0.2);
+    fire('pointerup', 0.16 + 14 * 0.045, 0.5 + Math.sin(7) * 0.2);
+  });
+  await page.evaluate(() => { const terms = document.querySelector('.sign-terms'); terms.scrollTop = terms.scrollHeight; });
+  await page.waitForFunction(() => {
+    const submit = document.querySelector('[data-sign-submit]');
+    return submit && !submit.disabled;
+  }, null, { timeout: 15000 });
+  await page.locator('[data-sign-submit]').click();
+
+  /* The claim lands, the shelf opens, and the shelf is only a confirmation: it
+     closes on its own (after the idle window) so the retired record can paint
+     its OWNED state instead of the package list staying open forever. */
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--files', { timeout: 15000 });
+  const claimed = await page.evaluate((id) => window.KYROlll_HELPERS.isExclusiveLocked(id), 'white-night');
+  assert.equal(claimed, true, 'the signature claims the exclusive record');
+  await page.waitForFunction(() => !document.querySelector('.gate-panel'), null, { timeout: 20000 });
+
+  const settled = await page.evaluate(() => ({
+    open: document.documentElement.classList.contains('gate-open'),
+    hostHidden: [...document.querySelectorAll('#yx-focus [data-gate-host]')].every((host) => host.hidden),
+    selected: document.querySelectorAll('.yx-pack.is-selected').length,
+    sheetOpen: !document.querySelector('#yx-focus').hidden,
+  }));
+  assert.equal(settled.open, false, 'the shelf clears the gate state when it closes itself');
+  assert.equal(settled.hostHidden, true, 'the row slot is collapsed again');
+  assert.equal(settled.selected, 0, 'the package list returns to rest');
+  assert.equal(settled.sheetOpen, true, 'the record stays focused — only the shelf closed');
+
+  /* The buyer still keeps their files: the repainted owned record carries the
+     YOUR FILES row, which reopens the same shelf without a gate. */
+  await page.waitForSelector('#yx-focus [data-yx-owned-files]', { timeout: 15000 });
+  const owned = await page.evaluate(() => ({
+    status: (document.querySelector('.yx-focus__status .yx-stamp__line') || {}).textContent || '',
+    rows: document.querySelectorAll('[data-yx-pack]').length,
+    yourFiles: (document.querySelector('[data-yx-owned-files] .yx-pack__name') || {}).textContent || '',
+  }));
+  assert.match(owned.status, /OWNED/, 'the focused record wears the buyer\'s own stamp');
+  assert.equal(owned.rows, 0, 'the retired record offers no package rows');
+  assert.equal(owned.yourFiles, 'YOUR FILES', 'the buyer\'s files stay one tap away');
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
 test('GREEN FLESH unlocks its files after SIGN & UNLOCK instead of locking out', async () => {
   const { context, page, errors } = await openHome({ viewport: { width: 1440, height: 900 } });
   await page.route('https://formspree.io/**', (route) => route.fulfill({

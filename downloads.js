@@ -864,6 +864,7 @@
      Closing collapses the slot back to zero and leaves the surface it grew out
      of exactly as it was. */
   function closeGate() {
+    cancelFilesAutoClose();
     if (!gate) return;
     const { el, host } = gate;
     gate = null;
@@ -948,6 +949,41 @@
     const serial = makeLicenseSerial(beat);
     showFilesStage(beat, pack, "", serial);
     return serial;
+  }
+
+  /* A claimed record retires the moment the license is signed, so its inline
+     files shelf is a confirmation, not a destination: the shelf closes itself
+     after a short idle window and the storefront repaints the record with its
+     OWNED badge and YOUR FILES row. Any interaction with the shelf (a file,
+     the license, a scroll, a key) re-arms the window, so it never closes while
+     the buyer is actually using it. The rule is keyed on the claim, not on a
+     beat, so every current and future beat behaves the same. */
+  const FILES_AUTOCLOSE_MS = 9000;
+  let filesCloseTimer = 0;
+  function cancelFilesAutoClose() {
+    if (filesCloseTimer) {
+      window.clearTimeout(filesCloseTimer);
+      filesCloseTimer = 0;
+    }
+  }
+  function scheduleFilesAutoClose(card) {
+    if (!card) return;
+    cancelFilesAutoClose();
+    filesCloseTimer = window.setTimeout(() => {
+      filesCloseTimer = 0;
+      closeGate();
+    }, FILES_AUTOCLOSE_MS);
+    const rearm = () => {
+      if (!filesCloseTimer) return;
+      window.clearTimeout(filesCloseTimer);
+      filesCloseTimer = window.setTimeout(() => {
+        filesCloseTimer = 0;
+        closeGate();
+      }, FILES_AUTOCLOSE_MS);
+    };
+    ["pointerdown", "keydown", "wheel", "touchstart", "focusin"].forEach((type) => {
+      card.addEventListener(type, rearm, { passive: true });
+    });
   }
 
   /* One single-line breadcrumb for the inline micro-flow: the whole path is
@@ -1821,8 +1857,15 @@
       if (gate && gate.inline) {
         /* The unified inline flow: the same panel turns into the files shelf,
            with the license beside them. Nothing navigates and no separate
-           download page is ever needed — the record is still on screen. */
-        showFilesStage(beat, pack, email, serial);
+           download page is ever needed — the record is still on screen. A
+           claim retires the record, so that shelf closes itself after the
+           buyer has had it and the archive repaints the OWNED state; a
+           released beat (never retired) keeps its shelf open. */
+        const card = showFilesStage(beat, pack, email, serial);
+        const h = helpers();
+        if (pack.id === "exclusive" && h && h.isExclusiveLocked && h.isExclusiveLocked(beat.id)) {
+          scheduleFilesAutoClose(card);
+        }
         if (onUnlocked) onUnlocked(beat, pack, email || "", serial || "");
         return;
       }

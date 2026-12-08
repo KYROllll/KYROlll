@@ -960,6 +960,14 @@ payment gateway.
   one-shot token carries), so a bookmark or a reload still lists the master, the stems and a
   freshly issued license; `refreshExclusiveState()` returns early for the owner, so the claim
   bus echoing their own claim can never flip the buyer's page to SOLD OUT.
+  **The post-claim files shelf closes itself.** A claim retires the record the moment the license
+  is signed, so the inline shelf is a confirmation rather than a destination: `downloads.js`
+  arms an idle timer when the claim lands (`FILES_AUTOCLOSE_MS`, 9 s), and any interaction with
+  the shelf (a file, the license, a scroll, a key) re-arms it. When it fires the shelf collapses
+  through the ordinary `closeGate()` path, so `gate-closed` repaints the record with its `OWNED`
+  stamp and `YOUR FILES` row — the buyer's files stay one tap away. The rule is keyed on the
+  claim (`isExclusiveLocked`), not on a beat, so it covers every current and future record; a
+  released beat that is never retired keeps its shelf open.
   `start`/`openMenu` refuse it with a toast even when called directly; a cold `download.html`
   link to a claimed beat shows the secured archive view instead of the files or a gate.
   `isExclusiveLocked(beatId)` answers the register, `isExclusiveOwned(beatId)` answers the
@@ -1285,11 +1293,13 @@ tracking down via `putMicro` until it fits its own rule). The LICENSOR block, bo
 closed by the store's **official approval stamp** — a precision architectural brand plate
 (square, not round): a crisp white outer hairline and a silver `#888888` inner hairline carrying
 the master frame's white corner ticks, a silver divider, the *same* embedded flower mark
-(`/Im1`) centred with generous padding in the left compartment, and left-aligned tracked-out
-ALL-CAPS type in the right compartment — `KYROIII` (bold white) / `OFFICIAL VERIFIED SEAL`
-(silver) / `AUTHORIZED LICENSOR` (white) — standing cleanly above the Licensor's signature line,
-in place of the old plain name, with zero collisions or crooked text. Reusing the
-already-embedded `/Im1` costs the stamp nothing.
+(`/Im1`) centred with generous padding in the left compartment, and the official
+`KYROlll 0001` graphic (`/Im2`) right beside it, while the right compartment carries the
+`KYROlll 0001` line alone — no legend or authority line beneath it — standing cleanly above
+the Licensor's signature line, in place of the old plain name, with zero collisions or
+crooked text. Reusing the already-embedded `/Im1` costs the stamp nothing. The masthead uses
+the same `/Im2` wordmark graphic in place of the vector `KYROlll` under the flower; the
+vector line is drawn there only when the graphic fails to decode.
 
 The producer credit is clause 2.0 and it prints **on the clause's own heading line**, right-
 aligned beside `2.0    MANDATORY PRODUCER CREDIT` — `KYROlll`, or `KYROlll X <CREATOR>` from
@@ -1344,8 +1354,8 @@ Three rules hold that document together and are easy to break by accident:
   is discarded (the first pass is kept). Wrapping never depends on the vertical cadence, so both
   passes break every line identically. The LICENSOR stamp's left compartment holds the 3D flower
   and, right beside it, the official `KYROlll 0001` graphic (`/Im2`), while the right compartment
-  is type only — the vector `KYROlll 0001` line is always drawn there, so the plate keeps its
-  wordmark when the graphic fails to decode, and no glyph is ever painted over the image.
+  carries the vector `KYROlll 0001` line alone, centred — always drawn there, so the plate keeps
+  its wordmark when the graphic fails to decode, and no glyph is ever painted over the image.
 
 Letter-spacing uses the text-space `Tc` operator, so each run stays one string and the PDF
 remains searchable and copyable. Base-14 Helvetica with real AFM metrics (`measure`,
@@ -1569,7 +1579,8 @@ Tests that ship with the repo:
   silver pen left. Nothing
   draws behind the LICENSEE signature any more (no `.sign-watermark`, no `.license-cert__watermark`
   and no `/GS1` in the PDF); the flower's second draw is the LICENSOR approval stamp, asserted in
-  the right column with its `OFFICIAL VERIFIED SEAL` / `AUTHORIZED LICENSOR` legend, and the
+  the right column with its `KYROlll 0001` wordmark (and the assertions that the removed
+  `OFFICIAL VERIFIED SEAL` / `AUTHORIZED LICENSOR` lines are gone), and the
   hand-drawn issuance's micro-line is asserted to carry the full name that signed it. It also
   proves the name and the pad are one readiness machine: typing `MATAN MAMADOV` keeps the
   button locked until the pad is inked, a drawing with the name empty or a single word (`MATAN`)
