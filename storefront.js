@@ -850,20 +850,33 @@
     });
   });
 
-  /* The inline gate closing (CANCEL or the files stage's own close) returns the
-     package list to its resting state; the row's slot collapses itself. The
-     grid is repainted just after the collapse so a claim issued in this flow
-     lands on the tile as a stamp instead of a stale package list. */
-  document.addEventListener("kyrolll:gate-closed", () => {
+  /* The inline gate closing (CANCEL, the shelf's own CLOSE or its idle window)
+     returns the package list to its resting state; the row's slot collapses
+     itself. The grid is repainted just after the collapse so a claim issued in
+     this flow lands on the tile as a stamp instead of a stale package list.
+
+     A completed exclusive flow also leaves the record. The files shelf is the
+     last step of that visit: once it closes there is nothing left to do on the
+     retired record, and leaving the focused beat open was the stale state. The
+     archive is repainted first (while the sheet still covers it), so the tile
+     that the closing cover flies home onto is already wearing its claimed
+     stamp, and the buyer re-enters through YOUR FILES if they need the files
+     again. Cancelled gates and the owned re-open keep the sheet exactly as the
+     visitor left it. */
+  document.addEventListener("kyrolll:gate-closed", (event) => {
+    const detail = (event && event.detail) || {};
     focusPacks.querySelectorAll("[data-yx-pack-row]").forEach((row) => {
       row.classList.remove("is-selected");
       const button = row.querySelector("[data-yx-pack]");
       if (button) button.setAttribute("aria-expanded", "false");
     });
     window.setTimeout(() => {
-      const lockedNow = state.beat && isLocked(state.beat);
+      const beat = state.beat;
+      const sameRecord = !!beat && (!detail.beatId || beat.id === detail.beatId);
       renderGrid();
-      if (lockedNow) renderFocus(state.beat, true);
+      if (!sameRecord) return;
+      if (detail.claimCompleted) { closeFocus(true); return; }
+      if (isLocked(beat)) renderFocus(beat, true);
     }, 360);
   });
 

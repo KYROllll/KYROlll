@@ -866,10 +866,19 @@
   function closeGate() {
     cancelFilesAutoClose();
     if (!gate) return;
-    const { el, host } = gate;
+    const { el, host, beatId, packageId, claimCompleted } = gate;
     gate = null;
     document.documentElement.classList.remove("gate-open");
-    document.dispatchEvent(new CustomEvent("kyrolll:gate-closed", { detail: {} }));
+    /* The event names the flow that closed and whether it was a completed
+       exclusive acquisition, so the surface that owns the record can tell a
+       cancelled gate from a finished claim without guessing from the catalog. */
+    document.dispatchEvent(new CustomEvent("kyrolll:gate-closed", {
+      detail: {
+        beatId: beatId || "",
+        packageId: packageId || "",
+        claimCompleted: !!claimCompleted
+      }
+    }));
     if (host) {
       const height = el.getBoundingClientRect().height;
       host.style.transition = "none";
@@ -894,10 +903,11 @@
 
   /* Every stage of a gate is rendered into the same card, so the CANCEL control
      is (re)bound after each render. Only the explicit button closes a gate. */
-  function wireGateDismiss(panel) {
+  function wireGateDismiss(panel, handler) {
+    const close = typeof handler === "function" ? handler : closeGate;
     panel.querySelectorAll("[data-gate-cancel]").forEach((el) => {
-      el.removeEventListener("click", closeGate);
-      el.addEventListener("click", closeGate);
+      el.removeEventListener("click", close);
+      el.addEventListener("click", close);
     });
   }
 
@@ -939,7 +949,7 @@
     panel.className = "gate-panel";
     panel.setAttribute("data-gate-panel", "");
     panel.innerHTML = '<div class="gate-panel__card"></div>';
-    gate = { el: panel, host: host, inline: true };
+    gate = { el: panel, host: host, inline: true, beatId: beat.id, packageId: pack.id };
     document.documentElement.classList.add("gate-open");
     document.dispatchEvent(new CustomEvent("kyrolll:gate-open", {
       detail: { beatId: beat.id, packageId: pack.id, owned: true }
@@ -947,40 +957,59 @@
     if (host) expandHost(host, panel);
     else (document.querySelector("main") || document.body).appendChild(panel);
     const serial = makeLicenseSerial(beat);
-    const card = showFilesStage(beat, pack, "", serial);
-    scheduleFilesAutoClose(card);
+    const card = showFilesStage(beat, pack, "", serial, { claimed: false });
     return serial;
   }
 
   /* The inline files shelf is a confirmation, not a destination, on every beat
      flow — a retired record and a released one alike: it closes itself after a
-     short idle window and the storefront repaints the record's own state (the
-     OWNED badge and YOUR FILES row, or the package list). Any interaction with
-     the shelf (a file, the license, a scroll, a key) re-arms the window, so it
-     never closes while the buyer is actually using it. The rule lives here, in
-     the shared shelf, so every current and future beat behaves the same. */
+     short idle window. Any interaction with the shelf (a file, the license, a
+     scroll, a key) re-arms the window, so it never closes while the buyer is
+     actually using it. The rule lives here, in the shared shelf, so every
+     current and future beat behaves the same.
+
+     Closing always goes through `closeFilesFlow`, which is also what the
+     shelf's own CLOSE control is wired to, so the idle window and a deliberate
+     CLOSE land in exactly the same state. `filesFlow` remembers which flow the
+     shelf belonged to and whether it was a completed exclusive acquisition;
+     `closeGate` announces that on `kyrolll:gate-closed`, which is how the
+     storefront knows a finished claim should also leave the record. */
   const FILES_AUTOCLOSE_MS = 9000;
+  let filesFlow = null;
   let filesCloseTimer = 0;
   function cancelFilesAutoClose() {
     if (filesCloseTimer) {
       window.clearTimeout(filesCloseTimer);
       filesCloseTimer = 0;
     }
+    filesFlow = null;
   }
-  function scheduleFilesAutoClose(card) {
-    if (!card) return;
+  /* One exit for the files stage, armed or not: `closeGate` reads the flow from
+     the gate it is collapsing, so a caller that closes the panel directly still
+     announces the same facts. */
+  function closeFilesFlow() {
+    closeGate();
+  }
+  function armFilesFlow(card, beat, pack, claimed) {
+    if (!card || !gate) return;
     cancelFilesAutoClose();
-    filesCloseTimer = window.setTimeout(() => {
+    filesFlow = { beatId: beat.id, packageId: pack.id, claimCompleted: !!claimed };
+    /* The record the shelf belongs to learns the same facts, so whichever path
+       collapses the panel announces them (idle timer, CLOSE, or a caller that
+       closes the gate directly). */
+    gate.beatId = beat.id;
+    gate.packageId = pack.id;
+    gate.claimCompleted = !!claimed;
+    const fire = () => {
+      if (!filesFlow) return;
       filesCloseTimer = 0;
-      closeGate();
-    }, FILES_AUTOCLOSE_MS);
+      closeFilesFlow();
+    };
+    filesCloseTimer = window.setTimeout(fire, FILES_AUTOCLOSE_MS);
     const rearm = () => {
-      if (!filesCloseTimer) return;
+      if (!filesFlow) return;
       window.clearTimeout(filesCloseTimer);
-      filesCloseTimer = window.setTimeout(() => {
-        filesCloseTimer = 0;
-        closeGate();
-      }, FILES_AUTOCLOSE_MS);
+      filesCloseTimer = window.setTimeout(fire, FILES_AUTOCLOSE_MS);
     };
     ["pointerdown", "keydown", "wheel", "touchstart", "focusin"].forEach((type) => {
       card.addEventListener(type, rearm, { passive: true });
@@ -1106,7 +1135,7 @@
       .catch(() => { /* non-fatal: the click falls back to building on demand */ });
   }
 
-  function showFilesStage(beat, pack, email, serial) {
+  function showFilesStage(beat, pack, email, serial, opts) {
     if (!gate) return null;
     const card = gate.el.querySelector(".gate-panel__card");
     if (!card) return null;
@@ -1162,7 +1191,11 @@
     } else if (pdf) {
       pdf.remove();
     }
-    wireGateDismiss(card);
+    /* The shelf owns its own exit: CLOSE and the idle window both go through
+       `closeFilesFlow`, so the flow cannot close one way and settle the record
+       another. */
+    armFilesFlow(card, beat, pack, !!(opts && opts.claimed));
+    wireGateDismiss(card, closeFilesFlow);
     primeInlineLicense(beat, pack, serial);
     /* Land the visitor on the unlocked files. A stage switch keeps the sheet's
        scroll where the sign stage left it, so on a phone the shelf could open
@@ -1863,8 +1896,7 @@
            (retired or not), so it closes itself after the buyer has had it;
            any interaction re-arms the window. The record's own controls stay
            one tap away. */
-        const card = showFilesStage(beat, pack, email, serial);
-        scheduleFilesAutoClose(card);
+        showFilesStage(beat, pack, email, serial, { claimed: pack.id === "exclusive" });
         if (onUnlocked) onUnlocked(beat, pack, email || "", serial || "");
         return;
       }
@@ -1982,7 +2014,10 @@
     const body = emailGateBody(pack, { inline: !!(opts && opts.inline) });
     const hideTitle = !!(opts && opts.inline);
     panel.innerHTML = gateCard(pack, beat, null, body, "", hideTitle);
-    gate = { el: panel, host: host, inline: !!(opts && opts.inline) };
+    gate = {
+      el: panel, host: host, inline: !!(opts && opts.inline),
+      beatId: beat.id, packageId: pack.id
+    };
     document.documentElement.classList.add("gate-open");
     document.dispatchEvent(new CustomEvent("kyrolll:gate-open", {
       detail: { beatId: beat.id, packageId: pack.id }

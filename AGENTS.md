@@ -960,14 +960,24 @@ payment gateway.
   one-shot token carries), so a bookmark or a reload still lists the master, the stems and a
   freshly issued license; `refreshExclusiveState()` returns early for the owner, so the claim
   bus echoing their own claim can never flip the buyer's page to SOLD OUT.
-  **The inline files shelf closes itself.** The shelf is a confirmation rather than a
-  destination on every beat flow — a retired record and a released one alike: `downloads.js`
-  arms an idle timer when the files stage lands (`FILES_AUTOCLOSE_MS`, 9 s), and any
-  interaction with the shelf (a file, the license, a scroll, a key) re-arms it. When it
-  fires the shelf collapses through the ordinary `closeGate()` path, so a claimed beat
-  repaints with its `OWNED` stamp and `YOUR FILES` row and a released beat returns to its
-  package list; the buyer's files stay one tap away. The rule lives in the shared shelf,
-  so it covers every current and future record, not a particular beat.
+  **The inline files shelf closes itself, and a finished claim leaves the record.** The
+  shelf is a confirmation rather than a destination on every beat flow — a retired record
+  and a released one alike. `downloads.js` arms an idle timer when the files stage lands
+  (`FILES_AUTOCLOSE_MS`, 9 s), and any interaction with the shelf (a file, the license, a
+  scroll, a key) re-arms it. Both the timer and the shelf's own CLOSE go through the one
+  `closeFilesFlow()` exit, so a deliberate close and the idle window can never settle the
+  flow differently. `closeGate()` announces the flow on `kyrolll:gate-closed` as
+  `{ beatId, packageId, claimCompleted }`, and `storefront.js` owns the transition: a
+  grid repaint first (while the sheet still covers the archive, so the tile the closing
+  cover flies home onto is already stamped), then — when `claimCompleted` is set —
+  `closeFocus(true)`, which hands the archive back and drops `?focus` from the URL. That
+  is what stops a claimed record from being left open with an empty or stale shelf: the
+  files were the last step. A released test beat (one in `EXCLUSIVE_RELEASED`) takes the
+  same exit and is simply never painted as claimed, and a cancelled gate or the buyer's
+  own `YOUR FILES` re-open (`openOwnedFiles`, `claimCompleted: false`) leaves the focused
+  sheet exactly where the visitor was — only the shelf collapses. The buyer's files stay
+  one tap away on the record, and the rule lives in the shared shelf, so it covers every
+  current and future record, not a particular beat.
   `start`/`openMenu` refuse it with a toast even when called directly; a cold `download.html`
   link to a claimed beat shows the secured archive view instead of the files or a gate.
   `isExclusiveLocked(beatId)` answers the register, `isExclusiveOwned(beatId)` answers the
