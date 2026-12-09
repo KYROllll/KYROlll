@@ -23,6 +23,7 @@
   window.KYROlll_SOCIAL = {
     youtube: "https://www.youtube.com/@KYROlll00",
     instagram: "https://www.instagram.com/kyrolll00/",
+    facebook: "https://www.facebook.com/profile.php?id=61596994847075",
     tiktok: "https://www.tiktok.com/@kyrolll00",
     x: "https://x.com/KYROlll00"
   };

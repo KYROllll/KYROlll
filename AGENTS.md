@@ -891,8 +891,10 @@ payment gateway.
 
 - `window.KYROlll_SOCIAL` — the official profile URLs the footers link:
   `youtube` (`https://www.youtube.com/@KYROlll00`), `instagram`
-  (`https://www.instagram.com/kyrolll00/`), `tiktok` (`https://www.tiktok.com/@kyrolll00`)
-  and `x` (`https://x.com/KYROlll00`). No gate asks the visitor to open them.
+  (`https://www.instagram.com/kyrolll00/`), `facebook`
+  (`https://www.facebook.com/profile.php?id=61596994847075`), `tiktok`
+  (`https://www.tiktok.com/@kyrolll00`) and `x` (`https://x.com/KYROlll00`). No gate asks the
+  visitor to open them.
 - `window.KYROlll_YOUTUBE_CHANNEL` — the official channel with `?sub_confirmation=1`
   appended, kept for any link that wants to offer a subscribe prompt. Built from
   `KYROlll_SOCIAL.youtube`, so it is

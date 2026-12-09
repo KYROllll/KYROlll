@@ -673,13 +673,13 @@ test("the built-in support desk is wired on every page and posts only the three 
     .forEach(field => assert(support.includes(field), `the desk renders the ${field} field`));
 });
 
-test("the footer carries the four official profiles as quiet text links", () => {
+test("the footer carries the five official profiles as quiet text links", () => {
   ["index.html", "download.html", "support.html"].forEach((name) => {
     const html = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
     const footer = (html.match(/<footer[\s\S]*?<\/footer>/) || [""])[0];
     const anchors = footer.match(/<a href="https:\/\/[^"]+"[^>]*target="_blank"[^>]*>[^<]+<\/a>/g) || [];
-    assert.equal(anchors.length, 4, `${name}: four official profiles are linked`);
-    ["youtube", "instagram", "tiktok", "x"].forEach((network) => {
+    assert.equal(anchors.length, 5, `${name}: five official profiles are linked`);
+    ["youtube", "instagram", "facebook", "tiktok", "x"].forEach((network) => {
       assert(anchors.some(anchor => anchor.includes(`${network}.com`)), `${name}: the ${network} link is present`);
     });
     anchors.forEach(anchor => {
@@ -687,6 +687,8 @@ test("the footer carries the four official profiles as quiet text links", () => 
       assert.doesNotMatch(anchor, /#ff0033|#25f4ee|#fe2c55|kyro-ig-gradient/, `${name}: no brand colour survives in the footer`);
     });
     assert.match(html, /href="https:\/\/www\.instagram\.com\/kyrolll00\/"[^>]*>INSTAGRAM<\/a>/, `${name}: Instagram opens @kyrolll00`);
+    assert.match(html, /href="https:\/\/www\.facebook\.com\/profile\.php\?id=61596994847075"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*>FACEBOOK<\/a>/,
+      `${name}: Facebook opens the official profile and reads FACEBOOK`);
     assert.match(html, /href="https:\/\/www\.tiktok\.com\/@kyrolll00"[^>]*>TIKTOK<\/a>/, `${name}: TikTok opens @kyrolll00`);
     assert.match(html, /href="https:\/\/x\.com\/KYROlll00"[^>]*>X<\/a>/, `${name}: X opens @KYROlll00`);
   });
