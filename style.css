@@ -4041,6 +4041,117 @@ html.preloader-armed { overflow-y: hidden; }
   .preloader { transition-duration: .01s; }
 }
 
+/* ---------- Entry screen: WELCOME TO THE CLUB ----------------------------- */
+/* The archive's cold-load veil: the flower emblem, the wordmark, the club line
+   and the brand's own spelling note on a pitch-black field. It is a cover, not
+   a dialog — `pointer-events: none` for its whole life, so it never blocks a
+   click, a scroll or a focus sheet unfolding underneath it, and it never locks
+   the page's own scrolling. entry-screen.js lifts it once the page has loaded
+   and removes the node after the fade; `html:not(.js) .entry-screen` keeps it
+   out of a script-less visitor's way entirely. */
+.entry-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(120% 90% at 50% 42%, #0a0a0a 0%, #000000 56%, #000000 100%);
+  opacity: 1;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity .62s ease;
+  will-change: opacity;
+  backface-visibility: hidden;
+  /* Last-resort escape hatch: if the script never runs (a blocked or broken
+     entry-screen.js) the veil still fades itself out instead of sitting over
+     the store forever. Any ordinary dismissal lands well before this fires. */
+  animation: entryScreenFailsafe .62s ease 9s forwards;
+}
+html:not(.js) .entry-screen { display: none; }
+.entry-screen.is-done {
+  opacity: 0;
+  visibility: hidden;
+  animation: none;
+  transition: opacity .62s ease, visibility 0s linear .62s;
+}
+.entry-screen__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  /* The content settles in rather than appearing with the cover: one short
+     entrance, then it holds perfectly still until the veil fades. */
+  animation: entryScreenReveal .9s cubic-bezier(.16, 1, .3, 1) both;
+}
+.entry-screen__flower {
+  display: block;
+  width: clamp(96px, 16vw, 148px);
+  margin: 0 0 22px;
+}
+.entry-screen__flower img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The supplied flat mark keeps its own pixels: the flower is never filtered
+     or recoloured to match the page (see the monochrome rule). */
+  filter: none;
+}
+.entry-screen__wordmark {
+  margin: 0;
+  color: #ffffff;
+  /* The brand's own bespoke lettering, exactly like .site-brand and
+     .brand-wordmark — never the storefront's monospace. */
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(38px, 6vw, 66px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.055em;
+  text-transform: none; /* KYROlll, never KYROLLL */
+  white-space: nowrap;
+}
+.entry-screen__tagline {
+  margin: 20px 0 0;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .42em;
+  text-indent: .42em;
+  line-height: 1.6;
+}
+.entry-screen__rule {
+  display: block;
+  width: 180px;
+  height: 1px;
+  margin: 18px 0 0;
+  background: rgba(255, 255, 255, .22);
+}
+/* The spelling note is the one block that keeps its authored case: the whole
+   point of the line is the literal `lll` against `III`, so the page-wide
+   uppercase must not shout it. It is already authored in caps around them. */
+.entry-screen__note {
+  margin: 14px 0 0;
+  color: #888888;
+  font-size: 8px;
+  letter-spacing: .14em;
+  line-height: 1.9;
+  text-transform: none;
+}
+@keyframes entryScreenReveal {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes entryScreenFailsafe {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-screen { animation-duration: .01s; transition-duration: .01s; }
+  .entry-screen.is-done { transition-duration: .01s; }
+  .entry-screen__inner { animation: none; }
+}
+
 /* ---------- Branded flower loading indicator ------------------------------ */
 /* Every beat cover, every beat's audio preview and the studio plug-in's
    faceplate report "loading" with the original flat brand mark turning — the

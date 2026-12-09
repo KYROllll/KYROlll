@@ -29,10 +29,26 @@
   </script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="style.css?v=240">
+  <link rel="stylesheet" href="style.css?v=241">
   <script src="header-offset.js?v=2" defer></script>
 </head>
 <body>
+  <!-- The entry screen: a brand veil over the first paint. It carries no
+       controls and never takes the pointer, so the store underneath stays
+       fully interactive; entry-screen.js lifts it once the page has loaded
+       (with a hard-capped fallback) and removes it outright after the fade. -->
+  <div class="entry-screen" id="entry-screen" aria-hidden="true">
+    <div class="entry-screen__inner">
+      <span class="entry-screen__flower">
+        <img src="assets/kyrolll-logo.png?v=2" alt="" width="512" height="512" fetchpriority="high" decoding="async">
+      </span>
+      <p class="entry-screen__wordmark">KYROlll</p>
+      <p class="entry-screen__tagline">WELCOME TO THE CLUB</p>
+      <span class="entry-screen__rule" aria-hidden="true"></span>
+      <p class="entry-screen__note">THREE LOWERCASE L (lll) — NOT THREE UPPERCASE I (III).</p>
+    </div>
+  </div>
+
   <div class="viewport">
 
     <header class="site-header">
@@ -350,6 +366,7 @@
   <script src="storefront.js?v=23"></script>
   <script src="studio.js?v=11"></script>
   <script src="vinyl-deck.js?v=2"></script>
+  <script src="entry-screen.js?v=1"></script>
   <script src="support.js?v=8"></script>
 </body>
 </html>

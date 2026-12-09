@@ -543,6 +543,42 @@ nothing, and nothing about the sleeve's layout, the reveal geometry or the label
 The ghost is pointer-only and disappears completely after the drop; `prefers-reduced-motion`
 drops the spring and settles instantly.
 
+## The entry screen is a veil, never an interaction gate
+
+`index.html` opens with a static `.entry-screen` (`#entry-screen`) over the first
+paint: the supplied flat flower emblem (`assets/kyrolll-logo.png`, unfiltered),
+the `KYROlll` wordmark in the brand's own Helvetica cut, `WELCOME TO THE CLUB` in
+the storefront's tracked mono, a hairline, and the spelling note
+(`THREE LOWERCASE L (lll) — NOT THREE UPPERCASE I (III).`). The note is the one
+block that declares `text-transform: none`, because the literal `lll` against
+`III` is the whole point; the wordmark keeps `text-transform: none` for the same
+reason as `.site-brand`. It sits at `z-index: 900` — above the fixed header,
+below the package drawer and the support dialog — on the same deep-dark radial
+field as the rest of the brand's black rooms, and holds the brand's exact casing.
+
+It is a cover, not a dialog:
+
+- `pointer-events: none` for its whole life, so it can never take a click, a
+  wheel, a focus sheet or a claim flow, and it adds no scroll lock (it does not
+  use `html.preloader-armed`). The page underneath is fully live while it fades.
+- `entry-screen.js` queues its dismissal on `window.load` (the first paint's
+  stylesheets, scripts and non-lazy images are in hand), holds a short minimum
+  display (`900 ms`, `260 ms` under reduced motion) so a fast connection never
+  flickers, and hard-caps the wait at `3000 ms` so one slow secondary asset can
+  never strand the veil. Dismissal adds `.is-done` (the `.62s` opacity fade) and
+  then removes the node outright, dispatching `kyrolll:entry-done`.
+- Two independent escapes exist for a load path that never reaches `load`: the
+  script's own hard cap, and a CSS `entryScreenFailsafe` fade at `9s` that is
+  cancelled the moment `.is-done` lands. A script-less visitor never sees the
+  veil at all (`html:not(.js) .entry-screen { display: none }`).
+- Nothing behind it waits on it: the archive is already rendered when the veil
+  lifts, and `storefront.test.mjs` proves the page scrolls under the veil, that
+  the node is gone afterwards, and that a record still opens its exclusive row.
+
+Do not give the veil a dismiss button, an outside-click handler, a Canvas/WebGL
+flower or a scroll lock — the retired `preloader.js` flow (progress bar, WebGL
+stage, frozen page) belongs to the old hero and is not wired into this screen.
+
 ## The archive home (`storefront.js`)
 
 The home route is the storefront, not a document below it. `index.html` renders a

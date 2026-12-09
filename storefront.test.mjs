@@ -2286,3 +2286,134 @@ test('the license stays one page and carries the KYROlll credit, serial and note
   }
   await page.close();
 });
+
+test('the entry screen greets the club, then lifts and leaves the store free', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(homeUrl, { waitUntil: 'domcontentloaded' });
+
+  /* The veil is the first paint: emblem, wordmark, club line, spelling note. */
+  const first = await page.evaluate(() => {
+    const screen = document.getElementById('entry-screen');
+    const img = screen && screen.querySelector('img');
+    const note = screen && screen.querySelector('.entry-screen__note');
+    const wordmark = screen && screen.querySelector('.entry-screen__wordmark');
+    const tagline = screen && screen.querySelector('.entry-screen__tagline');
+    return {
+      present: !!screen,
+      wordmark: wordmark ? wordmark.textContent.trim() : null,
+      wordmarkCasing: wordmark ? getComputedStyle(wordmark).textTransform : null,
+      wordmarkFont: wordmark ? getComputedStyle(wordmark).fontFamily : null,
+      tagline: tagline ? tagline.textContent.trim() : null,
+      note: note ? note.textContent.replace(/\s+/g, ' ').trim() : null,
+      noteCasing: note ? getComputedStyle(note).textTransform : null,
+      position: screen ? getComputedStyle(screen).position : null,
+      z: screen ? Number(getComputedStyle(screen).zIndex) : null,
+      pointer: screen ? getComputedStyle(screen).pointerEvents : null,
+      background: screen ? getComputedStyle(screen).backgroundImage : null,
+      opacity: screen ? Number(getComputedStyle(screen).opacity) : null,
+      img: img ? img.getAttribute('src') : null,
+      imgFilter: img ? getComputedStyle(img).filter : null,
+      imgLoaded: !!(img && img.complete && img.naturalWidth > 0),
+      scrollLocked: getComputedStyle(document.documentElement).overflowY === 'hidden',
+      armed: document.documentElement.classList.contains('preloader-armed'),
+      width: screen ? Math.round(screen.getBoundingClientRect().width) : null,
+      height: screen ? Math.round(screen.getBoundingClientRect().height) : null,
+    };
+  });
+  assert.equal(first.present, true, 'the entry screen is painted on arrival');
+  assert.equal(first.wordmark, 'KYROlll', 'the wordmark carries the brand casing');
+  assert.equal(first.wordmarkCasing, 'none', 'the page-wide uppercase never shouts the ells');
+  assert.match(first.wordmarkFont, /Helvetica/, 'the wordmark keeps the brand cut, not the mono');
+  assert.equal(first.tagline, 'WELCOME TO THE CLUB', 'the club line is printed');
+  assert.match(first.note, /THREE LOWERCASE L \(lll\)/, 'the note spells the three lowercase ells');
+  assert.match(first.note, /THREE UPPERCASE I \(III\)/, 'the note names the wrong spelling');
+  assert.equal(first.noteCasing, 'none', 'the note keeps lll and III exactly as written');
+  assert.equal(first.position, 'fixed', 'the veil covers the viewport');
+  assert.equal(first.width, 1440, 'the veil spans the viewport');
+  assert.equal(first.height, 900, 'the veil covers the whole screen');
+  assert(first.z >= 60 && first.z < 1000000, 'the veil paints above the header and below the dialogs');
+  assert.match(first.background, /radial-gradient/, 'the veil is the store\'s own deep dark field');
+  assert.equal(first.opacity, 1, 'the veil arrives fully opaque');
+  assert.match(first.img, /assets\/kyrolll-logo\.png/, 'the flower emblem is the supplied flat brand mark');
+  assert.equal(first.imgFilter, 'none', 'the emblem keeps its own pixels');
+  assert.equal(first.imgLoaded, true, 'the emblem is in hand for the first paint');
+  assert.equal(first.pointer, 'none', 'the veil can never take a click');
+  assert.equal(first.scrollLocked, false, 'the veil never locks the page scroll');
+  assert.equal(first.armed, false, 'the entry screen arms no scroll-freezing class');
+
+  /* While it is still on screen the page scrolls underneath it. */
+  const scrolled = await page.evaluate(() => {
+    window.scrollTo(0, 600);
+    return Math.round(window.scrollY);
+  });
+  assert(scrolled > 0, 'a wheel or scroll under the veil still moves the archive');
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  /* It fades by itself once the page has loaded, then leaves the DOM. */
+  await page.waitForSelector('#entry-screen.is-done', { state: 'attached', timeout: 6000 });
+  // The class lands one frame before the fade starts, so wait for the fade itself.
+  await page.waitForFunction(
+    () => {
+      const screen = document.getElementById('entry-screen');
+      return !!screen && Number(getComputedStyle(screen).opacity) < 1;
+    },
+    null,
+    { timeout: 2000 },
+  );
+  const leaving = await page.evaluate(() => {
+    const screen = document.getElementById('entry-screen');
+    return {
+      opacity: Number(getComputedStyle(screen).opacity),
+      pointer: getComputedStyle(screen).pointerEvents,
+      visibility: getComputedStyle(screen).visibility,
+    };
+  });
+  assert(leaving.opacity < 1, 'the veil is on its way out');
+  assert.equal(leaving.pointer, 'none', 'the fading veil still takes no pointer');
+  await page.waitForFunction(() => !document.getElementById('entry-screen'), null, { timeout: 4000 });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.entry-screen').length), 0,
+    'the veil is removed from the page entirely');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden'), false,
+    'nothing is left locked after the veil');
+
+  /* And the store underneath is a normal, interactive page from that point on. */
+  await page.locator('#yx-grid [aria-label="Focus FLESH"]').click();
+  await page.waitForSelector('#yx-focus:not([hidden])');
+  const open = await page.evaluate(() => ({
+    title: document.querySelector('[data-yx-focus-title]').textContent.trim(),
+    packs: document.querySelectorAll('#yx-focus [data-yx-pack-row]').length,
+  }));
+  assert.equal(open.title, 'FLESH', 'a record opens after the veil');
+  assert.equal(open.packs, 1, 'its exclusive package is reachable');
+
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
+test('the entry screen lifts on its own when a slow script never lets the page finish loading', async () => {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 800 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // Hold one ordinary secondary script past the veil's hard cap so `load` never
+  // fires in time: the safe fallback, not the load event, has to lift the veil.
+  await page.route('**/seo.js*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    try { await route.continue(); } catch { /* the page has already moved on */ }
+  });
+  await page.goto(homeUrl, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(() => !!document.getElementById('entry-screen')), true,
+    'the veil waits while the page is still loading');
+  await page.waitForFunction(() => !document.getElementById('entry-screen'), null, { timeout: 6000 });
+  assert.equal(await page.evaluate(() => document.getElementById('entry-screen')), null,
+    'the hard cap lifts the veil even though the page never finished loading');
+  // The archive itself already rendered: the veil only covered it.
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#yx-grid .yx-card').length > 0), true,
+    'the store underneath is ready when the veil leaves');
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
