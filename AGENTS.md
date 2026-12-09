@@ -937,10 +937,16 @@ payment gateway.
   The workflow's manual **`reset`** input (`workflow_dispatch`, tick `reset`) bumps `generation`,
   clears `claims` and moves `cursor` past every old message; old messages are then ignored at
   every layer. **That is the supported way to reopen a test beat store-wide.**
-  `downloads.js` calls `lockExclusive(beat.id)` in `finalizeGate` only *after*
-  `syncExclusiveClaims({ force: true })` has applied the seed and polled the bus (both bounded by
-  a timeout), so a gate already open on another device cannot receive a second exclusive license
-  when the first one has been published. The claim is written onto the live catalog entry
+  `downloads.js` issues every exclusive license through `claimExclusive(beat.id)` in
+  `finalizeGate` — never a bare local write and never from a cached unlock. It applies the seed
+  and polls the bus first (bounded), then writes the lock locally (synchronously, so two tabs of
+  one browser can never both pass), publishes the claim, and reads the bus once more to confirm
+  no earlier claim for the beat landed meanwhile. The bus server's clock is the tie-break, so the
+  later claimant is refused before a second exclusive license is issued; their record repaints as
+  `CLAIMED / SOLD OUT`. If the bus cannot be reached the claim still stands locally and in the
+  outbox and is published on the next successful sync — the store never blocks a visitor on a
+  network call. **No beat is exempt from this path**: a launch-day test beat claims, locks and
+  retires exactly like a brand-new drop. The claim is written onto the live catalog entry
   (`exclusiveLocked` + `exclusiveLockedAt` + `exclusiveOwned`), announced as
   `kyrolll:exclusive-locked`, and the shared register announces `kyrolll:exclusive-claims`;
   `script.js` repaints the tile/beat page from either.
@@ -961,8 +967,8 @@ payment gateway.
   freshly issued license; `refreshExclusiveState()` returns early for the owner, so the claim
   bus echoing their own claim can never flip the buyer's page to SOLD OUT.
   **The inline files shelf closes itself, and a finished claim leaves the record.** The
-  shelf is a confirmation rather than a destination on every beat flow — a retired record
-  and a released one alike. `downloads.js` arms an idle timer when the files stage lands
+  shelf is a confirmation rather than a destination on every beat flow, with no per-beat
+  exception. `downloads.js` arms an idle timer when the files stage lands
   (`FILES_AUTOCLOSE_MS`, 9 s), and any interaction with the shelf (a file, the license, a
   scroll, a key) re-arms it. Both the timer and the shelf's own CLOSE go through the one
   `closeFilesFlow()` exit, so a deliberate close and the idle window can never settle the
@@ -972,12 +978,12 @@ payment gateway.
   cover flies home onto is already stamped), then — when `claimCompleted` is set —
   `closeFocus(true)`, which hands the archive back and drops `?focus` from the URL. That
   is what stops a claimed record from being left open with an empty or stale shelf: the
-  files were the last step. A released test beat (one in `EXCLUSIVE_RELEASED`) takes the
-  same exit and is simply never painted as claimed, and a cancelled gate or the buyer's
-  own `YOUR FILES` re-open (`openOwnedFiles`, `claimCompleted: false`) leaves the focused
-  sheet exactly where the visitor was — only the shelf collapses. The buyer's files stay
-  one tap away on the record, and the rule lives in the shared shelf, so it covers every
-  current and future record, not a particular beat.
+  files were the last step. Every beat takes that exit — there is no released/test-beat
+  exemption — and a cancelled gate or the buyer's own `YOUR FILES` re-open
+  (`openOwnedFiles`, `claimCompleted: false`) leaves the focused sheet exactly where the
+  visitor was; only the shelf collapses. The buyer's files stay one tap away on the record,
+  and the rule lives in the shared shelf, so it covers every current and future record, not
+  a particular beat. Reopening a beat is the Action's `reset` input and nothing else.
   `start`/`openMenu` refuse it with a toast even when called directly; a cold `download.html`
   link to a claimed beat shows the secured archive view instead of the files or a gate.
   `isExclusiveLocked(beatId)` answers the register, `isExclusiveOwned(beatId)` answers the
@@ -1024,8 +1030,8 @@ payment gateway.
 `Map`: `isUnlocked(beatId, packageId)` answers from it and `finalizeGate` fills it, but it is a
 **record only** — no path consults it to skip a step, so every selection re-opens the full gate
 and re-requires REVIEW & SIGN, and a reload starts empty. The one durable record it writes goes
-through `KYROlll_HELPERS.lockExclusive` into the **global** exclusive-claims register in
-`catalog.js` (after `syncExclusiveClaims({ force: true })`), not through a gate. The only outbound
+through `KYROlll_HELPERS.claimExclusive` into the **global** exclusive-claims register in
+`catalog.js` (seed + publish + confirm), not through a gate. The only outbound
 request is the
 single authoritative analytics POST at SIGN & UNLOCK (`postAnalytics`: `fetch(endpoint)` with
 `Accept: application/json` and a JSON body), carrying the email, verified full name, beat and

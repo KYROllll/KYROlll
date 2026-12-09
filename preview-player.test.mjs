@@ -27,6 +27,66 @@ const catalogContextFor = (sharedStorage) => {
   return { window, events, storage: store };
 };
 
+/* A register context with a stubbed claim bus, so the claim path's seed fetch,
+   publish and post-publish confirmation can be exercised without a network. The
+   bus answers empty until the page has published a claim; from then on it
+   answers with whatever competing messages the case supplies. */
+const networkedCatalogContextFor = ({ seed, busLines = [], postTime, postId = "ours-1" }) => {
+  const events = [];
+  const store = new Map();
+  const calls = [];
+  let publishedAt = 0;
+  const localStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, String(value)); },
+    removeItem(key) { store.delete(key); },
+    clear() { store.clear(); },
+  };
+  const response = (payload, text) => ({
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve(payload),
+    text: () => Promise.resolve(text == null ? JSON.stringify(payload) : text),
+  });
+  const fetch = (url, options) => {
+    const method = (options && options.method) || "GET";
+    calls.push({ url: String(url), method });
+    if (String(url).includes("exclusive-claims.json")) return Promise.resolve(response(seed));
+    if (method === "POST") {
+      publishedAt = Date.now();
+      return Promise.resolve(response({ id: postId, time: postTime }));
+    }
+    /* Competing messages only appear a moment after this page has published,
+       which is exactly the window the confirmation pass exists to catch. */
+    const deliver = publishedAt > 0 && Date.now() - publishedAt > 120;
+    return Promise.resolve(response(null, deliver ? busLines.join("\n") : ""));
+  };
+  const window = {
+    localStorage,
+    fetch,
+    AbortController,
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (id) => clearTimeout(id),
+    setInterval: () => 0,
+    addEventListener() {},
+    CustomEvent: class {
+      constructor(type, init) { this.type = type; this.detail = init && init.detail; }
+    },
+    dispatchEvent(event) { events.push(event); return true; },
+    KYROlll_EXCLUSIVE_SYNC: {
+      enabled: true, topic: "test-topic", bus: "https://bus.test", pollMs: 999999, seedMs: 999999,
+    },
+  };
+  vm.runInContext(readFileSync(new URL("./catalog.js", import.meta.url), "utf8"), vm.createContext({ window }));
+  return { window, events, storage: store, calls };
+};
+const busClaimLine = ({ beatId, at, ownerId, id, generation }) => JSON.stringify({
+  event: "message",
+  id,
+  time: Math.floor(Date.parse(at) / 1000),
+  message: JSON.stringify({ type: "claim", beatId, at, ownerId, nonce: id, generation }),
+});
+
 test("the fifth release is scheduled, packaged and pointed at the free-download form", () => {
   const { window } = catalogContextFor();
   const catalog = window.KYROlll_CATALOG;
@@ -227,38 +287,39 @@ test("the WHITE NIGHT drop is scheduled for 20:00 today with its cover, MP3, WAV
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
 });
 
-test("GREEN FLESH is permanently released and can never be painted as claimed", () => {
+test("GREEN FLESH claims and locks exactly like every other beat", async () => {
+  /* A launch-day test beat has no exemption from the register: signing for its
+     exclusive license claims it once, paints it as owned, and every later gate
+     is refused. No beat can skip the lock because of its state or type. */
   const storage = new Map();
   const greenFlesh = "a4acc928-410a-4200-8463-13bd9258058d";
   storage.set("kyrolll_exclusive_claims", JSON.stringify({
     version: 2,
     generation: "stale-generation",
-    buyerId: "buyer-stale",
+    buyerId: "buyer-here",
     claims: {
-      [greenFlesh]: { at: "2026-12-01T00:00:00.000Z", ownerId: "buyer-stale", msgId: "stale-1", nonce: "stale-1" },
       squish: { at: "2026-11-17T09:56:34.000Z", ownerId: "buyer-other", msgId: "kept-1", nonce: "kept-1" },
     },
-    outbox: [{ beatId: greenFlesh, at: "2026-12-01T00:00:00.000Z", ownerId: "buyer-stale", nonce: "stale-2" }],
+    outbox: [],
   }));
   const { window } = catalogContextFor(storage);
   const helpers = window.KYROlll_HELPERS;
   const beat = helpers.beatById("green-flesh");
-  assert(beat, "the released beat is still in the catalog");
-  assert.equal(helpers.isExclusiveLocked("green-flesh"), false, "a stale cached claim is ignored");
-  assert.equal(helpers.isExclusiveLocked(greenFlesh), false, "the override answers the id as well as the slug");
-  assert.equal(helpers.isExclusiveOwned("green-flesh"), false, "a stale buyer record is ignored");
-  assert.equal(helpers.exclusiveClaim("green-flesh"), null, "no claim is reported for the released beat");
-  assert.equal(beat.exclusiveLocked, undefined, "the live catalog entry carries no lock");
-  assert.equal(beat.exclusiveOwned, undefined, "the live catalog entry carries no owner");
-  assert.equal(helpers.lockExclusive("green-flesh"), true, "the claim step succeeds so the gate can hand over its files");
-  assert.equal(helpers.isExclusiveLocked("green-flesh"), false, "and it stays unclaimed after the attempt");
-  assert.equal(helpers.isExclusiveOwned("green-flesh"), false, "and it is never marked owned");
-  assert.equal(helpers.exclusiveClaim("green-flesh"), null, "no claim record is written for the released beat");
+  assert(beat, "the test beat is still in the catalog");
+  assert.equal(helpers.isExclusiveLocked("green-flesh"), false, "the test beat starts unclaimed");
+  assert.equal(helpers.lockExclusive("green-flesh"), true, "SIGN & UNLOCK claims the test beat");
+  assert.equal(helpers.isExclusiveLocked(greenFlesh), true, "the id answers the same lock");
+  assert.equal(helpers.isExclusiveOwned(greenFlesh), true, "the claim belongs to this browser");
+  assert.equal(beat.exclusiveLocked, true, "the live catalog entry records the lock");
+  assert.match(beat.exclusiveLockedAt, /^\d{4}-\d{2}-\d{2}T/);
+  assert.equal(helpers.lockExclusive("green-flesh"), false, "a second claim of the same beat is refused");
+  assert.equal(await helpers.claimExclusive("green-flesh"), false, "the claim path refuses it too");
   const saved = JSON.parse(storage.get("kyrolll_exclusive_claims"));
-  assert.equal(saved.claims[greenFlesh], undefined, "the stale claim is purged from the cache");
-  assert.equal(saved.outbox.length, 0, "a pending claim for the released beat is dropped");
-  assert.equal(helpers.isExclusiveLocked("squish"), true, "every other beat keeps its claim");
-  assert.equal(saved.claims.squish.at, "2026-11-17T09:56:34.000Z");
+  assert.equal(saved.claims[greenFlesh].ownerId, saved.buyerId, "the claim is recorded to this buyer");
+  assert.equal(saved.claims.squish.at, "2026-11-17T09:56:34.000Z", "no other beat's claim is disturbed");
+  const revisit = catalogContextFor(storage).window.KYROlll_HELPERS;
+  assert.equal(revisit.isExclusiveLocked("green-flesh"), true, "the lock survives a reload");
+  assert.equal(revisit.isExclusiveOwned("green-flesh"), true, "the buyer keeps ownership across sessions");
 });
 
 test("the exclusive license claims the beat globally and retires its public leases", () => {
@@ -290,8 +351,9 @@ test("the exclusive license claims the beat globally and retires its public leas
   const stranger = catalogContextFor().window.KYROlll_HELPERS;
   assert.equal(stranger.isExclusiveLocked("adll"), false, "a browser with no claim starts unclaimed");
   const downloads = readFileSync(new URL("./downloads.js", import.meta.url), "utf8");
-  assert.match(downloads, /syncExclusiveClaims\(\{ force: true \}\)\.then\(finish, finish\)/, "SIGN & UNLOCK refreshes the shared register before it claims an exclusive beat");
-  assert.match(downloads, /pack\.id === "exclusive"[\s\S]*?lockExclusive\(beat\.id\)/, "SIGN & UNLOCK claims the exclusive beat only once");
+  assert.match(downloads, /claimExclusive\(beat\.id\)/, "SIGN & UNLOCK issues the claim through the register's claim path");
+  assert.match(downloads, /pack\.id === "exclusive"[\s\S]*?claimExclusive\(beat\.id\)/, "the exclusive tier is the one that claims the beat");
+  assert.match(downloads, /CLAIMED \/ SOLD OUT — THIS BEAT IS SECURED/, "a refused claim hands over nothing and says so");
   assert.match(downloads, /holdExclusiveClaim\(beat\)/, "the download layer refuses a claimed beat");
   const script = readFileSync(new URL("./script.js", import.meta.url), "utf8");
   assert.match(script, /data-exclusive-lock/, "the storefront renders the signature badge");
@@ -312,6 +374,41 @@ test("the exclusive license claims the beat globally and retires its public leas
   assert.match(page, /showExclusiveLocked/, "a cold link to a claimed beat shows the secured archive");
   assert.match(page, /isExclusiveOwned/, "a returning buyer sees the ownership marker");
   assert.match(page, /exclusive-lock__stamp/, "the download page's secured archive carries the same flower seal");
+});
+
+test("a claim that loses to an earlier bus claim is refused and repainted as sold out", async () => {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const competitorAt = new Date((nowSec - 2) * 1000).toISOString();
+  const seed = { version: 2, generation: "gen-1", topic: "test-topic", cursor: 0, claims: {} };
+  const { window, storage, calls } = networkedCatalogContextFor({
+    seed,
+    postTime: nowSec,
+    busLines: [busClaimLine({
+      beatId: "adll", at: competitorAt, ownerId: "buyer-other", id: "comp-1", generation: "gen-1",
+    })],
+  });
+  const helpers = window.KYROlll_HELPERS;
+  assert.equal(await helpers.claimExclusive("adll"), false, "the later claim loses to the earlier bus claim");
+  assert.equal(helpers.isExclusiveLocked("adll"), true, "the beat is still locked — one license, first come");
+  assert.equal(helpers.isExclusiveOwned("adll"), false, "the loser never paints the beat as theirs");
+  assert.equal(helpers.beatById("adll").exclusiveOwned, false, "the live catalog entry belongs to the earlier claimant");
+  const post = calls.findIndex((call) => call.method === "POST");
+  assert(post >= 0, "the claim is published to the shared bus");
+  assert(calls.slice(post + 1).some((call) => /\/json\?poll=1/.test(call.url)),
+    "the bus is read again after the publish, before anything is handed over");
+  const saved = JSON.parse(storage.get("kyrolll_exclusive_claims"));
+  assert.equal(saved.claims.adll.ownerId, "buyer-other", "the register keeps the earlier claim");
+});
+
+test("a claim with no earlier bus claim confirms its own lock", async () => {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const seed = { version: 2, generation: "gen-1", topic: "test-topic", cursor: 0, claims: {} };
+  const { window, calls } = networkedCatalogContextFor({ seed, postTime: nowSec, busLines: [] });
+  const helpers = window.KYROlll_HELPERS;
+  assert.equal(await helpers.claimExclusive("adll"), true, "the first claim is granted");
+  assert.equal(helpers.isExclusiveLocked("adll"), true, "the beat is locked at once");
+  assert.equal(helpers.isExclusiveOwned("adll"), true, "the claimant owns the private master");
+  assert(calls.some((call) => call.method === "POST"), "the claim reached the bus");
 });
 
 test("the old local-only register is retired and no client-side unlock helper is exposed", () => {

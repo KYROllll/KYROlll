@@ -1863,32 +1863,13 @@
      this gate was open, the flow is refused instead of handing over a second
      exclusive license. */
   function finalizeGate(beat, pack, onUnlocked, email, serial) {
-    const finish = () => {
-      if (pack.id === "exclusive") {
-        const h = helpers();
-        if (h && h.isExclusiveLocked && h.isExclusiveLocked(beat.id)) {
-          showToast("CLAIMED / SOLD OUT — THIS BEAT IS SECURED");
-          closeGate();
-          return;
-        }
-      }
+    const complete = () => {
+      /* A gate cancelled while the claim was in flight hands over nothing: the
+         visitor closed it deliberately, and no navigation rides out behind the
+         panel they dismissed. */
+      if (!gate) return;
       rememberGrant(beat.id, pack.id, email);
-      /* The exclusive license is the one that takes the beat off the market.
-         The claim is recorded before the success surface (the ALL SET card or
-         the inline files stage) is painted, so the storefront's in-place
-         repaint — which is held off while a gate is open — lands the stamp the
-         moment the panel closes and can never tear that hand-off out from under
-         the visitor. */
-      if (pack.id === "exclusive") {
-        const h = helpers();
-        const claimed = h && h.lockExclusive ? h.lockExclusive(beat.id) : true;
-        if (!claimed) {
-          closeGate();
-          showToast("CLAIMED / SOLD OUT — THIS BEAT IS SECURED");
-          return;
-        }
-      }
-      if (gate && gate.inline) {
+      if (gate.inline) {
         /* The unified inline flow: the same panel turns into the files shelf,
            with the license beside them. Nothing navigates and no separate
            download page is ever needed — the record is still on screen. The
@@ -1906,19 +1887,29 @@
         if (onUnlocked) onUnlocked(beat, pack, email || "", serial || "");
       }, 1400);
     };
-    /* An exclusive claim is a global, first-writer-wins decision now, so the
-       local register is refreshed from the shared seed and the live bus before
-       the license is issued. If that check fails to reach the network, `finish`
-       still runs against the last known state — the storefront never blocks a
-       visitor because a bus is offline. */
+    /* The exclusive license is the claim, so it is issued through the
+       register's claim path: it refreshes the shared seed, writes the lock
+       immediately, publishes it to the bus and confirms no earlier claim won.
+       A refusal means another device secured the beat while this gate was open,
+       so no second exclusive license is handed over and the record repaints as
+       sold out. Nothing here trusts a cached unlock: the claim is re-decided on
+       every signature, for every beat. */
     if (pack.id === "exclusive") {
       const h = helpers();
-      if (h && h.syncExclusiveClaims) {
-        h.syncExclusiveClaims({ force: true }).then(finish, finish);
-        return;
-      }
+      const claim = h && h.claimExclusive
+        ? h.claimExclusive(beat.id)
+        : Promise.resolve(h && h.lockExclusive ? h.lockExclusive(beat.id) : true);
+      Promise.resolve(claim).then((claimed) => {
+        if (!claimed) {
+          closeGate();
+          showToast("CLAIMED / SOLD OUT — THIS BEAT IS SECURED");
+          return;
+        }
+        complete();
+      });
+      return;
     }
-    finish();
+    complete();
   }
 
   /* ------------------------------------------------------------ gate errors */

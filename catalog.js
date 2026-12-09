@@ -479,29 +479,12 @@
   const EXCLUSIVE_POLL_MS = 20000;
   const EXCLUSIVE_SEED_MS = 300000;
 
-  /* Beats that are permanently available again. A claim is never honoured for
-     one of these: the seed, a stale localStorage cache, a shipped
-     `exclusiveLocked` flag and every live bus message are filtered out, and
-     `lockExclusive` refuses, so no browser can paint the beat as claimed or
-     owned. Remove an entry here only when a new claim should be possible. */
-  const EXCLUSIVE_RELEASED = ["a4acc928-410a-4200-8463-13bd9258058d", "green-flesh", "steam"];
-  const forcedAvailableIds = (function () {
-    const ids = {};
-    const beats = (window.KYROlll_CATALOG || []);
-    EXCLUSIVE_RELEASED.forEach((key) => {
-      ids[key] = true;
-      beats.forEach((beat) => {
-        if (!beat) return;
-        const names = [beat.id, beat.slug].concat(Array.isArray(beat.aliases) ? beat.aliases : []);
-        if (names.indexOf(key) !== -1) ids[beat.id] = true;
-      });
-    });
-    return ids;
-  })();
-  function isForcedAvailable(beatIdOrSlug) {
-    if (beatIdOrSlug == null) return false;
-    return !!forcedAvailableIds[String(beatIdOrSlug)];
-  }
+  /* There is no per-beat exemption from the register. Every release — a launch
+     day test beat as much as a brand-new drop — claims exactly once, is painted
+     as claimed afterwards and is refused by every later gate, so the lock can
+     never be skipped because of a beat's state or type. A test beat is reopened
+     the same way every other beat is: the GitHub Action's `reset` input bumps
+     the shared generation. */
 
   /* The live bus is off on a local preview by default, so the Playwright suite
      never publishes test claims into the real store. Add `?globalsync=1` (or
@@ -539,6 +522,7 @@
     cursor: 0,
     seen: {},
     seenCount: 0,
+    seeded: false,
     syncing: null,
     flushing: null,
     pollTimer: 0,
@@ -660,23 +644,6 @@
     outbox: []
   };
   if (!exclusiveClaims.buyerId) exclusiveClaims.buyerId = mintBuyerId();
-  /* Retires any claim or pending outbox item for a released beat, so a stale
-     cache written by an older build can never reopen the lock. */
-  function dropForcedClaims() {
-    let changed = false;
-    Object.keys(exclusiveClaims.claims).forEach((id) => {
-      if (!isForcedAvailable(id)) return;
-      delete exclusiveClaims.claims[id];
-      changed = true;
-    });
-    const kept = exclusiveClaims.outbox.filter((item) => {
-      if (item && isForcedAvailable(item.beatId)) { changed = true; return false; }
-      return true;
-    });
-    if (changed) exclusiveClaims.outbox = kept;
-    return changed;
-  }
-  if (dropForcedClaims()) saveExclusiveClaims();
   function saveExclusiveClaims() {
     const storage = exclusiveStorage();
     if (!storage) return false;
@@ -692,17 +659,11 @@
      as a public sale — never as this browser's purchase. */
   const shippedExclusiveClaims = {};
   window.KYROlll_CATALOG.forEach((beat) => {
-    if (beat && beat.exclusiveLocked && !isForcedAvailable(beat.id)) shippedExclusiveClaims[beat.id] = true;
+    if (beat && beat.exclusiveLocked) shippedExclusiveClaims[beat.id] = true;
   });
   function projectExclusiveClaims() {
     window.KYROlll_CATALOG.forEach((beat) => {
       if (!beat) return;
-      if (isForcedAvailable(beat.id)) {
-        delete beat.exclusiveLocked;
-        delete beat.exclusiveLockedAt;
-        delete beat.exclusiveOwned;
-        return;
-      }
       const record = exclusiveClaims.claims[beat.id];
       if (record) {
         beat.exclusiveLocked = true;
@@ -751,7 +712,7 @@
       const record = parseClaimRecord(records[id]);
       if (!record) return;
       const beat = window.KYROlll_HELPERS && window.KYROlll_HELPERS.beatById ? window.KYROlll_HELPERS.beatById(id) : null;
-      if (!beat || isForcedAvailable(beat.id)) return;
+      if (!beat) return;
       const current = exclusiveClaims.claims[beat.id];
       if (earlierClaim(record, current)) {
         exclusiveClaims.claims[beat.id] = record;
@@ -787,8 +748,7 @@
       reset = true;
     }
     const merged = mergeExclusiveClaims(data.claims, { silent: true });
-    const dropped = dropForcedClaims();
-    if (reset || merged || dropped) {
+    if (reset || merged) {
       saveExclusiveClaims();
       projectExclusiveClaims();
       announceExclusiveClaims();
@@ -895,13 +855,20 @@
        messages are filtered against that generation. Reading both in parallel
        let a first-time visitor drop a live claim because their generation was
        still empty when the message arrived. */
-    const seedRun = exclusiveFetch(exclusiveSync.seed + "?v=" + Date.now(), {
-      cache: "no-store",
-      headers: { Accept: "application/json" }
-    }, 5000).then((response) => response.ok ? response.json() : null).then((data) => {
-      if (data) applyExclusiveSeed(data);
-      return !!data;
-    }).catch(() => false);
+    /* A `bus`-only pass is the claim's post-publish confirmation: the seed was
+       already applied by the pass that opened the gate, and the point is to see
+       a competing claim on the topic as soon as it exists. */
+    const seedRun = options && options.bus ? Promise.resolve(true) :
+      exclusiveFetch(exclusiveSync.seed + "?v=" + Date.now(), {
+        cache: "no-store",
+        headers: { Accept: "application/json" }
+      }, 5000).then((response) => response.ok ? response.json() : null).then((data) => {
+        if (data) {
+          applyExclusiveSeed(data);
+          exclusiveBus.seeded = true;
+        }
+        return !!data;
+      }).catch(() => false);
     const run = seedRun.then((seedOk) => {
       const busRun = exclusiveBus.topic ? exclusiveFetch(
         exclusiveBus.bus + "/" + encodeURIComponent(exclusiveBus.topic) + "/json?poll=1&since=" +
@@ -956,17 +923,14 @@
   }
 
   function isExclusiveLocked(beatId) {
-    if (isForcedAvailable(beatId)) return false;
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     return !!(beat && beat.exclusiveLocked);
   }
   function isExclusiveOwned(beatId) {
-    if (isForcedAvailable(beatId)) return false;
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     return !!(beat && beat.exclusiveLocked && beat.exclusiveOwned);
   }
   function exclusiveClaim(beatId) {
-    if (isForcedAvailable(beatId)) return null;
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     if (!beat) return null;
     const record = exclusiveClaims.claims[beat.id];
@@ -982,10 +946,6 @@
   function lockExclusive(beatId, meta) {
     const beat = window.KYROlll_HELPERS.beatById(beatId);
     if (!beat) return false;
-    /* A released beat is always available, so its exclusive tier still hands
-       over its files: report the claim as granted without recording one, which
-       keeps the gate moving while the beat never paints as claimed or owned. */
-    if (isForcedAvailable(beat.id)) return true;
     if (beat.exclusiveLocked || exclusiveClaims.claims[beat.id]) return false;
     const ownerId = (meta && meta.ownerId) || exclusiveClaims.buyerId;
     const at = new Date(timeNow()).toISOString();
@@ -1006,6 +966,39 @@
     announceExclusiveClaim(beat);
     flushExclusiveOutbox();
     return true;
+  }
+  /* The claim a gate actually makes. `lockExclusive` is the local, synchronous
+     write — two tabs of one browser can never both pass it — and this wrapper is
+     the cross-device hand-off: it applies the shared register first, publishes
+     the claim to the bus, then reads the bus once more to confirm no earlier
+     claim for the beat landed meanwhile. The server's clock decides, so the
+     later claimant is refused before a second exclusive license is issued, and
+     the register's projection repaints their record as CLAIMED / SOLD OUT.
+
+     Every network step is bounded, and a bus that cannot be reached never
+     blocks a claim: it stays recorded locally (and in the outbox) and is
+     published on the next successful sync. */
+  const CLAIM_CONFIRM_MS = 260;
+  function claimExclusive(beatId) {
+    const beat = window.KYROlll_HELPERS.beatById(beatId);
+    if (!beat) return Promise.resolve(false);
+    const online = exclusiveSync.enabled && typeof window.fetch === "function";
+    const preflight = online && !exclusiveBus.seeded
+      ? syncExclusiveClaims({ force: true })
+      : Promise.resolve(null);
+    const settle = () => new Promise((resolve) => {
+      if (typeof window.setTimeout !== "function") { resolve(); return; }
+      window.setTimeout(resolve, CLAIM_CONFIRM_MS);
+    });
+    return Promise.resolve(preflight).catch(() => null).then(() => {
+      if (isExclusiveLocked(beat.id)) return false;
+      if (!lockExclusive(beat.id)) return false;
+      if (!online) return true;
+      return Promise.resolve(flushExclusiveOutbox())
+        .then(settle)
+        .then(() => syncExclusiveClaims({ force: true, bus: true }))
+        .then(() => isExclusiveOwned(beat.id), () => isExclusiveOwned(beat.id));
+    });
   }
   /* There is deliberately no client-side unlock path: a claim can only be
      released store-wide by the GitHub Action's `reset` input, which bumps the
@@ -1189,6 +1182,7 @@
     isExclusiveOwned(beatId) { return isExclusiveOwned(beatId); },
     exclusiveClaim(beatId) { return exclusiveClaim(beatId); },
     lockExclusive(beatId, meta) { return lockExclusive(beatId, meta); },
+    claimExclusive(beatId) { return claimExclusive(beatId); },
     syncExclusiveClaims(options) { return syncExclusiveClaims(options); }
   };
 

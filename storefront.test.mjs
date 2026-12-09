@@ -1519,7 +1519,7 @@ test('a claimed record\'s files shelf closes itself, leaves the record and repai
   await context.close();
 });
 
-test('GREEN FLESH unlocks its files after SIGN & UNLOCK instead of locking out', async () => {
+test('GREEN FLESH claims, closes and locks exactly like every other beat', async () => {
   const { context, page, errors } = await openHome({ viewport: { width: 1440, height: 900 } });
   await page.route('https://formspree.io/**', (route) => route.fulfill({
     status: 200, contentType: 'application/json', body: '{"ok":true}',
@@ -1558,48 +1558,153 @@ test('GREEN FLESH unlocks its files after SIGN & UNLOCK instead of locking out',
   const before = page.url();
   await page.locator('[data-sign-submit]').click();
 
-  /* The released beat hands over its files in the same row: it must never be
-     refused as a claim by another buyer. */
+  const GREEN_ID = 'a4acc928-410a-4200-8463-13bd9258058d';
+  const GREEN_TILE = `#yx-grid [data-yx-beat="${GREEN_ID}"]`;
+
+  /* A launch-day test beat is not exempt from the register: signing for its
+     exclusive license hands over the files and records the claim at once. */
   await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--files', { timeout: 15000 });
-  const unlocked = await page.evaluate(() => ({
+  const unlocked = await page.evaluate((beatId) => ({
     files: document.querySelectorAll('[data-gate-file]').length,
     pdf: document.querySelectorAll('[data-gate-license]').length,
     serial: (document.querySelector('.gate-serial__id') || {}).textContent || '',
     sheetOpen: !document.querySelector('#yx-focus').hidden,
-    lockBadges: document.querySelectorAll('.yx-stamp, .exclusive-badge, [data-exclusive-lock]').length,
-  }));
-  assert.equal(page.url(), before, 'the released beat never bounces out of the flow');
+    locked: window.KYROlll_HELPERS.isExclusiveLocked(beatId),
+    owned: window.KYROlll_HELPERS.isExclusiveOwned(beatId),
+  }), GREEN_ID);
+  assert.equal(page.url(), before, 'the beat never bounces out of the flow');
   assert.equal(unlocked.sheetOpen, true, 'the record stays focused after the signature');
-  assert(unlocked.files >= 1, 'the released beat hands over its files');
+  assert(unlocked.files >= 1, 'the beat hands over its files');
   assert.equal(unlocked.pdf, 1, 'the license download is offered');
-  assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the serial is minted for the released beat');
-  assert.equal(unlocked.lockBadges, 0, 'the released beat is never painted as claimed or owned');
-  /* The files shelf is a confirmation for a released beat too, not a
-     destination: it clears itself after the idle window and the finished flow
-     leaves the record, exactly as a recorded claim does. The released beat is
-     never painted as claimed or owned afterwards. */
-  await page.waitForFunction(() => !document.querySelector('.gate-panel'), null, { timeout: 20000 });
+  assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the serial is minted for the beat');
+  assert.equal(unlocked.locked, true, 'the claim is recorded the moment the signature lands');
+  assert.equal(unlocked.owned, true, 'the claim belongs to this browser');
+
+  /* The shelf is a confirmation, not a destination: CLOSE settles it into the
+     same state the idle window would, and the finished claim leaves the record
+     with its archive already repainted as owned. */
+  await page.locator('.yx-pack.is-selected [data-gate-cancel]').click();
+  await page.waitForFunction(() => !document.querySelector('.gate-panel'));
   await page.waitForFunction(() => document.querySelector('#yx-focus').hidden, null, { timeout: 15000 });
-  const shelfSettled = await page.evaluate(() => ({
-    open: document.documentElement.classList.contains("gate-open"),
-    sheetOpen: !document.querySelector('#yx-focus').hidden,
-    selected: document.querySelectorAll('.yx-pack.is-selected').length,
-    panels: document.querySelectorAll('.gate-panel').length,
-    search: location.search,
-    locked: !!document.querySelector('#yx-grid.is-locked, #yx-grid .yx-card.is-locked'),
-    stamps: document.querySelectorAll('#yx-grid .yx-card__stamp').length,
-  }));
-  assert.equal(shelfSettled.open, false, 'the released beat\'s files shelf closes itself too');
+  const shelfSettled = await page.evaluate((beatId) => {
+    const tile = document.querySelector(`[data-yx-beat="${beatId}"]`);
+    return {
+      open: document.documentElement.classList.contains('gate-open'),
+      sheetOpen: !document.querySelector('#yx-focus').hidden,
+      selected: document.querySelectorAll('.yx-pack.is-selected').length,
+      panels: document.querySelectorAll('.gate-panel').length,
+      search: location.search,
+      locked: !!tile && tile.classList.contains('is-locked'),
+      stamp: (tile && tile.querySelector('.yx-card__stamp .yx-stamp__line') || {}).textContent || '',
+      stored: !!JSON.parse(localStorage.getItem('kyrolll_exclusive_claims') || '{}').claims?.[beatId],
+    };
+  }, GREEN_ID);
+  assert.equal(shelfSettled.open, false, 'closing the shelf clears the gate state');
   assert.equal(shelfSettled.panels, 0, 'no files panel is left behind');
-  assert.equal(shelfSettled.sheetOpen, false, 'the finished flow leaves the released record too');
+  assert.equal(shelfSettled.sheetOpen, false, 'the finished claim leaves the record — nothing stays open');
   assert.equal(shelfSettled.selected, 0, 'the package list returns to rest');
-  assert(!/[?&]focus=/.test(shelfSettled.search), 'the closed released record is dropped from the URL');
-  assert.equal(shelfSettled.locked, false, 'the released beat is never painted as claimed or owned');
-  assert.equal(shelfSettled.stamps, 0, 'no claim stamp is painted for the released beat');
-  const claims = await page.evaluate(() => {
-    try { return JSON.parse(localStorage.getItem('kyrolll_exclusive_claims') || '{}'); } catch (err) { return {}; }
+  assert(!/[?&]focus=/.test(shelfSettled.search), 'the closed record is dropped from the URL');
+  assert.equal(shelfSettled.locked, true, 'the beat is repainted as claimed, like every other beat');
+  assert.equal(shelfSettled.stamp, 'OWNED // YOURS', 'the buyer\'s tile wears the private-master stamp');
+  assert.equal(shelfSettled.stored, true, 'the claim is recorded durably');
+
+  /* The retired record refuses a second claim even when the API is called
+     directly: no gate, no second license, no state to re-enter. */
+  await page.evaluate((beatId) => window.KYROlll_DOWNLOADS.start(beatId, 'exclusive', { inline: true }), GREEN_ID);
+  await page.waitForTimeout(250);
+  const reClaim = await page.evaluate(() => ({
+    panels: document.querySelectorAll('.gate-panel').length,
+    open: document.documentElement.classList.contains('gate-open'),
+  }));
+  assert.equal(reClaim.panels, 0, 'a retired beat opens no second gate');
+  assert.equal(reClaim.open, false, 'a retired beat leaves the gate state clear');
+
+  /* The lock survives a reload, and the buyer keeps their files row while the
+     package list stays gone. */
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector(GREEN_TILE);
+  const reloaded = await page.evaluate((beatId) => {
+    const tile = document.querySelector(`[data-yx-beat="${beatId}"]`);
+    return {
+      locked: !!tile && tile.classList.contains('is-locked'),
+      stamp: (tile && tile.querySelector('.yx-card__stamp .yx-stamp__line') || {}).textContent || '',
+    };
+  }, GREEN_ID);
+  assert.equal(reloaded.locked, true, 'the claim survives the reload');
+  assert.equal(reloaded.stamp, 'OWNED // YOURS', 'the buyer keeps their ownership stamp');
+  await page.locator(GREEN_TILE).click();
+  await page.waitForFunction(() => !document.querySelector('#yx-focus').hidden);
+  await page.waitForSelector('#yx-focus [data-yx-owned-files]', { timeout: 15000 });
+  assert.equal(await page.locator('#yx-focus [data-yx-pack]').count(), 0,
+    'no package gate reopens on the claimed record');
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
+test('a gate that loses the claim to a faster device is refused and repainted as sold out', async () => {
+  const { context, page, errors } = await openHome({ viewport: { width: 1440, height: 900 } });
+  await page.route('https://formspree.io/**', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', body: '{"ok":true}',
+  }));
+  const FLESH_ID = await page.evaluate(() => window.KYROlll_HELPERS.beatById('flesh').id);
+  await page.locator(`#yx-grid [data-yx-beat="${FLESH_ID}"]`).click();
+  await page.waitForFunction(() => !document.querySelector('#yx-focus').hidden);
+  await page.locator('[data-yx-pack]').first().click();
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel');
+  await page.locator('#gate-email').fill('race@example.com');
+  await page.locator('[data-gate-submit]').click();
+  await page.waitForSelector('.yx-pack.is-selected .gate-panel__card--sign');
+
+  /* Another device secures the beat while this gate is open. The local register
+     learns about it (here through the record itself, in production through the
+     bus), and the signature must not issue a second exclusive license. */
+  await page.evaluate((beatId) => window.KYROlll_HELPERS.lockExclusive(beatId, { ownerId: 'buyer-other' }), FLESH_ID);
+
+  await page.locator('#sign-name').fill('Jordan Vega');
+  await page.evaluate(() => { const t = document.querySelector('.sign-terms'); t.scrollTop = t.scrollHeight; });
+  await page.evaluate(() => {
+    const canvas = document.querySelector('.sign-pad__canvas');
+    const rect = canvas.getBoundingClientRect();
+    const at = (fx, fy) => ({ clientX: rect.left + rect.width * fx, clientY: rect.top + rect.height * fy });
+    const fire = (type, fx, fy) => {
+      const p = at(fx, fy);
+      canvas.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true,
+        pointerId: 1, pointerType: 'mouse', isPrimary: true,
+        clientX: p.clientX, clientY: p.clientY, buttons: type === 'pointerup' ? 0 : 1,
+      }));
+    };
+    fire('pointerdown', 0.16, 0.5);
+    for (let i = 0; i <= 14; i += 1) fire('pointermove', 0.16 + i * 0.045, 0.5 + Math.sin(i / 2) * 0.2);
+    fire('pointerup', 0.16 + 14 * 0.045, 0.5 + Math.sin(7) * 0.2);
   });
-  assert.equal((claims.claims || {})['a4acc928-410a-4200-8463-13bd9258058d'], undefined, 'no claim is recorded for the released beat');
+  await page.evaluate(() => { const t = document.querySelector('.sign-terms'); t.scrollTop = t.scrollHeight; });
+  await page.waitForFunction(() => {
+    const submit = document.querySelector('[data-sign-submit]');
+    return submit && !submit.disabled;
+  }, null, { timeout: 15000 });
+  await page.locator('[data-sign-submit]').click();
+
+  /* Nothing is handed over: no files shelf, no license, no second claim. The
+     record stays open on its sold-out state. */
+  await page.waitForFunction(() => !document.querySelector('.gate-panel'), null, { timeout: 15000 });
+  const refused = await page.evaluate((beatId) => ({
+    files: document.querySelectorAll('.gate-panel__card--files').length,
+    panels: document.querySelectorAll('.gate-panel').length,
+    open: document.documentElement.classList.contains('gate-open'),
+    owned: window.KYROlll_HELPERS.isExclusiveOwned(beatId),
+    locked: window.KYROlll_HELPERS.isExclusiveLocked(beatId),
+    packages: document.querySelectorAll('#yx-focus [data-yx-pack]').length,
+  }), FLESH_ID);
+  assert.equal(refused.files, 0, 'a lost claim never reaches the files view');
+  assert.equal(refused.panels, 0, 'the refused gate collapses instead of lingering');
+  assert.equal(refused.open, false, 'the refused gate leaves no open state');
+  assert.equal(refused.owned, false, 'the later signer never owns the beat');
+  assert.equal(refused.locked, true, 'the earlier claim stays the only one');
+  await page.waitForFunction(() => document.querySelectorAll('#yx-focus [data-yx-pack]').length === 0,
+    null, { timeout: 15000 });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#yx-focus [data-yx-pack]').length), 0,
+    'the record repaints as retired, with no package gate to try again');
   for (const failure of errors) assert.fail(`page error: ${failure}`);
   await context.close();
 });
