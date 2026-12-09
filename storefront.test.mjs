@@ -270,8 +270,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     githubLinks: document.querySelectorAll('a[href*="github" i]').length,
     githubText: /GITHUB/i.test(document.querySelector('#yx-tools').innerText),
     releaseNotes: /RELEASE NOTES/i.test(document.querySelector('#yx-tools').innerText),
-    brand: document.querySelector('.site-brand').textContent,
-    brandTransform: getComputedStyle(document.querySelector('.site-brand')).textTransform,
+    brand: document.querySelector('.site-brand img')?.getAttribute('src'),
+    brandAlt: document.querySelector('.site-brand img')?.getAttribute('alt'),
+    brandLabel: document.querySelector('.site-brand')?.getAttribute('aria-label'),
+    brandText: document.querySelector('.site-brand').textContent.trim(),
     brandNoteTransform: getComputedStyle(document.querySelector('.brand-name')).textTransform,
     brandNote: document.querySelector('.studio-card__title .brand-name').textContent,
     pluginAlt: document.querySelector('.studio-card--plugin .studio-card__plugin-img').getAttribute('alt'),
@@ -317,8 +319,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.githubLinks, 0, 'no link points at GitHub');
   assert.equal(tools.githubText, false, 'the tools view never names GitHub');
   assert.equal(tools.releaseNotes, false, 'the release-notes redirect is gone');
-  assert.equal(tools.brand, 'KYROlll', 'the wordmark carries the exact KYROlll casing');
-  assert.equal(tools.brandTransform, 'none', 'no uppercase transform rewrites the wordmark');
+  assert.match(tools.brand, /assets\/kyrolll-wordmark\.png/, 'the header wears the official wordmark graphic');
+  assert.equal(tools.brandText, '', 'the wordmark is the supplied graphic, not typeset text');
+  assert.equal(tools.brandAlt, '', 'the anchor label carries the name, so the mark is decorative');
+  assert.equal(tools.brandLabel, 'KYROlll home', 'the mark keeps the exact KYROlll casing for assistive tech');
   assert.equal(tools.brandNoteTransform, 'none', 'inline brand mentions keep their casing too');
   assert.equal(tools.brandNote, 'KYROlll', 'the card title wears the same wordmark');
   assert.match(tools.pluginAlt, /^KYROlll SOUL/, 'the artwork description uses the same casing');
@@ -2076,14 +2080,15 @@ test('the brand keeps its own lettering and the category headers glitch on a slo
   const { context, page } = await openHome({ viewport: { width: 1440, height: 900 } });
   const type = await page.evaluate(() => {
     const style = (selector) => getComputedStyle(document.querySelector(selector));
-    const brand = style('.site-brand');
+    const brandImg = document.querySelector('.site-brand img');
+    const footerImg = document.querySelector('.site-footer__brand img');
     return {
-      brandFont: brand.fontFamily,
-      brandWeight: brand.fontWeight,
-      brandTracking: parseFloat(brand.letterSpacing),
-      brandSize: parseFloat(brand.fontSize),
-      footerFont: style('.site-footer__brand').fontFamily,
-      footerWeight: style('.site-footer__brand').fontWeight,
+      brandMark: brandImg ? brandImg.getAttribute('src') : null,
+      brandText: document.querySelector('.site-brand').textContent.trim(),
+      brandMarkHeight: brandImg ? Math.round(brandImg.getBoundingClientRect().height) : 0,
+      footerMark: footerImg ? footerImg.getAttribute('src') : null,
+      footerText: document.querySelector('.site-footer__brand').textContent.trim(),
+      footerMarkHeight: footerImg ? Math.round(footerImg.getBoundingClientRect().height) : 0,
       inlineFonts: [...document.querySelectorAll('.brand-name')].map((el) => getComputedStyle(el).fontFamily),
       titleFont: style('.yx-title').fontFamily,
       titleAnimation: style('.yx-title').animationName,
@@ -2092,11 +2097,12 @@ test('the brand keeps its own lettering and the category headers glitch on a slo
       navAnimation: style('.site-nav__link.is-active').animationName,
     };
   });
-  assert.match(type.brandFont, /Helvetica Neue/, 'the wordmark keeps its own bespoke face');
-  assert.equal(type.brandWeight, '800', 'the wordmark keeps its original weight');
-  assert.equal(type.brandTracking, Number((type.brandSize * 0.3).toFixed(2)), 'the wordmark keeps its .3em tracking');
-  assert.match(type.footerFont, /Helvetica Neue/, 'the footer signature uses the same bespoke face');
-  assert.equal(type.footerWeight, '800', 'the footer signature keeps the wordmark weight');
+  assert.match(type.brandMark, /assets\/kyrolll-wordmark\.png/, 'the header renders the official wordmark graphic');
+  assert.equal(type.brandText, '', 'no typeset wordmark is left in the header');
+  assert(type.brandMarkHeight >= 10 && type.brandMarkHeight <= 20, 'the header mark stays a small bar signature');
+  assert.match(type.footerMark, /assets\/kyrolll-wordmark\.png/, 'the footer wears the same official graphic');
+  assert.equal(type.footerText, '', 'no typeset wordmark is left in the footer');
+  assert(type.footerMarkHeight >= 12 && type.footerMarkHeight <= 22, 'the footer signature keeps its size');
   assert(type.inlineFonts.length >= 4, 'every inline mention of the brand carries the wordmark face');
   assert(type.inlineFonts.every((font) => /Helvetica Neue/.test(font)), 'no inline mention falls back to the monospace');
   assert.match(type.titleFont, /mono/i, 'the category title is set in the code monospace');
@@ -2294,21 +2300,24 @@ test('the entry screen greets the club, then lifts and leaves the store free', a
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(homeUrl, { waitUntil: 'domcontentloaded' });
 
-  /* The veil is the first paint: emblem, wordmark, club line, spelling note. */
+  /* The veil is the first paint: emblem, official wordmark graphic, club line. */
   const first = await page.evaluate(() => {
     const screen = document.getElementById('entry-screen');
-    const img = screen && screen.querySelector('img');
-    const note = screen && screen.querySelector('.entry-screen__note');
+    const img = screen && screen.querySelector('.entry-screen__flower img');
     const wordmark = screen && screen.querySelector('.entry-screen__wordmark');
     const tagline = screen && screen.querySelector('.entry-screen__tagline');
     return {
       present: !!screen,
-      wordmark: wordmark ? wordmark.textContent.trim() : null,
-      wordmarkCasing: wordmark ? getComputedStyle(wordmark).textTransform : null,
-      wordmarkFont: wordmark ? getComputedStyle(wordmark).fontFamily : null,
+      parts: screen ? screen.querySelectorAll('.entry-screen__inner > *').length : 0,
+      wordmark: wordmark ? wordmark.getAttribute('src') : null,
+      wordmarkTag: wordmark ? wordmark.tagName : null,
+      wordmarkAlt: wordmark ? wordmark.getAttribute('alt') : null,
+      wordmarkWidth: wordmark ? Math.round(wordmark.getBoundingClientRect().width) : 0,
+      wordmarkLoaded: !!(wordmark && wordmark.complete && wordmark.naturalWidth > 0),
+      note: screen ? !!screen.querySelector('.entry-screen__note') : false,
+      rule: screen ? !!screen.querySelector('.entry-screen__rule') : false,
       tagline: tagline ? tagline.textContent.trim() : null,
-      note: note ? note.textContent.replace(/\s+/g, ' ').trim() : null,
-      noteCasing: note ? getComputedStyle(note).textTransform : null,
+      fade: screen ? parseFloat(getComputedStyle(screen).transitionDuration) : 0,
       position: screen ? getComputedStyle(screen).position : null,
       z: screen ? Number(getComputedStyle(screen).zIndex) : null,
       pointer: screen ? getComputedStyle(screen).pointerEvents : null,
@@ -2324,13 +2333,16 @@ test('the entry screen greets the club, then lifts and leaves the store free', a
     };
   });
   assert.equal(first.present, true, 'the entry screen is painted on arrival');
-  assert.equal(first.wordmark, 'KYROlll', 'the wordmark carries the brand casing');
-  assert.equal(first.wordmarkCasing, 'none', 'the page-wide uppercase never shouts the ells');
-  assert.match(first.wordmarkFont, /Helvetica/, 'the wordmark keeps the brand cut, not the mono');
+  assert.equal(first.parts, 3, 'the veil holds only the flower, the wordmark and the club line');
+  assert.equal(first.wordmarkTag, 'IMG', 'the wordmark is the official graphic, not typeset text');
+  assert.match(first.wordmark, /assets\/kyrolll-wordmark\.png/, 'the veil wears the supplied wordmark cut');
+  assert.equal(first.wordmarkLoaded, true, 'the wordmark graphic is in hand for the first paint');
+  assert.equal(first.wordmarkAlt, '', 'the veil is decorative and already hidden from assistive tech');
+  assert(first.wordmarkWidth >= 150, 'the wordmark reads at display size');
+  assert.equal(first.note, false, 'the helper note under the wordmark is gone');
+  assert.equal(first.rule, false, 'no extra divider crowds the veil');
   assert.equal(first.tagline, 'WELCOME TO THE CLUB', 'the club line is printed');
-  assert.match(first.note, /THREE LOWERCASE L \(lll\)/, 'the note spells the three lowercase ells');
-  assert.match(first.note, /THREE UPPERCASE I \(III\)/, 'the note names the wrong spelling');
-  assert.equal(first.noteCasing, 'none', 'the note keeps lll and III exactly as written');
+  assert(first.fade >= 1.2, 'the veil dissolves slowly and elegantly, not with a blink');
   assert.equal(first.position, 'fixed', 'the veil covers the viewport');
   assert.equal(first.width, 1440, 'the veil spans the viewport');
   assert.equal(first.height, 900, 'the veil covers the whole screen');

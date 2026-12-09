@@ -1,9 +1,9 @@
 /* KYROIII — entry screen ("WELCOME TO THE CLUB").
  *
- * The archive's cold-load veil is markup + CSS: the flower emblem, the wordmark,
- * the club line and the brand's spelling note sit on a pitch-black field for the
- * first paint. This script is the only behaviour it has — it lifts the veil once
- * the page is genuinely ready:
+ * The archive's cold-load veil is markup + CSS: the flower emblem, the official
+ * wordmark graphic and the club line sit on a pitch-black field for the first
+ * paint. This script is the only behaviour it has — it lifts the veil once the
+ * page is genuinely ready:
  *
  *   - `window.load` (every same-origin stylesheet, script and non-lazy image the
  *     first paint needs has arrived), or the hard cap below, whichever comes
@@ -28,7 +28,7 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MIN_MS = reduceMotion ? 260 : 900; // deliberate arrival, never a flicker
   const HARD_CAP_MS = 3000; // never wait past this for a "ready" signal
-  const FADE_MS = reduceMotion ? 60 : 620; // keep in step with style.css
+  const FADE_MS = reduceMotion ? 60 : 1500; // keep in step with style.css
 
   const started = performance.now();
   let dismissed = false;

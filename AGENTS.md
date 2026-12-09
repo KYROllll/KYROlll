@@ -35,9 +35,11 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   blurbs and package names, file names, the support page — is authored in ALL CAPS, and `html
   { text-transform: uppercase }` is the backstop for every text node
   (`input`/`textarea`/`select`/`button` and `::placeholder` are set explicitly too, because
-  Safari does not reliably inherit the casing into form controls). `.brand-name`, `.site-brand`
-  and `.site-footer__brand` are the casing opt-outs: each declares `text-transform: none` so the
-  transform can never shout the ells into `KYROLLL`. Only the *value* a visitor types keeps its
+  Safari does not reliably inherit the casing into form controls). `.brand-name` is the casing
+  opt-out for live text: it declares `text-transform: none` so the transform can never shout the
+  ells into `KYROLLL`. The wordmark itself is the supplied graphic, not typeset text — the entry
+  screen, `.site-brand__mark` (header) and `.site-footer__brand img` all print
+  `assets/kyrolll-wordmark.png` (see below), so no transform can reach them. Only the *value* a visitor types keeps its
   own casing — it is what travels to the provider and into the flow URL — while everything
   rendered is shouted in the brand voice. In the PDF most strings go through `toAscii`
   (`license-pdf.js`), which uppercases before it sanitises; the two exceptions are the
@@ -55,14 +57,25 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   `-0.02em` (a deeper sans-style tracking collides glyphs), the 7 px metadata labels sit
   at 8 px for legibility, and display weights stop at 700 — a synthetic 800/900 smears a
   monospace face. **The wordmark is the one exception, and it covers every instance of the
-  name.** `.site-brand` (the top-left `KYROIII` on every page), the legacy `.brand-wordmark`,
-  the footer signature `.site-footer__brand` and the inline `.brand-name` spans (the archive
-  eyebrows, the `PRODUCED BY KYROIII` foot, the `© 2026 KYROIII` line and the download page's
-  `← KYROIII STORE`) all keep the brand's own bespoke cut — `"Helvetica Neue", Helvetica,
-  Arial, sans-serif`, weight 800 / 900, `.3em` tracking with a matching `text-indent` on the
-  header mark and `-.075em` on the display wordmark. Do not point any of them at
-  `var(--font-mono)`, and wrap a new inline mention in `<span class="brand-name">` rather than
-  styling the sentence around it.
+  name.** Every standalone mark — the entry screen's wordmark, the header `.site-brand__mark`
+  and the footer signature `.site-footer__brand img` — is the official wordmark graphic
+  (`assets/kyrolll-wordmark.png`), so it is the brand's own lettering by construction and never
+  a typeset stand-in. The inline `.brand-name` spans (the archive eyebrows, the `PRODUCED BY
+  KYROIII` foot, the `© 2026 KYROIII` line and the download page's `← KYROIII STORE`) stay live
+  text in the brand's bespoke cut — `"Helvetica Neue", Helvetica, Arial, sans-serif`, weight
+  800, `.3em` tracking — because an image inside an 8 px sentence would not read. The legacy
+  `.brand-wordmark` display face is no longer loaded by any page. Do not point live brand text
+  at `var(--font-mono)`, and wrap a new inline mention in `<span class="brand-name">` rather
+  than styling the sentence around it.
+- **The wordmark is one supplied graphic, used everywhere it appears.**
+  `assets/kyrolll-wordmark.png` is the official `KYROlll` cut from `KYROlll 0001.tiff` on the
+  designer's Desktop, converted with its pixels untouched: the white ink became alpha, the
+  near-black plate was dropped and the mark was tight-cropped (169 × 28 px) so it floats on
+  any black field with no rectangle around it. The entry screen, the header and the footer
+  all print that one file. The PDF embeds the same artwork as `assets/kyrolll-0001.jpg`
+  (`/Im2`, keyed to the certificate's `#0B0B0B` field and cropped to its ink at load), so the
+  page and the certificate wear the same mark. Use the graphic for a new standalone wordmark;
+  do not re-type `KYROlll` in CSS type.
 - **The category headers glitch on a slow clock.** `.yx-title` (the view heading, e.g.
   `FREE BEATS`) and the active `.site-nav__link` run `yxGlitchTitle` / `yxGlitchNav`:
   one shared 7 s `steps(1, end)` cycle that is clean for six seconds, tears for ~120 ms
@@ -546,15 +559,13 @@ drops the spring and settles instantly.
 ## The entry screen is a veil, never an interaction gate
 
 `index.html` opens with a static `.entry-screen` (`#entry-screen`) over the first
-paint: the supplied flat flower emblem (`assets/kyrolll-logo.png`, unfiltered),
-the `KYROlll` wordmark in the brand's own Helvetica cut, `WELCOME TO THE CLUB` in
-the storefront's tracked mono, a hairline, and the spelling note
-(`THREE LOWERCASE L (lll) — NOT THREE UPPERCASE I (III).`). The note is the one
-block that declares `text-transform: none`, because the literal `lll` against
-`III` is the whole point; the wordmark keeps `text-transform: none` for the same
-reason as `.site-brand`. It sits at `z-index: 900` — above the fixed header,
-below the package drawer and the support dialog — on the same deep-dark radial
-field as the rest of the brand's black rooms, and holds the brand's exact casing.
+paint, and it holds exactly three things: the supplied flat flower emblem
+(`assets/kyrolll-logo.png`, unfiltered), the official wordmark graphic
+(`assets/kyrolll-wordmark.png`) and `WELCOME TO THE CLUB` in the storefront's
+tracked mono. There is no helper line, no spelling note, no hairline rule and no
+second mark — the screen is the emblem, the wordmark and the club line, centred
+on the brand's deep-dark radial field. It sits at `z-index: 900` — above the
+fixed header, below the package drawer and the support dialog.
 
 It is a cover, not a dialog:
 
@@ -565,8 +576,11 @@ It is a cover, not a dialog:
   stylesheets, scripts and non-lazy images are in hand), holds a short minimum
   display (`900 ms`, `260 ms` under reduced motion) so a fast connection never
   flickers, and hard-caps the wait at `3000 ms` so one slow secondary asset can
-  never strand the veil. Dismissal adds `.is-done` (the `.62s` opacity fade) and
-  then removes the node outright, dispatching `kyrolll:entry-done`.
+  never strand the veil. Dismissal adds `.is-done` (an unhurried 1.5 s dissolve on
+  `cubic-bezier(.22, .61, .36, 1)` — opacity plus a barely perceptible 1.02 scale
+  — so the loaded page settles in from black rather than the cover blinking off)
+  and then removes the node outright, dispatching `kyrolll:entry-done`.
+  `entry-screen.js`'s `FADE_MS` must stay in step with that stylesheet duration.
 - Two independent escapes exist for a load path that never reaches `load`: the
   script's own hard cap, and a CSS `entryScreenFailsafe` fade at `9s` that is
   cancelled the moment `.is-done` lands. A script-less visitor never sees the

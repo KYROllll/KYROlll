@@ -4042,13 +4042,13 @@ html.preloader-armed { overflow-y: hidden; }
 }
 
 /* ---------- Entry screen: WELCOME TO THE CLUB ----------------------------- */
-/* The archive's cold-load veil: the flower emblem, the wordmark, the club line
-   and the brand's own spelling note on a pitch-black field. It is a cover, not
-   a dialog — `pointer-events: none` for its whole life, so it never blocks a
-   click, a scroll or a focus sheet unfolding underneath it, and it never locks
-   the page's own scrolling. entry-screen.js lifts it once the page has loaded
-   and removes the node after the fade; `html:not(.js) .entry-screen` keeps it
-   out of a script-less visitor's way entirely. */
+/* The archive's cold-load veil: the flower emblem, the official wordmark
+   graphic and the club line on a pitch-black field — nothing else. It is a
+   cover, not a dialog — `pointer-events: none` for its whole life, so it never
+   blocks a click, a scroll or a focus sheet unfolding underneath it, and it
+   never locks the page's own scrolling. entry-screen.js lifts it once the page
+   has loaded and removes the node after the fade; `html:not(.js)
+   .entry-screen` keeps it out of a script-less visitor's way entirely. */
 .entry-screen {
   position: fixed;
   inset: 0;
@@ -4060,20 +4060,24 @@ html.preloader-armed { overflow-y: hidden; }
   opacity: 1;
   pointer-events: none;
   overflow: hidden;
-  transition: opacity .62s ease;
-  will-change: opacity;
+  /* An unhurried dissolve: the veil takes its time leaving, so the loaded
+     store settles in from black instead of the cover blinking off. The barely
+     perceptible scale lets the mark recede as the page arrives. */
+  transition: opacity 1.5s cubic-bezier(.22, .61, .36, 1), transform 1.5s cubic-bezier(.22, .61, .36, 1);
+  will-change: opacity, transform;
   backface-visibility: hidden;
   /* Last-resort escape hatch: if the script never runs (a blocked or broken
      entry-screen.js) the veil still fades itself out instead of sitting over
      the store forever. Any ordinary dismissal lands well before this fires. */
-  animation: entryScreenFailsafe .62s ease 9s forwards;
+  animation: entryScreenFailsafe 1.5s cubic-bezier(.22, .61, .36, 1) 9s forwards;
 }
 html:not(.js) .entry-screen { display: none; }
 .entry-screen.is-done {
   opacity: 0;
+  transform: scale(1.02);
   visibility: hidden;
   animation: none;
-  transition: opacity .62s ease, visibility 0s linear .62s;
+  transition: opacity 1.5s cubic-bezier(.22, .61, .36, 1), transform 1.5s cubic-bezier(.22, .61, .36, 1), visibility 0s linear 1.5s;
 }
 .entry-screen__inner {
   display: flex;
@@ -4088,7 +4092,7 @@ html:not(.js) .entry-screen { display: none; }
 .entry-screen__flower {
   display: block;
   width: clamp(96px, 16vw, 148px);
-  margin: 0 0 22px;
+  margin: 0 0 24px;
 }
 .entry-screen__flower img {
   display: block;
@@ -4098,45 +4102,24 @@ html:not(.js) .entry-screen { display: none; }
      or recoloured to match the page (see the monochrome rule). */
   filter: none;
 }
+/* The official wordmark graphic itself — the supplied cut, never a typeset
+   stand-in — so the veil, the header, the footer and the PDF masthead all
+   wear the exact same mark. The PNG is the original's white ink on
+   transparency, tight-cropped, so it floats on the field with no plate. */
 .entry-screen__wordmark {
-  margin: 0;
-  color: #ffffff;
-  /* The brand's own bespoke lettering, exactly like .site-brand and
-     .brand-wordmark — never the storefront's monospace. */
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: clamp(38px, 6vw, 66px);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -.055em;
-  text-transform: none; /* KYROlll, never KYROLLL */
-  white-space: nowrap;
+  display: block;
+  width: clamp(152px, 21vw, 200px);
+  height: auto;
+  filter: none;
 }
 .entry-screen__tagline {
-  margin: 20px 0 0;
+  margin: 24px 0 0;
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .42em;
   text-indent: .42em;
   line-height: 1.6;
-}
-.entry-screen__rule {
-  display: block;
-  width: 180px;
-  height: 1px;
-  margin: 18px 0 0;
-  background: rgba(255, 255, 255, .22);
-}
-/* The spelling note is the one block that keeps its authored case: the whole
-   point of the line is the literal `lll` against `III`, so the page-wide
-   uppercase must not shout it. It is already authored in caps around them. */
-.entry-screen__note {
-  margin: 14px 0 0;
-  color: #888888;
-  font-size: 8px;
-  letter-spacing: .14em;
-  line-height: 1.9;
-  text-transform: none;
 }
 @keyframes entryScreenReveal {
   from { opacity: 0; transform: translate3d(0, 10px, 0); }
@@ -5071,21 +5054,22 @@ html { --yx-header-h: 64px; }
   border-bottom: 1px solid rgba(255, 255, 255, .12);
   font-family: var(--font-mono);
 }
-/* The wordmark keeps its own bespoke cut: the storefront is set in the code
-   monospace, but the logo is the one mark that is not. Do not point this at
-   `var(--font-mono)` — the Helvetica face, its 800 weight and the wide .3em
-   tracking are the brand's own lettering, and the `text-indent` cancels the
-   trailing sidebearing so the mark sits flush on the left edge of the bar. */
+/* The header wears the official wordmark graphic — the supplied cut, not a
+   typeset stand-in — so the mark is pixel-identical to the footer signature
+   and the PDF's masthead. The image is the print; the casing note in the type
+   section covers the inline `.brand-name` spans, which stay live text. */
 .site-brand {
   justify-self: start;
-  color: #fff;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: .3em;
-  text-indent: .3em;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
   text-decoration: none;
-  text-transform: none; /* KYROlll, not KYROLLL */
+}
+.site-brand__mark {
+  display: block;
+  width: auto;
+  height: 14px;
+  filter: none;
 }
 .site-nav {
   display: flex;
@@ -6603,12 +6587,13 @@ html { --yx-header-h: 64px; }
   color: #555;
 }
 .site-footer__brand {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: .3em;
-  color: #fff;
-  text-transform: none; /* KYROlll, not KYROLLL */
+  line-height: 0;
+}
+.site-footer__brand img {
+  display: block;
+  width: auto;
+  height: 16px;
+  filter: none;
 }
 .site-footer__links {
   display: flex;
@@ -6705,7 +6690,7 @@ html { --yx-header-h: 64px; }
     padding: 0 16px 9px;
     row-gap: 0;
   }
-  .site-brand { font-size: 13px; }
+  .site-brand__mark { height: 12px; }
   .site-header__flower { width: 22px; height: 22px; }
   .site-nav {
     grid-column: 1 / -1;
