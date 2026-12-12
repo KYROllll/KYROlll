@@ -29,7 +29,7 @@
   </script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="style.css?v=242">
+  <link rel="stylesheet" href="style.css?v=243">
   <script src="header-offset.js?v=2" defer></script>
 </head>
 <body>
@@ -65,6 +65,19 @@
 
     <section class="yx-home" id="catalog" aria-labelledby="yx-title">
       <div class="yx-home__head">
+        <div class="holiday-countdown" id="holiday-countdown" data-holiday-countdown data-target="2026-12-25T00:00:00" role="timer" aria-live="polite" aria-label="Holiday countdown">
+          <div class="holiday-countdown__head">
+            <p class="holiday-countdown__kicker">HOLIDAY COUNTDOWN</p>
+            <p class="holiday-countdown__title">UNTIL CHRISTMAS 2026</p>
+          </div>
+          <div class="holiday-countdown__grid" data-holiday-grid>
+            <div class="holiday-countdown__cell"><span class="holiday-countdown__value" data-holiday-days>00</span><span class="holiday-countdown__label">DAYS</span></div>
+            <div class="holiday-countdown__cell"><span class="holiday-countdown__value" data-holiday-hours>00</span><span class="holiday-countdown__label">HOURS</span></div>
+            <div class="holiday-countdown__cell"><span class="holiday-countdown__value" data-holiday-minutes>00</span><span class="holiday-countdown__label">MINUTES</span></div>
+            <div class="holiday-countdown__cell"><span class="holiday-countdown__value" data-holiday-seconds>00</span><span class="holiday-countdown__label">SECONDS</span></div>
+          </div>
+          <p class="holiday-countdown__done" data-holiday-done hidden>HAPPY HOLIDAYS</p>
+        </div>
         <p class="yx-eyebrow"><span class="brand-name">KYROlll</span> — ORIGINAL SOUND <span>/</span> ARCHIVE 001</p>
         <h1 class="yx-title" id="yx-title">FREE BEATS</h1>
         <p class="yx-lede">EVERY RECORD IS FREE. NO CART, NO PAYWALL.<br>SELECT A COVER TO OPEN THE FILES.</p>
@@ -339,6 +352,8 @@
 
     <div class="drawer-stage" aria-hidden="true"></div>
 
+  <div class="snow-layer" data-snow-layer aria-hidden="true"></div>
+
     <footer class="site-footer">
       <p class="site-footer__brand"><img src="assets/kyrolll-wordmark.png?v=1" alt="KYROlll" width="169" height="28" decoding="async"></p>
       <nav class="site-footer__links" aria-label="Official social profiles">
@@ -364,6 +379,7 @@
   <script src="script.js?v=96"></script>
   <script src="storefront.js?v=23"></script>
   <script src="studio.js?v=13"></script>
+  <script src="holiday.js?v=1"></script>
   <script src="vinyl-deck.js?v=2"></script>
   <script src="entry-screen.js?v=2"></script>
   <script src="support.js?v=8"></script>
