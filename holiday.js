@@ -3,7 +3,6 @@
 
   var PRESETS = {
     christmas: { target: '2026-12-25T00:00:00', title: 'UNTIL CHRISTMAS 2026', done: 'MERRY CHRISTMAS' },
-    newyear: { target: '2027-01-01T00:00:00', title: 'UNTIL NEW YEAR 2027', done: 'HAPPY NEW YEAR' },
   };
 
   function ready(fn) {

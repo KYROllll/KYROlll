@@ -6958,7 +6958,7 @@ html { --yx-header-h: 64px; }
   left: auto;
   width: 160px;
   height: 205px;
-  background: url("assets/holiday/christmas-tree.png?v=6") center / contain no-repeat;
+  background: url("assets/holiday/christmas-tree.png?v=7") center / contain no-repeat;
   opacity: 1;
   pointer-events: none;
   animation: holidayFloat 7s ease-in-out infinite;
@@ -7014,7 +7014,7 @@ html { --yx-header-h: 64px; }
   height: 64px;
   z-index: 10;
   aspect-ratio: 1 / 1;
-  background: url("assets/holiday/santa-hat.png?v=6") center / contain no-repeat;
+  background: url("assets/holiday/santa-hat.png?v=7") center / contain no-repeat;
   opacity: 0.9;
   pointer-events: none;
   transform-origin: 30% 90%;
@@ -7055,7 +7055,7 @@ html { --yx-header-h: 64px; }
   right: 0;
   bottom: 0;
   height: 44px;
-  background: url("assets/holiday/holiday-11.png?v=6") center / 100% 100% no-repeat;
+  background: url("assets/holiday/holiday-11.png?v=7") left bottom / auto 100% repeat-x;
   opacity: 0.85;
   pointer-events: none;
   z-index: 2;
@@ -7083,7 +7083,7 @@ html { --yx-header-h: 64px; }
   left: 8%;
   right: 8%;
   height: 26px;
-  background: url("assets/holiday/holiday-10.png?v=6") center / contain no-repeat;
+  background: url("assets/holiday/holiday-10.png?v=7") center / contain no-repeat;
   opacity: 0.6;
   pointer-events: none;
   z-index: 2;
@@ -7107,7 +7107,7 @@ html { --yx-header-h: 64px; }
   top: 12px;
   width: 64px;
   height: 64px;
-  background: url("assets/holiday/recaptcha-checkbox.png?v=6") center / contain no-repeat;
+  background: url("assets/holiday/recaptcha-checkbox.png?v=7") center / contain no-repeat;
   opacity: 0.28;
   pointer-events: none;
   z-index: 0;
@@ -7122,7 +7122,7 @@ body::after {
   bottom: 12px;
   width: 46px;
   height: 46px;
-  background: url("assets/holiday/holiday-10.png?v=6") center / contain no-repeat;
+  background: url("assets/holiday/holiday-10.png?v=7") center / contain no-repeat;
   opacity: 0.22;
   pointer-events: none;
   z-index: 5;
