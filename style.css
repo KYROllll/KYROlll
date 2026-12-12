@@ -5169,6 +5169,37 @@ html { --yx-header-h: 64px; }
   color: #7d7d7d;
 }
 .yx-eyebrow span { color: #3a3a3a; margin: 0 10px; }
+/* Festive garland draped above every section title (image keeps its own pixels). */
+.yx-title {
+  position: relative;
+}
+.yx-title::before {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 100%;
+  height: 30px;
+  margin-bottom: 8px;
+  background: url("assets/holiday/holiday-11.png?v=2") center / contain no-repeat;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: center top;
+  animation: garlandSway 7.5s ease-in-out infinite;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+@keyframes garlandSway {
+  0%, 100% { transform: rotate(-1.5deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(1.5deg) translate3d(0, -2px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yx-title::before { animation: none; }
+}
+@media (max-width: 520px) {
+  .yx-title::before { height: 22px; opacity: 0.6; }
+}
+
 .yx-title {
   margin: 20px 0 18px;
   font-family: var(--font-mono);
@@ -6996,26 +7027,29 @@ html { --yx-header-h: 64px; }
   outline-offset: 2px;
 }
 
-/* Festive corner ornament on beat covers (monochrome-safe: image keeps its own pixels). */
+/* Festive corner ornament on beat covers (monochrome-safe: image keeps its own pixels).
+   The hat sits on the top-right corner of the artwork, small enough to clear
+   the index badge and the claimed-record stamp, with a gentle sway. */
 .yx-card__media::after {
   content: "";
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 22%;
+  top: -4px;
+  right: -2px;
+  width: 26%;
   aspect-ratio: 1 / 1;
-  max-width: 46px;
-  background: url("assets/holiday/santa-hat.png?v=1") center / contain no-repeat;
-  opacity: 0.78;
+  max-width: 52px;
+  min-width: 26px;
+  background: url("assets/holiday/santa-hat.png?v=2") center / contain no-repeat;
+  opacity: 0.85;
   pointer-events: none;
   z-index: 3;
-  transform-origin: 60% 80%;
-  animation: ornamentSway 5.6s ease-in-out infinite;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+  transform-origin: 70% 90%;
+  animation: ornamentSway 6.4s ease-in-out infinite;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
 }
 @keyframes ornamentSway {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(6deg); }
+  0%, 100% { transform: rotate(-8deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(5deg) translate3d(2px, -1px, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .yx-card__media::after { animation: none; }
@@ -7023,3 +7057,126 @@ html { --yx-header-h: 64px; }
 @media (max-width: 480px) {
   .yx-card__media::after { width: 26%; max-width: 34px; opacity: 0.65; }
 }
+/* === FESTIVE HOLIDAY ACCENTS (monochrome CSS; images keep their own pixels) === */
+
+/* Frosted / icy countdown surface treatment. */
+.holiday-countdown {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(4, 4, 4, 0.7);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 50px rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+}
+/* Frost edge highlight along the top. */
+.holiday-countdown::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 20%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0.55) 80%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+/* Christmas tree already painted by ::before; lift it and soften. */
+.holiday-countdown::before {
+  opacity: 0.34;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.18));
+}
+/* Snow/frost dots on the frame corners. */
+.holiday-countdown__head::before,
+.holiday-countdown__head::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.holiday-countdown__head { position: relative; }
+.holiday-countdown__head::before { top: -3px; left: -3px; }
+.holiday-countdown__head::after { top: -3px; right: -3px; }
+
+/* Hanging ornaments strip above the countdown (uses holiday-10). */
+.holiday-countdown__ornaments {
+  position: absolute;
+  top: -18px;
+  left: 8%;
+  right: 8%;
+  height: 26px;
+  background: url("assets/holiday/holiday-10.png?v=2") center / contain no-repeat;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 2;
+  animation: garlandSway 8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-countdown__ornaments { animation: none; }
+}
+
+/* Gift boxes accent beside countdown grid. */
+.holiday-countdown__gifts {
+  position: absolute;
+  right: -14px;
+  bottom: -18px;
+  width: 74px;
+  height: 74px;
+  background: url("assets/holiday/gift-boxes.png?v=2") center / contain no-repeat;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  animation: holidayFloat 9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-countdown__gifts { animation: none; }
+}
+
+/* Wreath / recaptcha accent in the footer corner. */
+.site-footer {
+  position: relative;
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 12px;
+  width: 64px;
+  height: 64px;
+  background: url("assets/holiday/recaptcha-checkbox.png?v=2") center / contain no-repeat;
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+}
+.site-footer > * { position: relative; z-index: 1; }
+
+/* Extra floating ornament on the snow layer area via body accent (small). */
+body::after {
+  content: "";
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  width: 46px;
+  height: 46px;
+  background: url("assets/holiday/holiday-10.png?v=2") center / contain no-repeat;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 5;
+  animation: holidayFloat 11s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; display: none; }
+}
+@media (max-width: 768px) {
+  body::after { display: none; }
+  .holiday-countdown__gifts { width: 52px; height: 52px; }
+}
+
+/* reduced motion for frost animations already covered by existing rules. */
