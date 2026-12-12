@@ -6837,6 +6837,44 @@ html { --yx-header-h: 64px; }
 .yx-pack__gate .gate-panel__card--code .otp-paste:hover,
 .yx-pack__gate .gate-panel__card--code .otp-paste:focus { background: #ffffff; color: #0a0a0a; border-color: #ffffff; }
 
+/* App download gate — the MANAGER build sits behind the same email + code
+   flow as the records, in one clean black-and-white sheet. The field, the
+   consent line and the OTP tiles all reuse the gate's own components, so the
+   two surfaces cannot drift apart. */
+html.app-gate-open { overflow: hidden; }
+.app-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(12px, 4vh, 48px) 16px calc(clamp(12px, 4vh, 48px) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background: rgba(6, 6, 6, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+  overflow-y: auto;
+}
+.app-gate__sheet {
+  width: min(460px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+.app-gate__sheet .gate-field { text-align: left; }
+.app-gate__sheet .gate-form { margin-bottom: 6px; }
+.app-gate__sheet .gate-panel__copy { margin-top: 0; }
+
+@media (max-width: 640px) {
+  .app-gate__sheet { max-height: 92dvh; padding: 20px 16px 24px; }
+  /* 16px is the smallest size iOS will not zoom the page for on focus. */
+  .app-gate__sheet .gate-input { font-size: 16px; }
+}
+
 /* === HOLIDAY SNOW OVERLAY & COUNTDOWN (monochrome only) === */
 .snow-layer {
   position: fixed;

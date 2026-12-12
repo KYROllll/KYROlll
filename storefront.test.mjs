@@ -69,6 +69,19 @@ async function stubStudioNetwork(page) {
     },
     body: 'test',
   }));
+  // The app gate records its verified request on Formspree; the suite answers
+  // it locally (CORS included, so the browser accepts the JSON POST) and never
+  // sends a real submission.
+  await page.route('https://formspree.io/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    headers: {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': 'content-type, accept',
+      'access-control-allow-methods': 'POST, OPTIONS',
+    },
+    body: '{"ok":true}',
+  }));
 }
 
 let browser;
@@ -510,6 +523,42 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   const appleRow = page.locator('[data-studio-build="macArm64"]');
   await appleRow.click();
   await page.waitForTimeout(120);
+  const gate = await page.evaluate(() => {
+    const node = document.querySelector('.app-gate');
+    return {
+      present: Boolean(node),
+      title: node && node.querySelector('#app-gate-title')?.textContent,
+      consent: node && node.querySelector('#app-gate-optin')?.checked,
+      sendDisabled: node && node.querySelector('[data-app-send]')?.disabled,
+      busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  assert.equal(gate.present, true, 'a build row opens the app download gate');
+  assert.equal(gate.title, 'UNLOCK YOUR APP DOWNLOAD', 'the gate names the app download');
+  assert.equal(gate.consent, false, 'the consent box starts unticked');
+  assert.equal(gate.sendDisabled, true, 'the send control waits for a valid address');
+  assert.equal(gate.busy, false, 'no file moves before the gate is passed');
+  assert.equal(gate.overflow, 0, 'the open gate never widens the page');
+
+  // The address alone is not enough: the consent box is a hard block.
+  await page.locator('#app-gate-email').fill('fan@example.com');
+  await page.locator('[data-app-send]').click();
+  await page.waitForTimeout(80);
+  const blocked = await page.evaluate(() => ({
+    visible: !document.querySelector('#app-gate-error')?.hidden,
+    error: document.querySelector('#app-gate-error')?.textContent,
+    busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
+  }));
+  assert.equal(blocked.visible, true, 'an unticked consent box shows a prompt');
+  assert.match(blocked.error, /TICK THE BOX/, 'the prompt asks for the consent confirmation');
+  assert.equal(blocked.busy, false, 'an unticked consent box blocks the download');
+
+  await page.locator('#app-gate-optin').check();
+  await page.locator('[data-app-send]').click();
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
+    'a passed gate closes itself');
   const loading = await page.evaluate(() => {
     const row = document.querySelector('[data-studio-build="macArm64"]');
     const mark = row.querySelector('.studio-dl__load');
@@ -580,7 +629,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(reducedBuilds.rx, '', 'reduced motion never tilts the builds plaque');
   await reducedPage.waitForTimeout(120);
   await reducedPage.locator('[data-studio-build="macArm64"]').click();
-  await reducedPage.waitForTimeout(90);
+  await reducedPage.locator('#app-gate-email').fill('fan@example.com');
+  await reducedPage.locator('#app-gate-optin').check();
+  await reducedPage.locator('[data-app-send]').click();
+  await reducedPage.waitForTimeout(140);
   const reducedMark = await reducedPage.evaluate(() => {
     const row = document.querySelector('[data-studio-build="macArm64"]');
     return {
@@ -649,6 +701,82 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   await context.close();
 });
 
+test('the app gate verifies the code and records the release on Formspree', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const posts = [];
+  // Force Supabase on for this page: the same verification service the beat
+  // gates use, answered by local stubs so no real code or session is minted.
+  await page.addInitScript(() => {
+    window.KYROlll_SUPABASE = { url: 'https://verify.test', anonKey: 'test-publishable-key' };
+  });
+  await stubStudioNetwork(page);
+  const cors = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'content-type, accept, apikey, authorization',
+    'access-control-allow-methods': 'POST, OPTIONS',
+  };
+  await page.route('https://verify.test/auth/v1/otp', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', headers: cors, body: '{}',
+  }));
+  await page.route('https://verify.test/auth/v1/verify', (route) => route.fulfill({
+    status: 200, contentType: 'application/json', headers: cors,
+    body: JSON.stringify({
+      access_token: 'token-123', refresh_token: 'refresh-123', expires_in: 3600,
+      user: { email: 'fan@example.com', email_confirmed_at: '2026-12-13T00:00:00Z' },
+    }),
+  }));
+  await page.route('https://formspree.io/**', (route) => {
+    if (route.request().method() === 'POST') {
+      try { posts.push(JSON.parse(route.request().postData() || '{}')); }
+      catch (error) { posts.push({}); }
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"ok":true}' });
+  });
+  await page.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#yx-tools:not([hidden])');
+  await page.locator('[data-studio-builds-toggle]').click();
+  await page.waitForTimeout(1750);
+  await page.locator('[data-studio-build="macArm64"]').click();
+  await page.waitForTimeout(80);
+  await page.locator('#app-gate-email').fill('fan@example.com');
+  await page.locator('#app-gate-optin').check();
+  await page.locator('[data-app-send]').click();
+  await page.waitForTimeout(220);
+  const codeStep = await page.evaluate(() => {
+    const box = document.querySelector('.app-gate .otp-box');
+    return {
+      boxes: document.querySelectorAll('.app-gate .otp-box').length,
+      title: document.querySelector('.app-gate #app-gate-title')?.textContent,
+      busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
+      border: box ? getComputedStyle(box).borderRadius : '',
+    };
+  });
+  assert.equal(codeStep.boxes, 6, 'the verified flow asks for the 6-digit code');
+  assert.equal(codeStep.title, 'VERIFY YOUR EMAIL', 'the code stage names the verification');
+  assert.equal(codeStep.busy, false, 'no file moves before the code is verified');
+  assert.equal(codeStep.border, '0px', 'the code tiles wear the store\'s sharp edges');
+
+  await page.locator('.app-gate .otp-box').first().click();
+  await page.keyboard.type('123456');
+  await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
+    'a verified code closes the gate');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading')), true,
+    'the verified download starts');
+  assert.equal(posts.length, 1, 'the verified request reaches its own Formspree form');
+  assert.equal(posts[0].email, 'fan@example.com', 'the verified address is recorded');
+  assert.equal(posts[0].opt_in, 'yes', 'the explicit opt-in is recorded');
+  assert.equal(posts[0].app, 'KYROlll MANAGER', 'the app context travels with it');
+  assert.equal(posts[0].build, 'macArm64', 'the chosen build travels with it');
+  assert.match(String(posts[0].release), /^1\./, 'the release version travels with it');
+
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
 test('the tools catalog adopts a newer GitHub release without a site edit', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
@@ -694,6 +822,16 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     headers: { 'content-disposition': 'attachment; filename="KYROlll-MANAGER-1.0.19.exe"' },
     body: 'test',
   }));
+  await page.route('https://formspree.io/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    headers: {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': 'content-type, accept',
+      'access-control-allow-methods': 'POST, OPTIONS',
+    },
+    body: '{"ok":true}',
+  }));
   await page.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#yx-tools:not([hidden])');
   await page.waitForFunction(() => document.querySelector('[data-studio-version]').textContent === '1.0.19');
@@ -717,10 +855,16 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     'KYROlll-MANAGER-Setup-1.0.19.exe',
   ], 'the row file names follow the release assets');
 
-  const target = await page.evaluate(() => {
-    document.querySelector('[data-studio-build="win"]').click();
-    return document.querySelector('.studio-dl-frame')?.getAttribute('src');
-  });
+  // A row hands the file over only after the email gate is passed.
+  await page.locator('[data-studio-builds-toggle]').click();
+  await page.waitForTimeout(1750);
+  await page.locator('[data-studio-build="win"]').click();
+  await page.waitForTimeout(80);
+  await page.locator('#app-gate-email').fill('fan@example.com');
+  await page.locator('#app-gate-optin').check();
+  await page.locator('[data-app-send]').click();
+  await page.waitForTimeout(400);
+  const target = await page.evaluate(() => document.querySelector('.studio-dl-frame')?.getAttribute('src'));
   assert.match(target, /releases\/download\/v1\.0\.19\/KYROlll-MANAGER-Setup-1\.0\.19\.exe$/,
     'the download button targets the newer release asset');
 

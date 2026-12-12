@@ -782,6 +782,17 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   tab stays on the store. No `href`, `target` or GitHub link is emitted anywhere in the tools
   view, and the old `RELEASE NOTES ↗` redirect is gone. The plug-in has no standalone
   installer — the card's CTA hangs the MANAGER plaque, where the app delivers and updates it.
+  **A row opens the app download gate before any file moves.** `studio.js` builds one
+  `.app-gate` sheet (fixed, `z-index: 1000000`, the gate's own `.gate-input`, `.gate-optin`,
+  `.gate-error` and `.kyrolll-btn` components) and asks for an address plus an explicitly
+  ticked consent box. Supabase Auth configured sends the same 6-digit code the beat gates
+  use (`.otp-box` tiles, VERIFY/RESEND); a cold `isVerified` session for the same address
+  skips the code; with Supabase off the flow still ends in the download, so a preview or a
+  local run cannot dead-end. Only after the code verifies (or the unconfigured path passes)
+  does `studio.js` POST the verified address, `opt_in: "yes"` and the app/release/build/file
+  context to its own Formspree form (`SITE.appFormspreeEndpoint`,
+  `https://formspree.io/f/xzegrpjv`) and then start the `.studio-dl-frame` hand-off. The
+  record is best-effort: a failed or slow POST is swallowed and the download proceeds.
 - **`GET IT IN KYROlll MANAGER` hangs the all-builds plaque.** `.studio-builds`
   (`hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows with the release
   version, sizes and working download buttons, in its own 1500 px perspective. It is

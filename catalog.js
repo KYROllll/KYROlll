@@ -35,7 +35,10 @@
   // same Formspree form. The free form is the `KYROIII — FREE DOWNLOADS` form.
   const SITE = window.KYROlll_SITE = {
     formspreeEndpoint: "https://formspree.io/f/mvkkkoew",
-    paidFormspreeEndpoint: ""
+    paidFormspreeEndpoint: "",
+    // The app-download gate records its verified release request on its own
+    // form, so a MANAGER download can never land in the beat-download form.
+    appFormspreeEndpoint: "https://formspree.io/f/xzegrpjv"
   };
 
   // Where the email gate delivers a new subscriber. The gate `fetch`es this URL

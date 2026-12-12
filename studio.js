@@ -358,16 +358,331 @@
     );
   }
 
+  /* ------------------------------------------------- app download gate
+     Every MANAGER build sits behind the store's own email gate before the
+     transfer starts: an address, an explicit opt-in and — when Supabase Auth
+     is configured — the same 6-digit code the beat gates use. The verified
+     submission is recorded on its own Formspree form, then the file is handed
+     over. If Supabase is off (a preview or a local run), the flow still ends in
+     the download, so the storefront cannot dead-end on a missing service. */
+  const APP_FORMSPREE_ENDPOINT = (function () {
+    const site = window.KYROlll_SITE || {};
+    return String(site.appFormspreeEndpoint || "https://formspree.io/f/xzegrpjv");
+  })();
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let appGate = null;
+  let appGateFocus = null;
+
+  const escapeHTML = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  function setAppError(message) {
+    if (!appGate) return;
+    const el = appGate.querySelector("#app-gate-error");
+    if (!el) return;
+    if (!message) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = String(message).toUpperCase();
+  }
+
+  function setAppHint(message) {
+    if (!appGate) return;
+    const el = appGate.querySelector("#app-gate-hint");
+    if (el && message) el.textContent = String(message).toUpperCase();
+  }
+
+  function appGateEscape(event) {
+    if (event.key !== "Escape" || !appGate) return;
+    event.preventDefault();
+    closeAppGate();
+  }
+
+  function closeAppGate(returnFocus) {
+    if (!appGate) return;
+    const node = appGate;
+    appGate = null;
+    node.remove();
+    document.documentElement.classList.remove("app-gate-open");
+    document.removeEventListener("keydown", appGateEscape, true);
+    if (returnFocus !== false && appGateFocus && appGateFocus.isConnected) {
+      try { appGateFocus.focus({ preventScroll: true }); } catch (error) { /* ignore */ }
+    }
+    appGateFocus = null;
+  }
+
+  /* The verified request goes to its own form, and the transfer never waits on
+     it: a failed or slow record is swallowed so the visitor still gets the app. */
+  async function postAppRelease(email, key) {
+    const payload = {
+      email: email,
+      opt_in: "yes",
+      app: "KYROlll MANAGER",
+      release: appVersion || "",
+      build: key,
+      file: fileNameFromUrl(downloadUrls[key]),
+      _subject: "KYROlll MANAGER APP DOWNLOAD"
+    };
+    try {
+      await fetch(APP_FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (error) { /* the record is not a gate on the file */ }
+  }
+
+  function startAppDownload(email, key, row, url) {
+    Promise.resolve(postAppRelease(email, key)).finally(() => {
+      closeAppGate(false);
+      if (row && row.isConnected) markDownloading(row);
+      downloadFrame(url);
+    });
+  }
+
+  function appSheet() {
+    return appGate && appGate.querySelector(".app-gate__sheet");
+  }
+
+  function showAppCodeStep(email, key, row, url) {
+    const sheet = appSheet();
+    if (!sheet) return;
+    sheet.classList.add("gate-panel__card--code");
+    sheet.innerHTML =
+      '<span class="gate-panel__kicker">KYROlll MANAGER</span>' +
+      '<h2 class="gate-panel__title" id="app-gate-title">VERIFY YOUR EMAIL</h2>' +
+      '<p class="gate-panel__copy">WE SENT A 6-DIGIT CODE TO ' + escapeHTML(email) + '.</p>' +
+      '<div class="otp-row"><div class="otp-boxes">' +
+        [0, 1, 2, 3, 4, 5].map((index) =>
+          '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" ' +
+          'autocomplete="one-time-code" aria-label="Verification digit ' + (index + 1) + '">'
+        ).join("") +
+      '</div></div>' +
+      '<p class="gate-error" id="app-gate-error" role="alert" hidden></p>' +
+      '<div class="gate-panel__actions">' +
+        '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-app-cancel>CANCEL</button>' +
+        '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-app-resend>RESEND</button>' +
+        '<button type="button" class="kyrolll-btn" data-app-verify disabled>VERIFY</button>' +
+      '</div>' +
+      '<p class="gate-panel__hint" id="app-gate-hint">ENTER THE 6-DIGIT CODE TO CONTINUE</p>';
+
+    const boxes = [...sheet.querySelectorAll(".otp-box")];
+    const verifyBtn = sheet.querySelector("[data-app-verify]");
+    const resendBtn = sheet.querySelector("[data-app-resend]");
+    const cancelBtn = sheet.querySelector("[data-app-cancel]");
+
+    const readCode = () => boxes.map((box) => String(box.value || "").replace(/\D/g, "").slice(0, 1)).join("");
+    function writeCode(value) {
+      const digits = String(value || "").replace(/\D/g, "").slice(0, 6);
+      boxes.forEach((box, index) => {
+        box.value = digits.charAt(index) || "";
+        box.classList.toggle("filled", !!digits.charAt(index));
+      });
+      if (verifyBtn) verifyBtn.disabled = digits.length !== 6;
+      setAppError("");
+    }
+    function focusBox(index) {
+      const target = boxes[Math.max(0, Math.min(boxes.length - 1, index))];
+      if (target) { try { target.focus({ preventScroll: true }); target.select(); } catch (error) { /* ignore */ } }
+    }
+
+    async function verifyCode() {
+      const code = readCode();
+      if (!/^\d{6}$/.test(code)) return;
+      setAppError("");
+      if (verifyBtn) verifyBtn.disabled = true;
+      const AUTH = window.KYROlll_AUTH;
+      let res;
+      try { res = await AUTH.verifyOtp(email, code); }
+      catch (error) { res = { ok: false, error: (error && error.message) || "NETWORK ERROR" }; }
+      if (!res || !res.ok) {
+        setAppError((res && res.error) ? res.error : "INVALID OR EXPIRED CODE");
+        if (verifyBtn) verifyBtn.disabled = false;
+        focusBox(0);
+        return;
+      }
+      setAppHint("EMAIL VERIFIED — STARTING YOUR DOWNLOAD…");
+      startAppDownload(email, key, row, url);
+    }
+
+    boxes.forEach((box, index) => {
+      box.addEventListener("input", () => {
+        const digit = String(box.value || "").replace(/\D/g, "").slice(-1);
+        box.value = digit;
+        box.classList.toggle("filled", !!digit);
+        const code = readCode();
+        if (verifyBtn) verifyBtn.disabled = code.length !== 6;
+        setAppError("");
+        if (digit && index < boxes.length - 1) focusBox(index + 1);
+        if (code.length === 6) window.setTimeout(() => { if (verifyBtn && !verifyBtn.disabled) verifyCode(); }, 60);
+      });
+      box.addEventListener("keydown", (event) => {
+        if (event.key === "Backspace" && !box.value && index > 0) {
+          event.preventDefault();
+          focusBox(index - 1);
+          boxes[index - 1].value = "";
+          writeCode(readCode());
+          return;
+        }
+        if (event.key === "ArrowLeft" && index > 0) { event.preventDefault(); focusBox(index - 1); return; }
+        if (event.key === "ArrowRight" && index < boxes.length - 1) { event.preventDefault(); focusBox(index + 1); return; }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (verifyBtn && !verifyBtn.disabled) verifyCode();
+          return;
+        }
+        if (!/^[0-9]$/.test(event.key) && event.key.length === 1) event.preventDefault();
+      });
+      box.addEventListener("paste", (event) => {
+        const text = (event.clipboardData && event.clipboardData.getData) ? event.clipboardData.getData("text") : "";
+        const digits = String(text || "").replace(/\D/g, "").slice(0, 6);
+        if (!digits) return;
+        event.preventDefault();
+        writeCode(digits);
+        focusBox(Math.min(digits.length, boxes.length - 1));
+        if (digits.length === 6) window.setTimeout(() => { if (verifyBtn && !verifyBtn.disabled) verifyCode(); }, 60);
+      });
+    });
+
+    if (verifyBtn) verifyBtn.addEventListener("click", verifyCode);
+    if (resendBtn) {
+      resendBtn.addEventListener("click", async () => {
+        setAppError("");
+        resendBtn.disabled = true;
+        const AUTH = window.KYROlll_AUTH;
+        let res;
+        try { res = await AUTH.requestOtp(email); }
+        catch (error) { res = { ok: false, error: (error && error.message) || "NETWORK ERROR" }; }
+        if (!res || !res.ok) setAppError((res && res.error) ? res.error : "COULD NOT RESEND CODE");
+        else setAppHint("NEW CODE SENT");
+        window.setTimeout(() => { resendBtn.disabled = false; }, 20000);
+      });
+    }
+    if (cancelBtn) cancelBtn.addEventListener("click", () => closeAppGate());
+    focusBox(0);
+  }
+
+  function showAppEmailStep(key, row, url) {
+    const sheet = appSheet();
+    if (!sheet) return;
+    sheet.classList.remove("gate-panel__card--code");
+    const AUTH = window.KYROlll_AUTH;
+    const configured = !!(AUTH && typeof AUTH.isConfigured === "function" && AUTH.isConfigured());
+    const submitLabel = configured ? "SEND CODE" : "CONTINUE";
+    const hint = configured
+      ? "ENTER EMAIL AND TICK THE BOX TO GET A CODE"
+      : "ENTER EMAIL AND TICK THE BOX TO CONTINUE";
+    sheet.innerHTML =
+      '<span class="gate-panel__kicker">KYROlll MANAGER</span>' +
+      '<h2 class="gate-panel__title" id="app-gate-title">UNLOCK YOUR APP DOWNLOAD</h2>' +
+      '<p class="gate-panel__copy">ENTER YOUR EMAIL TO GET THE BUILD. WE SEND A CODE WHEN VERIFICATION IS ON.</p>' +
+      '<form class="gate-form" data-app-form novalidate>' +
+        '<label class="gate-field"><span class="gate-field__label">EMAIL</span>' +
+          '<input class="gate-input" id="app-gate-email" name="email" type="email" inputmode="email" ' +
+            'autocomplete="off" spellcheck="false" placeholder="YOU@EMAIL.COM" required>' +
+        '</label>' +
+        '<label class="gate-optin"><input type="checkbox" id="app-gate-optin" name="opt_in">' +
+          '<span>EMAIL ME WHEN NEW PLUG-INS AND APP BUILDS RELEASE</span></label>' +
+      '</form>' +
+      '<p class="gate-error" id="app-gate-error" role="alert" hidden></p>' +
+      '<div class="gate-panel__actions">' +
+        '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-app-cancel>CANCEL</button>' +
+        '<button type="button" class="kyrolll-btn" data-app-send disabled>' + submitLabel + '</button>' +
+      '</div>' +
+      '<p class="gate-panel__hint" id="app-gate-hint">' + hint + '</p>';
+
+    const form = sheet.querySelector("[data-app-form]");
+    const input = sheet.querySelector("#app-gate-email");
+    const optin = sheet.querySelector("#app-gate-optin");
+    const sendBtn = sheet.querySelector("[data-app-send]");
+    const cancelBtn = sheet.querySelector("[data-app-cancel]");
+
+    const refresh = () => {
+      if (sendBtn) sendBtn.disabled = !EMAIL_RE.test(String(input && input.value || "").trim());
+    };
+    if (form) form.addEventListener("submit", (event) => event.preventDefault());
+    if (input) {
+      input.addEventListener("input", () => { setAppError(""); refresh(); });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); if (sendBtn && !sendBtn.disabled) sendBtn.click(); }
+      });
+    }
+    if (optin) optin.addEventListener("change", () => { if (optin.checked) setAppError(""); });
+    if (cancelBtn) cancelBtn.addEventListener("click", () => closeAppGate());
+
+    if (sendBtn) {
+      sendBtn.addEventListener("click", async () => {
+        const email = String(input && input.value || "").trim();
+        if (!EMAIL_RE.test(email)) {
+          setAppError("ENTER A VALID EMAIL ADDRESS");
+          try { if (input) input.focus(); } catch (error) { /* ignore */ }
+          return;
+        }
+        if (!optin || !optin.checked) {
+          setAppError("TICK THE BOX TO CONFIRM YOU AGREE TO RECEIVE PLUG-IN UPDATES");
+          return;
+        }
+        setAppError("");
+        sendBtn.disabled = true;
+
+        if (!configured) {
+          setAppHint("CONFIRMED — STARTING YOUR DOWNLOAD…");
+          startAppDownload(email, key, row, url);
+          return;
+        }
+
+        try {
+          if (typeof AUTH.isVerified === "function" && AUTH.isVerified(email)) {
+            setAppHint("EMAIL VERIFIED — STARTING YOUR DOWNLOAD…");
+            startAppDownload(email, key, row, url);
+            return;
+          }
+        } catch (error) { /* fall through to the code */ }
+
+        setAppHint("SENDING VERIFICATION CODE…");
+        let res;
+        try { res = await AUTH.requestOtp(email); }
+        catch (error) { res = { ok: false, error: (error && error.message) || "NETWORK ERROR" }; }
+        if (!res || !res.ok) {
+          setAppError((res && res.error) ? res.error : "COULD NOT SEND CODE — TRY AGAIN");
+          setAppHint(hint);
+          sendBtn.disabled = false;
+          return;
+        }
+        showAppCodeStep(email, key, row, url);
+      });
+    }
+    refresh();
+  }
+
+  function openAppGate(key, row, url) {
+    if (appGate) closeAppGate(false);
+    appGateFocus = row || document.activeElement;
+    appGate = document.createElement("div");
+    appGate.className = "app-gate";
+    appGate.setAttribute("role", "dialog");
+    appGate.setAttribute("aria-modal", "true");
+    appGate.setAttribute("aria-labelledby", "app-gate-title");
+    appGate.innerHTML = '<div class="app-gate__sheet gate-panel__card"></div>';
+    document.body.appendChild(appGate);
+    document.documentElement.classList.add("app-gate-open");
+    document.addEventListener("keydown", appGateEscape, true);
+    showAppEmailStep(key, row, url);
+    window.setTimeout(() => {
+      const input = appGate && appGate.querySelector("#app-gate-email");
+      if (input) { try { input.focus({ preventScroll: true }); } catch (error) { /* ignore */ } }
+    }, 40);
+  }
+
   /* The all-builds plaque is the only download surface, so one wiring pass
-     covers every build row. */
+     covers every build row — and every row opens the same gate. */
   qa("[data-studio-build]").forEach((row) => {
     row.addEventListener("click", () => {
       if (row.classList.contains("is-downloading")) return;
       const key = row.getAttribute("data-studio-build");
       const url = downloadUrls[key];
       if (!url) return;
-      markDownloading(row);
-      downloadFrame(url);
+      openAppGate(key, row, url);
     });
   });
 
