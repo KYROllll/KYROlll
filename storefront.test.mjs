@@ -296,7 +296,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.buildsTitle, 'KYROlll MANAGER', 'the MANAGER lives in the all-builds plaque');
   assert.equal(tools.hub, true, 'the catalog is headed by a hub bar');
   assert.equal(tools.hubCount, '01', 'the hub counts the product cards');
-  assert.equal(tools.hubVersion, '1.0.16', 'the hub carries the live MANAGER version');
+  assert.equal(tools.hubVersion, '1.0.18', 'the hub carries the live MANAGER version');
   assert.equal(tools.buildsInGrid, false, 'the builds plaque is not part of the catalog grid');
   assert.equal(tools.buildsPosition, 'fixed', 'the builds plaque hangs from the viewport, outside layout flow');
   assert.equal(tools.buildsCord, true, 'the plaque hangs from a cord');
@@ -307,15 +307,15 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.match(tools.mediaMark, /assets\/kyrolll-logo-original\.png/, 'a loading faceplate holds the original flat mark');
   assert.equal(tools.buildsHidden, true, 'the all-builds plaque starts closed');
   assert.equal(tools.buildsToggle, 'false', 'the CTA reports the card as closed');
-  assert.ok(tools.versions.length > 0 && tools.versions.every((version) => version === '1.0.16'),
+  assert.ok(tools.versions.length > 0 && tools.versions.every((version) => version === '1.0.18'),
     'every release number comes from catalog.json');
-  assert.equal(tools.pluginVersion, '1.4.2', 'the plug-in version comes from catalog.json');
+  assert.equal(tools.pluginVersion, '1.4.0', 'the plug-in version comes from catalog.json');
   assert.deepEqual(tools.downloads.map((item) => item.key), ['macArm64', 'macIntel', 'win']);
   assert.deepEqual(tools.downloads.map((item) => item.tag), ['BUTTON', 'BUTTON', 'BUTTON'],
     'the download rows are buttons, not links out to the release page');
-  assert.match(tools.downloads[0].file, /KYROlll-MANAGER-1\.0\.16-arm64\.dmg$/, 'Apple chip DMG');
-  assert.match(tools.downloads[1].file, /KYROlll-MANAGER-1\.0\.16-x64\.dmg$/, 'Intel chip DMG');
-  assert.match(tools.downloads[2].file, /KYROlll-MANAGER-Setup-1\.0\.16\.exe$/, 'Windows installer');
+  assert.match(tools.downloads[0].file, /KYROlll-MANAGER-1\.0\.18-arm64\.dmg$/, 'Apple chip DMG');
+  assert.match(tools.downloads[1].file, /KYROlll-MANAGER-1\.0\.18-x64\.dmg$/, 'Intel chip DMG');
+  assert.match(tools.downloads[2].file, /KYROlll-MANAGER-Setup-1\.0\.18\.exe$/, 'Windows installer');
   assert.equal(tools.githubLinks, 0, 'no link points at GitHub');
   assert.equal(tools.githubText, false, 'the tools view never names GitHub');
   assert.equal(tools.releaseNotes, false, 'the release-notes redirect is gone');
@@ -384,7 +384,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.deepEqual(opened.builds, ['macArm64', 'macIntel', 'win'], 'every build is listed in the plaque');
   assert.deepEqual(opened.platforms, ['MACOS', 'MACOS', 'WINDOWS'],
     'the plaque lists Apple Silicon, Intel and Windows');
-  assert.equal(opened.version, '1.0.16', 'the plaque carries the release version');
+  assert.equal(opened.version, '1.0.18', 'the plaque carries the release version');
   assert.equal(opened.focused, true, 'focus moves to the close control');
   assert.equal(opened.perspective, '1500px', 'the all-builds plaque sits in its own 3D perspective');
   assert.equal(opened.position, 'fixed', 'the plaque hangs free of the page layout');
@@ -659,7 +659,7 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     contentType: 'application/json',
     headers: { 'access-control-allow-origin': '*' },
     body: JSON.stringify({
-      app: { latestVersion: '1.0.16' },
+      app: { latestVersion: '1.0.18' },
       plugins: [{ id: 'kyrolll-soul', version: '1.5.0' }],
     }),
   }));
@@ -668,35 +668,35 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     contentType: 'application/json',
     headers: { 'access-control-allow-origin': '*' },
     body: JSON.stringify({
-      tag_name: 'v1.0.17',
+      tag_name: 'v1.0.19',
       published_at: '2027-01-05T10:00:00Z',
       assets: [
         {
-          name: 'KYROlll-MANAGER-1.0.17-arm64.dmg',
+          name: 'KYROlll-MANAGER-1.0.19-arm64.dmg',
           size: 128000000,
-          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.17/KYROlll-MANAGER-1.0.17-arm64.dmg',
+          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.19/KYROlll-MANAGER-1.0.19-arm64.dmg',
         },
         {
-          name: 'KYROlll-MANAGER-1.0.17-x64.dmg',
+          name: 'KYROlll-MANAGER-1.0.19-x64.dmg',
           size: 133000000,
-          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.17/KYROlll-MANAGER-1.0.17-x64.dmg',
+          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.19/KYROlll-MANAGER-1.0.19-x64.dmg',
         },
         {
-          name: 'KYROlll-MANAGER-Setup-1.0.17.exe',
+          name: 'KYROlll-MANAGER-Setup-1.0.19.exe',
           size: 118000000,
-          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.17/KYROlll-MANAGER-Setup-1.0.17.exe',
+          browser_download_url: 'https://github.com/KYROllll/KYROlll-MANAGER/releases/download/v1.0.19/KYROlll-MANAGER-Setup-1.0.19.exe',
         },
       ],
     }),
   }));
   await page.route('https://github.com/**', (route) => route.fulfill({
     status: 200,
-    headers: { 'content-disposition': 'attachment; filename="KYROlll-MANAGER-1.0.17.exe"' },
+    headers: { 'content-disposition': 'attachment; filename="KYROlll-MANAGER-1.0.19.exe"' },
     body: 'test',
   }));
   await page.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#yx-tools:not([hidden])');
-  await page.waitForFunction(() => document.querySelector('[data-studio-version]').textContent === '1.0.17');
+  await page.waitForFunction(() => document.querySelector('[data-studio-version]').textContent === '1.0.19');
 
   const synced = await page.evaluate(() => ({
     versions: [...document.querySelectorAll('[data-studio-version]')].map((node) => node.textContent),
@@ -705,23 +705,23 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
     sizes: [...document.querySelectorAll('[data-studio-size]')].map((node) => node.textContent),
     files: [...document.querySelectorAll('[data-studio-build]')].map((row) => row.getAttribute('data-studio-file')),
   }));
-  assert.ok(synced.versions.length > 0 && synced.versions.every((version) => version === '1.0.17'),
+  assert.ok(synced.versions.length > 0 && synced.versions.every((version) => version === '1.0.19'),
     'a newer release raises every app version');
   assert.equal(synced.plugin, '1.5.0', 'the repo catalog raises the plug-in version independently');
   assert.equal(synced.released, '05 JAN 2027', 'the release date follows the GitHub release');
   assert.deepEqual(synced.sizes, ['128 MB', '133 MB', '118 MB'],
     'the three build rows follow the release assets');
   assert.deepEqual(synced.files, [
-    'KYROlll-MANAGER-1.0.17-arm64.dmg',
-    'KYROlll-MANAGER-1.0.17-x64.dmg',
-    'KYROlll-MANAGER-Setup-1.0.17.exe',
+    'KYROlll-MANAGER-1.0.19-arm64.dmg',
+    'KYROlll-MANAGER-1.0.19-x64.dmg',
+    'KYROlll-MANAGER-Setup-1.0.19.exe',
   ], 'the row file names follow the release assets');
 
   const target = await page.evaluate(() => {
     document.querySelector('[data-studio-build="win"]').click();
     return document.querySelector('.studio-dl-frame')?.getAttribute('src');
   });
-  assert.match(target, /releases\/download\/v1\.0\.17\/KYROlll-MANAGER-Setup-1\.0\.17\.exe$/,
+  assert.match(target, /releases\/download\/v1\.0\.19\/KYROlll-MANAGER-Setup-1\.0\.19\.exe$/,
     'the download button targets the newer release asset');
 
   for (const failure of errors) assert.fail(`page error: ${failure}`);

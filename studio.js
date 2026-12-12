@@ -40,9 +40,9 @@
      the last-known URLs (the markup carries the matching names) and
      `catalog.json` overwrites them as soon as it lands. */
   const DOWNLOAD_FALLBACKS = {
-    macArm64: "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.16-arm64.dmg",
-    macIntel: "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.16-x64.dmg",
-    win: "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-Setup-1.0.16.exe"
+    macArm64: "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.18-arm64.dmg",
+    macIntel: "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.18-x64.dmg",
+    win: "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-Setup-1.0.18.exe"
   };
   const downloadUrls = Object.assign({}, DOWNLOAD_FALLBACKS);
 
@@ -183,7 +183,7 @@
      never leaves a dead download button. Bump the `v` query whenever
      catalog.json changes: it is the cache-buster a static host needs
      (server.mjs only revalidates .html/.js/.mjs/.css). */
-  fetch("catalog.json?v=2", { cache: "no-cache" })
+  fetch("catalog.json?v=3", { cache: "no-cache" })
     .then((response) => (response.ok ? response.json() : null))
     .then((data) => {
       if (!data) return;

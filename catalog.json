@@ -8,9 +8,9 @@
   },
   "app": {
     "name": "KYROlll MANAGER",
-    "latestVersion": "1.0.16",
-    "updateNumber": 16,
-    "releasedAt": "2026-12-01",
+    "latestVersion": "1.0.18",
+    "updateNumber": 18,
+    "releasedAt": "2026-12-12",
     "releaseNotes": [
       "App updates carry an explicit update number compared against the installed build",
       "Plug-ins delivered and managed inside the app — no standalone plug-in downloads",
@@ -21,17 +21,17 @@
     ],
     "downloads": {
       "macArm64": {
-        "url": "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.16-arm64.dmg",
+        "url": "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.18-arm64.dmg",
         "size": 129997956,
         "sha256": "5ee5bef1334f9d8c306127c2e09dbbb43a004584997d08a80b27941065ec50f1"
       },
       "macIntel": {
-        "url": "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.16-x64.dmg",
+        "url": "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-1.0.18-x64.dmg",
         "size": 134632562,
         "sha256": "de4a0edbf48a267c3b81ebf5a37e26580edc8574075bd64b16a5155d858f6ea9"
       },
       "win": {
-        "url": "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-Setup-1.0.16.exe",
+        "url": "https://github.com/KYROllll/KYROlll-MANAGER/releases/latest/download/KYROlll-MANAGER-Setup-1.0.18.exe",
         "size": 117286398,
         "sha256": "c341206a922c1e587037361ff2902fc2eb70c4736ce1ecae32f4d4181c6c5539"
       }
@@ -42,7 +42,7 @@
     {
       "id": "kyrolll-soul",
       "name": "KYROlll SOUL",
-      "version": "1.4.2",
+      "version": "1.4.0",
       "tagline": "Vintage sample character, one knob.",
       "description": "A one-knob vintage sample-character processor: tape drive and glue, the low-mid body of a vintage console, a smoothly closed top end and a subtle transport drift. At 0 % it is bit-for-bit the dry take, and it is completely silent when nothing is playing.",
       "identifier": "store.kyrolll.soul",
@@ -55,22 +55,22 @@
       "size": 13179484,
       "downloads": {
         "mac": {
-          "url": "https://raw.githubusercontent.com/KYROllll/KYROlll-MANAGER/main/resources/plugins/kyrolll-soul-1.4.2-mac.zip",
-          "fallbackUrl": "app://plugins/kyrolll-soul-1.4.2-mac.zip",
+          "url": "https://raw.githubusercontent.com/KYROllll/KYROlll-MANAGER/main/resources/plugins/kyrolll-soul-1.4.0-mac.zip",
+          "fallbackUrl": "app://plugins/kyrolll-soul-1.4.0-mac.zip",
           "sha256": "0502d0216ecbe0f0456da599f5caeb795543f6c49e1951667e486183dc20be59",
           "size": 13179484
         },
         "win": {
-          "url": "https://raw.githubusercontent.com/KYROllll/KYROlll-MANAGER/main/resources/plugins/kyrolll-soul-1.4.2-win.zip",
-          "fallbackUrl": "app://plugins/kyrolll-soul-1.4.2-win.zip",
+          "url": "https://raw.githubusercontent.com/KYROllll/KYROlll-MANAGER/main/resources/plugins/kyrolll-soul-1.4.0-win.zip",
+          "fallbackUrl": "app://plugins/kyrolll-soul-1.4.0-win.zip",
           "sha256": "f394ae7e548caf7240b8213b05cfd64bcc90a4bae4392d844cfd238126510b89",
           "size": 1639565
         }
       },
       "releaseNotes": [
-        "Ships the real KYROlll SOUL plug-in: the full DSP chain and the rusted faceplate, compiled as a genuine Audio Unit and VST3",
+        "Ships the real KYROlll SOUL plug-in: the full DSP chain and the black-and-white storefront-aligned faceplate with the clean KYROlll mark and an audio-reactive square graph, compiled as a genuine Audio Unit and VST3",
         "One SOUL control drives tape saturation, glue, tone and wow/flutter; 0 % stays bit-identical to the dry signal, with no noise floor",
-        "New editor with the SOUL wheel, OUTPUT trim and BYPASS, and plug-in state that survives save and reload",
+        "New editor with the clean KYROlll mark, an audio-reactive square graph, the SOUL wheel, OUTPUT trim and BYPASS, and plug-in state that survives save and reload",
         "Audio Unit passes auval -strict with zero warnings and still appears under KYROlll as KYROlll SOUL",
         "macOS builds are universal (Apple Silicon + Intel); the Windows VST3 is compiled from the same sources by the Windows build workflow"
       ],
