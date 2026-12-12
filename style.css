@@ -5181,7 +5181,7 @@ html { --yx-header-h: 64px; }
   bottom: 100%;
   height: 56px;
   margin-bottom: 10px;
-  background: url("assets/holiday/holiday-11.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/holiday-11.png?v=5") center / contain no-repeat;
   opacity: 0.72;
   pointer-events: none;
   z-index: 0;
@@ -5334,7 +5334,7 @@ html { --yx-header-h: 64px; }
   position: relative;
   display: block;
   aspect-ratio: 1;
-  overflow: hidden;
+  overflow: visible;
   background: #000000;
 }
 .yx-card__media img {
@@ -6980,15 +6980,16 @@ html { --yx-header-h: 64px; }
 .holiday-countdown::before {
   content: "";
   position: absolute;
-  left: -24px;
-  bottom: -30px;
-  width: 140px;
-  height: 180px;
-  background: url("assets/holiday/christmas-tree.png?v=4") center / contain no-repeat;
-  opacity: 0.22;
+  right: -12px;
+  bottom: -18px;
+  left: auto;
+  width: 160px;
+  height: 205px;
+  background: url("assets/holiday/christmas-tree.png?v=5") center / contain no-repeat;
+  opacity: 1;
   pointer-events: none;
   animation: holidayFloat 7s ease-in-out infinite;
-  z-index: 0;
+  z-index: 5;
 }
 .holiday-countdown > * { position: relative; z-index: 1; }
 @keyframes holidayFloat {
@@ -7033,17 +7034,16 @@ html { --yx-header-h: 64px; }
 .yx-card__media::after {
   content: "";
   position: absolute;
-  top: -2px;
-  left: -2px;
+  top: -14px;
+  left: -14px;
   right: auto;
-  width: 30%;
+  width: 64px;
+  height: 64px;
+  z-index: 10;
   aspect-ratio: 1 / 1;
-  max-width: 52px;
-  min-width: 26px;
-  background: url("assets/holiday/santa-hat.png?v=4") center / contain no-repeat;
-  opacity: 0.85;
+  background: url("assets/holiday/santa-hat.png?v=5") center / contain no-repeat;
+  opacity: 0.9;
   pointer-events: none;
-  z-index: 3;
   transform-origin: 30% 90%;
   animation: ornamentSway 6.4s ease-in-out infinite;
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
@@ -7085,9 +7085,9 @@ html { --yx-header-h: 64px; }
   pointer-events: none;
   z-index: 2;
 }
-/* Christmas tree: clean and sharp, no hazy glow. */
+/* Christmas tree: clean and sharp, fully opaque. */
 .holiday-countdown::before {
-  opacity: 0.55;
+  opacity: 1;
   filter: none;
 }
 /* Snow/frost dots on the frame corners. */
@@ -7113,7 +7113,7 @@ html { --yx-header-h: 64px; }
   left: 8%;
   right: 8%;
   height: 26px;
-  background: url("assets/holiday/holiday-10.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/holiday-10.png?v=5") center / contain no-repeat;
   opacity: 0.6;
   pointer-events: none;
   z-index: 2;
@@ -7130,7 +7130,7 @@ html { --yx-header-h: 64px; }
   bottom: -18px;
   width: 74px;
   height: 74px;
-  background: url("assets/holiday/gift-boxes.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/gift-boxes.png?v=5") center / contain no-repeat;
   opacity: 0.45;
   pointer-events: none;
   z-index: 0;
@@ -7151,7 +7151,7 @@ html { --yx-header-h: 64px; }
   top: 12px;
   width: 64px;
   height: 64px;
-  background: url("assets/holiday/recaptcha-checkbox.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/recaptcha-checkbox.png?v=5") center / contain no-repeat;
   opacity: 0.28;
   pointer-events: none;
   z-index: 0;
@@ -7166,7 +7166,7 @@ body::after {
   bottom: 12px;
   width: 46px;
   height: 46px;
-  background: url("assets/holiday/holiday-10.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/holiday-10.png?v=5") center / contain no-repeat;
   opacity: 0.22;
   pointer-events: none;
   z-index: 5;
