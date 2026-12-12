@@ -388,7 +388,7 @@
       deliverables: {
         exclusive: [
           { file: "assets/previews/no-cap.mp3", name: "KYROIII - NO CAP (100 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap.wav", name: "KYROIII - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/KYROIII.-.NO.CAP.100.BPM.-.FM.wav", name: "KYROIII - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap-stems.zip", name: "KYROIII - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }

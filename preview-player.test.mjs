@@ -852,7 +852,7 @@ test("every beat saves its WAV and tracked stems under the full studio filename"
     assert.equal(zip.name, stem + " - TRACKED STEMS.zip", `${beat.slug}: the stems save under the full studio name`);
     // The asset slug may differ from the save name, but it still has to point at
     // a real WAV / stems archive in the store's release.
-    assert.match(wav.file, /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\/media-v1\/[a-z0-9-]+\.wav$/,
+    assert.match(wav.file, /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\/media-v1\/[A-Za-z0-9._-]+\.wav$/,
       `${beat.slug}: the WAV points at a release asset`);
     assert.match(zip.file, /^https:\/\/github\.com\/KYROllll\/KYROlll\/releases\/download\/media-v1\/[a-z0-9-]+-stems\.zip$/,
       `${beat.slug}: the stems point at a release asset`);

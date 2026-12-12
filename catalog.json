@@ -10,7 +10,7 @@
     "name": "KYROlll MANAGER",
     "latestVersion": "1.0.18",
     "updateNumber": 18,
-    "releasedAt": "2026-12-12",
+    "releasedAt": "2026-12-01",
     "releaseNotes": [
       "App updates carry an explicit update number compared against the installed build",
       "Plug-ins delivered and managed inside the app — no standalone plug-in downloads",
@@ -52,19 +52,13 @@
       ],
       "featured": true,
       "releasedAt": "2026-11-29",
-      "size": 13179484,
+      "size": 13166551,
       "downloads": {
         "mac": {
           "url": "https://raw.githubusercontent.com/KYROllll/KYROlll-MANAGER/main/resources/plugins/kyrolll-soul-1.4.0-mac.zip",
           "fallbackUrl": "app://plugins/kyrolll-soul-1.4.0-mac.zip",
-          "sha256": "0502d0216ecbe0f0456da599f5caeb795543f6c49e1951667e486183dc20be59",
-          "size": 13179484
-        },
-        "win": {
-          "url": "https://raw.githubusercontent.com/KYROllll/KYROlll-MANAGER/main/resources/plugins/kyrolll-soul-1.4.0-win.zip",
-          "fallbackUrl": "app://plugins/kyrolll-soul-1.4.0-win.zip",
-          "sha256": "f394ae7e548caf7240b8213b05cfd64bcc90a4bae4392d844cfd238126510b89",
-          "size": 1639565
+          "sha256": "4eaa9ee5fa2b4274576847d868615a52dd2e165d3249250571d41736cb421c89",
+          "size": 13166551
         }
       },
       "releaseNotes": [
@@ -72,7 +66,7 @@
         "One SOUL control drives tape saturation, glue, tone and wow/flutter; 0 % stays bit-identical to the dry signal, with no noise floor",
         "New editor with the clean KYROlll mark, an audio-reactive square graph, the SOUL wheel, OUTPUT trim and BYPASS, and plug-in state that survives save and reload",
         "Audio Unit passes auval -strict with zero warnings and still appears under KYROlll as KYROlll SOUL",
-        "macOS builds are universal (Apple Silicon + Intel); the Windows VST3 is compiled from the same sources by the Windows build workflow"
+        "macOS builds are universal (Apple Silicon + Intel)"
       ],
       "image": "../assets/kyrolll-soul-plugin.png",
       "order": 1,
