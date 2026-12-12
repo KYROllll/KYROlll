@@ -561,7 +561,7 @@ drops the spring and settles instantly.
 `index.html` opens with a static `.entry-screen` (`#entry-screen`) over the first
 paint, and it holds exactly three things: the supplied flat flower emblem
 (`assets/kyrolll-logo.png`, unfiltered), the official wordmark graphic
-(`assets/kyrolll-wordmark.png`) and `WELCOME TO THE CLUB` in the storefront's
+(`assets/kyrolll-wordmark.png`) and `WORLD IS JUST FOR YOU` in the storefront's
 tracked mono. There is no helper line, no spelling note, no hairline rule and no
 second mark — the screen is the emblem, the wordmark and the club line, centred
 on the brand's deep-dark radial field. It sits at `z-index: 900` — above the
