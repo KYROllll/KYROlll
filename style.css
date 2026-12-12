@@ -6869,6 +6869,36 @@ html.app-gate-open { overflow: hidden; }
 .app-gate__sheet .gate-form { margin-bottom: 6px; }
 .app-gate__sheet .gate-panel__copy { margin-top: 0; }
 
+/* A blocked action stays dark and silver, so it never reads as the white
+   "press me" control until the address and the consent box are both set. */
+.app-gate__sheet .kyrolll-btn:disabled,
+.app-gate__sheet .kyrolll-btn[disabled] {
+  background: #0a0a0a;
+  border-color: #3a3a3a;
+  color: #7a7a7a;
+  cursor: not-allowed;
+}
+.app-gate__sheet .kyrolll-btn:disabled:hover,
+.app-gate__sheet .kyrolll-btn[disabled]:hover {
+  background: #0a0a0a;
+  border-color: #3a3a3a;
+  color: #7a7a7a;
+}
+/* The small PASTE control is the one white pill on the code step. */
+.app-gate__sheet.gate-panel__card--code .otp-paste {
+  padding: 6px 10px;
+  font-size: 9px;
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+.app-gate__sheet.gate-panel__card--code .otp-paste:hover,
+.app-gate__sheet.gate-panel__card--code .otp-paste:focus {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
 @media (max-width: 640px) {
   .app-gate__sheet { max-height: 92dvh; padding: 20px 16px 24px; }
   /* 16px is the smallest size iOS will not zoom the page for on focus. */

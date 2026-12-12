@@ -785,8 +785,14 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   **A row opens the app download gate before any file moves.** `studio.js` builds one
   `.app-gate` sheet (fixed, `z-index: 1000000`, the gate's own `.gate-input`, `.gate-optin`,
   `.gate-error` and `.kyrolll-btn` components) and asks for an address plus an explicitly
-  ticked consent box. Supabase Auth configured sends the same 6-digit code the beat gates
-  use (`.otp-box` tiles, VERIFY/RESEND); a cold `isVerified` session for the same address
+  ticked consent box. Until the address is well formed **and** the box is ticked, the
+  SEND CODE control is `disabled` and painted dark/silver (`.app-gate__sheet
+  .kyrolll-btn:disabled`), and a press on its action row or Enter in the field answers with
+  `TICK THE BOX FIRST TO ENABLE SEND CODE`; ticking the box and a valid address turn it
+  white and live. Supabase Auth configured sends the same 6-digit code the beat gates
+  use (`.otp-box` tiles, VERIFY/RESEND, plus a small white PASTE pill that reads
+  `navigator.clipboard.readText()`, keeps only the digits and fills the tiles; a missing
+  API, a refused permission or an empty clipboard reports it inline); a cold `isVerified` session for the same address
   skips the code; with Supabase off the flow still ends in the download, so a preview or a
   local run cannot dead-end. Only after the code verifies (or the unconfigured path passes)
   does `studio.js` POST the verified address, `opt_in: "yes"` and the app/release/build/file

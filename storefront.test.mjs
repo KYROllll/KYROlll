@@ -541,20 +541,49 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(gate.busy, false, 'no file moves before the gate is passed');
   assert.equal(gate.overflow, 0, 'the open gate never widens the page');
 
-  // The address alone is not enough: the consent box is a hard block.
+  // The address alone is not enough: the send control stays dark and dead.
   await page.locator('#app-gate-email').fill('fan@example.com');
-  await page.locator('[data-app-send]').click();
+  await page.waitForTimeout(60);
+  const lockedSend = await page.evaluate(() => {
+    const btn = document.querySelector('[data-app-send]');
+    return {
+      disabled: btn.disabled,
+      background: getComputedStyle(btn).backgroundColor,
+      cursor: getComputedStyle(btn).cursor,
+      hint: document.querySelector('#app-gate-hint')?.textContent,
+    };
+  });
+  assert.equal(lockedSend.disabled, true, 'the send control waits for the consent box');
+  assert.equal(lockedSend.background, 'rgb(10, 10, 10)', 'a blocked send stays non-white');
+  assert.equal(lockedSend.cursor, 'not-allowed', 'a blocked send reads as dead');
+  assert.match(lockedSend.hint, /TICK THE BOX TO ENABLE (SEND CODE|CONTINUE)/, 'the hint names the missing consent');
+
+  await page.locator('#app-gate-email').press('Enter');
   await page.waitForTimeout(80);
   const blocked = await page.evaluate(() => ({
     visible: !document.querySelector('#app-gate-error')?.hidden,
     error: document.querySelector('#app-gate-error')?.textContent,
+    disabled: document.querySelector('[data-app-send]').disabled,
     busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
   }));
   assert.equal(blocked.visible, true, 'an unticked consent box shows a prompt');
   assert.match(blocked.error, /TICK THE BOX/, 'the prompt asks for the consent confirmation');
+  assert.equal(blocked.disabled, true, 'a refused submit leaves the control dead');
   assert.equal(blocked.busy, false, 'an unticked consent box blocks the download');
 
   await page.locator('#app-gate-optin').check();
+  await page.waitForTimeout(260);
+  const liveSend = await page.evaluate(() => {
+    const btn = document.querySelector('[data-app-send]');
+    return {
+      disabled: btn.disabled,
+      background: getComputedStyle(btn).backgroundColor,
+      hint: document.querySelector('#app-gate-hint')?.textContent,
+    };
+  });
+  assert.equal(liveSend.disabled, false, 'ticking the box frees the send control');
+  assert.equal(liveSend.background, 'rgb(255, 255, 255)', 'the live send wears the white style');
+  assert.match(liveSend.hint, /PRESS (SEND CODE|CONTINUE)/, 'the hint points at the live action');
   await page.locator('[data-app-send]').click();
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
@@ -711,6 +740,15 @@ test('the app gate verifies the code and records the release on Formspree', asyn
   // gates use, answered by local stubs so no real code or session is minted.
   await page.addInitScript(() => {
     window.KYROlll_SUPABASE = { url: 'https://verify.test', anonKey: 'test-publishable-key' };
+    // A controllable clipboard so the PASTE control can be exercised without
+    // a real permission prompt.
+    window.__clip = '';
+    try {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { readText: async () => window.__clip, writeText: async () => {} },
+      });
+    } catch (error) { /* keep the real clipboard */ }
   });
   await stubStudioNetwork(page);
   const cors = {
@@ -747,20 +785,46 @@ test('the app gate verifies the code and records the release on Formspree', asyn
   await page.waitForTimeout(220);
   const codeStep = await page.evaluate(() => {
     const box = document.querySelector('.app-gate .otp-box');
+    const paste = document.querySelector('.app-gate [data-app-paste]');
     return {
       boxes: document.querySelectorAll('.app-gate .otp-box').length,
       title: document.querySelector('.app-gate #app-gate-title')?.textContent,
       busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
       border: box ? getComputedStyle(box).borderRadius : '',
+      paste: paste ? paste.textContent.trim() : '',
+      pasteBg: paste ? getComputedStyle(paste).backgroundColor : '',
+      pasteColor: paste ? getComputedStyle(paste).color : '',
+      pasteWidth: paste ? paste.getBoundingClientRect().width : 0,
+      boxWidth: box ? box.getBoundingClientRect().width : 0,
     };
   });
   assert.equal(codeStep.boxes, 6, 'the verified flow asks for the 6-digit code');
   assert.equal(codeStep.title, 'VERIFY YOUR EMAIL', 'the code stage names the verification');
   assert.equal(codeStep.busy, false, 'no file moves before the code is verified');
   assert.equal(codeStep.border, '0px', 'the code tiles wear the store\'s sharp edges');
+  assert.equal(codeStep.paste, 'PASTE', 'the code step offers a PASTE control');
+  assert.equal(codeStep.pasteBg, 'rgb(255, 255, 255)', 'the PASTE control is white');
+  assert.equal(codeStep.pasteColor, 'rgb(10, 10, 10)', 'the PASTE control reads dark on white');
+  assert.ok(codeStep.pasteWidth > 0 && codeStep.pasteWidth < codeStep.boxWidth * 3,
+    'the PASTE control is a small pill beside the tiles');
 
-  await page.locator('.app-gate .otp-box').first().click();
-  await page.keyboard.type('123456');
+  // An empty clipboard says so and fills nothing.
+  await page.locator('.app-gate [data-app-paste]').click();
+  await page.waitForTimeout(80);
+  const emptyPaste = await page.evaluate(() => ({
+    error: document.querySelector('#app-gate-error')?.textContent,
+    visible: !document.querySelector('#app-gate-error')?.hidden,
+    code: [...document.querySelectorAll('.app-gate .otp-box')].map((box) => box.value).join(''),
+    disabled: document.querySelector('.app-gate [data-app-verify]').disabled,
+  }));
+  assert.equal(emptyPaste.visible, true, 'an empty clipboard reports the miss');
+  assert.match(emptyPaste.error, /CLIPBOARD EMPTY/, 'the fallback asks for the code by hand');
+  assert.equal(emptyPaste.code, '', 'nothing is filled from an empty clipboard');
+  assert.equal(emptyPaste.disabled, true, 'the code step stays locked');
+
+  // A pasted code is cleaned to its digits and verified in place.
+  await page.evaluate(() => { window.__clip = 'Your KYROlll code is 123456'; });
+  await page.locator('.app-gate [data-app-paste]').click();
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
     'a verified code closes the gate');

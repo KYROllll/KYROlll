@@ -452,12 +452,14 @@
       '<span class="gate-panel__kicker">KYROlll MANAGER</span>' +
       '<h2 class="gate-panel__title" id="app-gate-title">VERIFY YOUR EMAIL</h2>' +
       '<p class="gate-panel__copy">WE SENT A 6-DIGIT CODE TO ' + escapeHTML(email) + '.</p>' +
-      '<div class="otp-row"><div class="otp-boxes">' +
+      '<div class="otp-row"><div class="otp-boxes" role="group" aria-label="6-digit verification code">' +
         [0, 1, 2, 3, 4, 5].map((index) =>
           '<input class="otp-box" type="text" inputmode="numeric" maxlength="1" ' +
           'autocomplete="one-time-code" aria-label="Verification digit ' + (index + 1) + '">'
         ).join("") +
-      '</div></div>' +
+      '</div>' +
+      '<button type="button" class="kyrolll-btn kyrolll-btn--ghost otp-paste" data-app-paste>PASTE</button>' +
+      '</div>' +
       '<p class="gate-error" id="app-gate-error" role="alert" hidden></p>' +
       '<div class="gate-panel__actions">' +
         '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-app-cancel>CANCEL</button>' +
@@ -470,6 +472,7 @@
     const verifyBtn = sheet.querySelector("[data-app-verify]");
     const resendBtn = sheet.querySelector("[data-app-resend]");
     const cancelBtn = sheet.querySelector("[data-app-cancel]");
+    const pasteBtn = sheet.querySelector("[data-app-paste]");
 
     const readCode = () => boxes.map((box) => String(box.value || "").replace(/\D/g, "").slice(0, 1)).join("");
     function writeCode(value) {
@@ -545,6 +548,36 @@
     });
 
     if (verifyBtn) verifyBtn.addEventListener("click", verifyCode);
+
+    /* The clipboard button fills the six tiles from whatever the code arrived
+       in. A missing API, a refused permission and an empty clipboard each say
+       so plainly instead of failing silently. */
+    if (pasteBtn) {
+      pasteBtn.addEventListener("click", async () => {
+        setAppError("");
+        const clip = navigator.clipboard;
+        if (!clip || typeof clip.readText !== "function") {
+          setAppError("PASTE NOT AVAILABLE — TYPE THE CODE");
+          focusBox(0);
+          return;
+        }
+        let text = "";
+        try { text = await clip.readText(); }
+        catch (error) { text = ""; }
+        const digits = String(text || "").replace(/\D/g, "").slice(0, 6);
+        if (!digits) {
+          setAppError("CLIPBOARD EMPTY — TYPE THE CODE");
+          focusBox(0);
+          return;
+        }
+        writeCode(digits);
+        focusBox(Math.min(digits.length, boxes.length - 1));
+        if (digits.length === 6) {
+          window.setTimeout(() => { if (verifyBtn && !verifyBtn.disabled) verifyCode(); }, 60);
+        }
+      });
+    }
+
     if (resendBtn) {
       resendBtn.addEventListener("click", async () => {
         setAppError("");
@@ -569,9 +602,10 @@
     const AUTH = window.KYROlll_AUTH;
     const configured = !!(AUTH && typeof AUTH.isConfigured === "function" && AUTH.isConfigured());
     const submitLabel = configured ? "SEND CODE" : "CONTINUE";
-    const hint = configured
-      ? "ENTER EMAIL AND TICK THE BOX TO GET A CODE"
-      : "ENTER EMAIL AND TICK THE BOX TO CONTINUE";
+    const baseHint = "ENTER YOUR EMAIL AND TICK THE BOX TO CONTINUE";
+    const readyHint = configured
+      ? "PRESS SEND CODE TO GET A 6-DIGIT CODE"
+      : "PRESS CONTINUE TO GET THE BUILD";
     sheet.innerHTML =
       '<span class="gate-panel__kicker">KYROlll MANAGER</span>' +
       '<h2 class="gate-panel__title" id="app-gate-title">UNLOCK YOUR APP DOWNLOAD</h2>' +
@@ -589,26 +623,63 @@
         '<button type="button" class="kyrolll-btn kyrolll-btn--ghost" data-app-cancel>CANCEL</button>' +
         '<button type="button" class="kyrolll-btn" data-app-send disabled>' + submitLabel + '</button>' +
       '</div>' +
-      '<p class="gate-panel__hint" id="app-gate-hint">' + hint + '</p>';
+      '<p class="gate-panel__hint" id="app-gate-hint">' + baseHint + '</p>';
 
     const form = sheet.querySelector("[data-app-form]");
     const input = sheet.querySelector("#app-gate-email");
     const optin = sheet.querySelector("#app-gate-optin");
     const sendBtn = sheet.querySelector("[data-app-send]");
     const cancelBtn = sheet.querySelector("[data-app-cancel]");
+    const hintEl = sheet.querySelector("#app-gate-hint");
 
+    const readEmail = () => String(input && input.value || "").trim();
+    const optedIn = () => !!(optin && optin.checked);
+
+    /* The send control is only white and live once the address is well formed
+       AND the consent box is ticked; until then it stays a dark, dead button. */
     const refresh = () => {
-      if (sendBtn) sendBtn.disabled = !EMAIL_RE.test(String(input && input.value || "").trim());
+      const emailOk = EMAIL_RE.test(readEmail());
+      const opted = optedIn();
+      if (sendBtn) sendBtn.disabled = !(emailOk && opted);
+      if (hintEl) {
+        if (!opted && emailOk) hintEl.textContent = "TICK THE BOX TO ENABLE " + submitLabel;
+        else if (opted && !emailOk) hintEl.textContent = "ENTER A VALID EMAIL ADDRESS";
+        else hintEl.textContent = (emailOk && opted) ? readyHint : baseHint;
+      }
     };
-    if (form) form.addEventListener("submit", (event) => event.preventDefault());
+
+    function showBlocked() {
+      if (!optedIn()) {
+        setAppError("TICK THE BOX FIRST TO ENABLE " + submitLabel);
+      } else {
+        setAppError("ENTER A VALID EMAIL ADDRESS");
+        try { if (input) input.focus(); } catch (error) { /* ignore */ }
+      }
+    }
+
+    if (form) form.addEventListener("submit", (event) => { event.preventDefault(); showBlocked(); });
     if (input) {
       input.addEventListener("input", () => { setAppError(""); refresh(); });
       input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") { event.preventDefault(); if (sendBtn && !sendBtn.disabled) sendBtn.click(); }
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (sendBtn && !sendBtn.disabled) sendBtn.click();
+        else showBlocked();
       });
     }
-    if (optin) optin.addEventListener("change", () => { if (optin.checked) setAppError(""); });
+    if (optin) optin.addEventListener("change", () => { setAppError(""); refresh(); });
     if (cancelBtn) cancelBtn.addEventListener("click", () => closeAppGate());
+
+    /* The dead button takes no clicks, so a press on the action row answers
+       with the reason instead of doing nothing. */
+    const actions = sheet.querySelector(".gate-panel__actions");
+    if (actions) {
+      actions.addEventListener("click", (event) => {
+        if (!sendBtn || !sendBtn.disabled) return;
+        if (event.target.closest("[data-app-cancel]")) return;
+        showBlocked();
+      });
+    }
 
     if (sendBtn) {
       sendBtn.addEventListener("click", async () => {
@@ -619,7 +690,7 @@
           return;
         }
         if (!optin || !optin.checked) {
-          setAppError("TICK THE BOX TO CONFIRM YOU AGREE TO RECEIVE PLUG-IN UPDATES");
+          showBlocked();
           return;
         }
         setAppError("");
@@ -645,7 +716,7 @@
         catch (error) { res = { ok: false, error: (error && error.message) || "NETWORK ERROR" }; }
         if (!res || !res.ok) {
           setAppError((res && res.error) ? res.error : "COULD NOT SEND CODE — TRY AGAIN");
-          setAppHint(hint);
+          setAppHint(readyHint);
           sendBtn.disabled = false;
           return;
         }
