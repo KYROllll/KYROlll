@@ -5169,36 +5169,8 @@ html { --yx-header-h: 64px; }
   color: #7d7d7d;
 }
 .yx-eyebrow span { color: #3a3a3a; margin: 0 10px; }
-/* Festive garland draped above every section title (image keeps its own pixels). */
-.yx-title {
-  position: relative;
-}
-.yx-title::before {
-  content: "";
-  position: absolute;
-  left: -12%;
-  right: -12%;
-  bottom: 100%;
-  height: 56px;
-  margin-bottom: 10px;
-  background: url("assets/holiday/holiday-11.png?v=5") center / contain no-repeat;
-  opacity: 0.72;
-  pointer-events: none;
-  z-index: 0;
-  transform-origin: center top;
-  animation: garlandSway 7.5s ease-in-out infinite;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
-}
-@keyframes garlandSway {
-  0%, 100% { transform: rotate(-1.5deg) translate3d(0, 0, 0); }
-  50% { transform: rotate(1.5deg) translate3d(0, -2px, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .yx-title::before { animation: none; }
-}
-@media (max-width: 520px) {
-  .yx-title::before { height: 22px; opacity: 0.6; }
-}
+/* Garland is now mounted along the countdown timer (see below); section titles
+   no longer carry a garland. */
 
 .yx-title {
   margin: 20px 0 18px;
@@ -6909,10 +6881,11 @@ html { --yx-header-h: 64px; }
 .holiday-countdown__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
   gap: 8px 16px;
   margin-bottom: 12px;
+  text-align: center;
 }
 .holiday-countdown__kicker {
   font-size: 8px;
@@ -6985,7 +6958,7 @@ html { --yx-header-h: 64px; }
   left: auto;
   width: 160px;
   height: 205px;
-  background: url("assets/holiday/christmas-tree.png?v=5") center / contain no-repeat;
+  background: url("assets/holiday/christmas-tree.png?v=6") center / contain no-repeat;
   opacity: 1;
   pointer-events: none;
   animation: holidayFloat 7s ease-in-out infinite;
@@ -7029,7 +7002,7 @@ html { --yx-header-h: 64px; }
 }
 
 /* Festive corner ornament on beat covers (monochrome-safe: image keeps its own pixels).
-   The hat sits on the top-right corner of the artwork, small enough to clear
+   The hat sits on the top-left corner of the artwork, small enough to clear
    the index badge and the claimed-record stamp, with a gentle sway. */
 .yx-card__media::after {
   content: "";
@@ -7041,7 +7014,7 @@ html { --yx-header-h: 64px; }
   height: 64px;
   z-index: 10;
   aspect-ratio: 1 / 1;
-  background: url("assets/holiday/santa-hat.png?v=5") center / contain no-repeat;
+  background: url("assets/holiday/santa-hat.png?v=6") center / contain no-repeat;
   opacity: 0.9;
   pointer-events: none;
   transform-origin: 30% 90%;
@@ -7073,38 +7046,35 @@ html { --yx-header-h: 64px; }
     0 18px 50px rgba(0, 0, 0, 0.6);
   border-radius: 2px;
 }
-/* Frost edge highlight along the top. */
+/* Festive garland mounted flush along the bottom edge of the timer, spanning
+   its full width. */
 .holiday-countdown::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 20%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0.55) 80%, transparent 100%);
+  bottom: 0;
+  height: 44px;
+  background: url("assets/holiday/holiday-11.png?v=6") center / 100% 100% no-repeat;
+  opacity: 0.85;
   pointer-events: none;
   z-index: 2;
+  transform-origin: center bottom;
+  animation: garlandSway 7.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-countdown::after { animation: none; }
+}
+@keyframes garlandSway {
+  0%, 100% { transform: rotate(-1.5deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(1.5deg) translate3d(0, -2px, 0); }
 }
 /* Christmas tree: clean and sharp, fully opaque. */
 .holiday-countdown::before {
   opacity: 1;
   filter: none;
 }
-/* Snow/frost dots on the frame corners. */
-.holiday-countdown__head::before,
-.holiday-countdown__head::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffffff;
-  opacity: 0.5;
-  pointer-events: none;
-}
-.holiday-countdown__head { position: relative; }
-.holiday-countdown__head::before { top: -3px; left: -3px; }
-.holiday-countdown__head::after { top: -3px; right: -3px; }
+/* (frost corner dots removed for a clean timer frame) */
 
 /* Hanging ornaments strip above the countdown (uses holiday-10). */
 .holiday-countdown__ornaments {
@@ -7113,7 +7083,7 @@ html { --yx-header-h: 64px; }
   left: 8%;
   right: 8%;
   height: 26px;
-  background: url("assets/holiday/holiday-10.png?v=5") center / contain no-repeat;
+  background: url("assets/holiday/holiday-10.png?v=6") center / contain no-repeat;
   opacity: 0.6;
   pointer-events: none;
   z-index: 2;
@@ -7123,22 +7093,8 @@ html { --yx-header-h: 64px; }
   .holiday-countdown__ornaments { animation: none; }
 }
 
-/* Gift boxes accent beside countdown grid. */
-.holiday-countdown__gifts {
-  position: absolute;
-  right: -14px;
-  bottom: -18px;
-  width: 74px;
-  height: 74px;
-  background: url("assets/holiday/gift-boxes.png?v=5") center / contain no-repeat;
-  opacity: 0.45;
-  pointer-events: none;
-  z-index: 0;
-  animation: holidayFloat 9s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .holiday-countdown__gifts { animation: none; }
-}
+/* Gift boxes accent removed to keep the Christmas tree crisp. */
+.holiday-countdown__gifts { display: none; }
 
 /* Wreath / recaptcha accent in the footer corner. */
 .site-footer {
@@ -7151,7 +7107,7 @@ html { --yx-header-h: 64px; }
   top: 12px;
   width: 64px;
   height: 64px;
-  background: url("assets/holiday/recaptcha-checkbox.png?v=5") center / contain no-repeat;
+  background: url("assets/holiday/recaptcha-checkbox.png?v=6") center / contain no-repeat;
   opacity: 0.28;
   pointer-events: none;
   z-index: 0;
@@ -7166,7 +7122,7 @@ body::after {
   bottom: 12px;
   width: 46px;
   height: 46px;
-  background: url("assets/holiday/holiday-10.png?v=5") center / contain no-repeat;
+  background: url("assets/holiday/holiday-10.png?v=6") center / contain no-repeat;
   opacity: 0.22;
   pointer-events: none;
   z-index: 5;
