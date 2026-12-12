@@ -6938,3 +6938,88 @@ html { --yx-header-h: 64px; }
 @media (max-width: 520px) {
   .holiday-countdown__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Richer festive framing for the countdown. */
+.holiday-countdown {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.holiday-countdown::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  bottom: -30px;
+  width: 140px;
+  height: 180px;
+  background: url("assets/holiday/christmas-tree.png?v=1") center / contain no-repeat;
+  opacity: 0.22;
+  pointer-events: none;
+  animation: holidayFloat 7s ease-in-out infinite;
+  z-index: 0;
+}
+.holiday-countdown > * { position: relative; z-index: 1; }
+@keyframes holidayFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(6px, -8px, 0) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-countdown::before { animation: none; }
+}
+
+.holiday-countdown__presets {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.holiday-countdown__preset {
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: .16em;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #888888;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.holiday-countdown__preset:hover,
+.holiday-countdown__preset.is-active {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+}
+.holiday-countdown__preset:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Festive corner ornament on beat covers (monochrome-safe: image keeps its own pixels). */
+.yx-card__media::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22%;
+  aspect-ratio: 1 / 1;
+  max-width: 46px;
+  background: url("assets/holiday/santa-hat.png?v=1") center / contain no-repeat;
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: 60% 80%;
+  animation: ornamentSway 5.6s ease-in-out infinite;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+@keyframes ornamentSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yx-card__media::after { animation: none; }
+}
+@media (max-width: 480px) {
+  .yx-card__media::after { width: 26%; max-width: 34px; opacity: 0.65; }
+}

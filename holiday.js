@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  var PRESETS = {
+    christmas: { target: '2026-12-25T00:00:00', title: 'UNTIL CHRISTMAS 2026', done: 'MERRY CHRISTMAS' },
+    newyear: { target: '2027-01-01T00:00:00', title: 'UNTIL NEW YEAR 2027', done: 'HAPPY NEW YEAR' },
+  };
+
   function ready(fn) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', fn, { once: true });
@@ -44,17 +49,47 @@
     layer.appendChild(fragment);
   }
 
-  function targetDate(root) {
+  function resolvePreset(name) {
+    if (!name) return null;
+    var key = String(name).toLowerCase();
+    return PRESETS[key] || null;
+  }
+
+  function targetFromRoot(root) {
+    // 1. explicit global override
     var globalTarget = window.KYROlll_HOLIDAY_TARGET;
-    if (globalTarget) return new Date(globalTarget);
+    if (globalTarget && typeof globalTarget === 'string') {
+      var p = resolvePreset(globalTarget);
+      if (p) return { target: new Date(p.target), title: p.title, done: p.done, preset: globalTarget.toLowerCase() };
+      var d = new Date(globalTarget);
+      if (!isNaN(d.getTime())) return { target: d, title: root.getAttribute('data-title') || 'HOLIDAY COUNTDOWN', done: root.getAttribute('data-done-text') || 'HAPPY HOLIDAYS', preset: null };
+    }
+    // 2. query param (supports preset name or ISO date)
     var param = null;
-    try {
-      param = new URLSearchParams(window.location.search).get('holiday');
-    } catch (e) {}
-    if (param) return new Date(param);
+    try { param = new URLSearchParams(window.location.search).get('holiday'); } catch (e) {}
+    if (param) {
+      var pp = resolvePreset(param);
+      if (pp) return { target: new Date(pp.target), title: pp.title, done: pp.done, preset: param.toLowerCase() };
+      var pd = new Date(param);
+      if (!isNaN(pd.getTime())) return { target: pd, title: root.getAttribute('data-title') || 'HOLIDAY COUNTDOWN', done: root.getAttribute('data-done-text') || 'HAPPY HOLIDAYS', preset: null };
+    }
+    // 3. data-preset attribute
+    var presetAttr = root.getAttribute('data-preset');
+    if (presetAttr) {
+      var pa = resolvePreset(presetAttr);
+      if (pa) return { target: new Date(pa.target), title: pa.title, done: pa.done, preset: presetAttr.toLowerCase() };
+    }
+    // 4. data-target attribute
     var attr = root.getAttribute('data-target');
-    if (attr) return new Date(attr);
-    return new Date('2026-12-25T00:00:00');
+    if (attr) {
+      var ap = resolvePreset(attr);
+      if (ap) return { target: new Date(ap.target), title: ap.title, done: ap.done, preset: attr.toLowerCase() };
+      var ad = new Date(attr);
+      if (!isNaN(ad.getTime())) return { target: ad, title: root.getAttribute('data-title') || 'HOLIDAY COUNTDOWN', done: root.getAttribute('data-done-text') || 'HAPPY HOLIDAYS', preset: null };
+    }
+    // 5. default
+    var def = PRESETS.christmas;
+    return { target: new Date(def.target), title: def.title, done: def.done, preset: 'christmas' };
   }
 
   function pad(n) {
@@ -62,16 +97,19 @@
     return n < 10 ? '0' + n : String(n);
   }
 
-  function updateCountdown(root, target) {
+  function render(root, state) {
+    var target = state.target;
     var now = Date.now();
     var diff = target.getTime() - now;
     var done = root.querySelector('[data-holiday-done]');
     var grid = root.querySelector('[data-holiday-grid]');
+    var title = root.querySelector('[data-holiday-title]');
+    if (title) title.textContent = state.title;
     if (diff <= 0) {
       if (grid) grid.hidden = true;
       if (done) {
         done.hidden = false;
-        done.textContent = root.getAttribute('data-done-text') || 'HAPPY HOLIDAYS';
+        done.textContent = state.done || 'HAPPY HOLIDAYS';
       }
       return;
     }
@@ -92,18 +130,38 @@
     if (s) s.textContent = pad(seconds);
   }
 
+  function bindPresets(root, setState) {
+    var buttons = root.querySelectorAll('[data-holiday-preset]');
+    if (!buttons.length) return;
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var name = btn.getAttribute('data-holiday-preset');
+        var preset = resolvePreset(name);
+        if (!preset) return;
+        setState({ target: new Date(preset.target), title: preset.title, done: preset.done, preset: name.toLowerCase() });
+        buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      });
+    });
+  }
+
   function makeCountdown() {
     var roots = document.querySelectorAll('[data-holiday-countdown]');
     roots.forEach(function (root) {
-      var target = targetDate(root);
-      if (isNaN(target.getTime())) return;
-      updateCountdown(root, target);
+      var state = targetFromRoot(root);
+      var timer = null;
+      function setState(next) {
+        state = next;
+        render(root, state);
+      }
+      // mark active preset button
+      var buttons = root.querySelectorAll('[data-holiday-preset]');
+      buttons.forEach(function (b) {
+        if (state.preset && b.getAttribute('data-holiday-preset') === state.preset) b.classList.add('is-active');
+      });
+      bindPresets(root, setState);
+      render(root, state);
       if (!reducedMotion()) {
-        window.setInterval(function () {
-          updateCountdown(root, target);
-        }, 1000);
-      } else {
-        updateCountdown(root, target);
+        timer = window.setInterval(function () { render(root, state); }, 1000);
       }
     });
   }
