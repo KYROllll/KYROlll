@@ -183,7 +183,7 @@
      never leaves a dead download button. Bump the `v` query whenever
      catalog.json changes: it is the cache-buster a static host needs
      (server.mjs only revalidates .html/.js/.mjs/.css). */
-  fetch("catalog.json?v=3", { cache: "no-cache" })
+  fetch("catalog.json?v=4", { cache: "no-cache" })
     .then((response) => (response.ok ? response.json() : null))
     .then((data) => {
       if (!data) return;
