@@ -6984,7 +6984,7 @@ html { --yx-header-h: 64px; }
   bottom: -30px;
   width: 140px;
   height: 180px;
-  background: url("assets/holiday/christmas-tree.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/christmas-tree.png?v=4") center / contain no-repeat;
   opacity: 0.22;
   pointer-events: none;
   animation: holidayFloat 7s ease-in-out infinite;
@@ -7033,14 +7033,14 @@ html { --yx-header-h: 64px; }
 .yx-card__media::after {
   content: "";
   position: absolute;
-  top: -6px;
-  left: -4px;
+  top: -2px;
+  left: -2px;
   right: auto;
-  width: 28%;
+  width: 30%;
   aspect-ratio: 1 / 1;
   max-width: 52px;
   min-width: 26px;
-  background: url("assets/holiday/santa-hat.png?v=3") center / contain no-repeat;
+  background: url("assets/holiday/santa-hat.png?v=4") center / contain no-repeat;
   opacity: 0.85;
   pointer-events: none;
   z-index: 3;
@@ -7085,10 +7085,10 @@ html { --yx-header-h: 64px; }
   pointer-events: none;
   z-index: 2;
 }
-/* Christmas tree already painted by ::before; lift it and soften. */
+/* Christmas tree: clean and sharp, no hazy glow. */
 .holiday-countdown::before {
-  opacity: 0.34;
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.18));
+  opacity: 0.55;
+  filter: none;
 }
 /* Snow/frost dots on the frame corners. */
 .holiday-countdown__head::before,
