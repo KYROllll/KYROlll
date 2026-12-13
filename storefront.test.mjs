@@ -584,6 +584,41 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(liveSend.disabled, false, 'ticking the box frees the send control');
   assert.equal(liveSend.background, 'rgb(255, 255, 255)', 'the live send wears the white style');
   assert.match(liveSend.hint, /PRESS (SEND CODE|CONTINUE)/, 'the hint points at the live action');
+
+  // A half-typed address wears no refusal: the hint stays neutral while the
+  // visitor types, and the send control waits without complaining.
+  await page.locator('#app-gate-email').fill('');
+  await page.locator('#app-gate-email').pressSequentially('fan@exa');
+  await page.waitForTimeout(60);
+  const typing = await page.evaluate(() => ({
+    errorVisible: !document.querySelector('#app-gate-error').hidden,
+    error: document.querySelector('#app-gate-error').textContent,
+    message: document.querySelector('#app-gate-hint').textContent,
+    disabled: document.querySelector('[data-app-send]').disabled,
+  }));
+  assert.equal(typing.errorVisible, false, 'a half-typed address shows no refusal');
+  assert.equal(typing.error, '', 'no stale message sits under a field being typed');
+  assert.doesNotMatch(typing.message, /INVALID|VALID EMAIL/, 'the hint stays neutral while typing');
+  assert.equal(typing.disabled, true, 'an incomplete address keeps the send control dead');
+
+  // An explicit attempt on the incomplete address reports it, and the next
+  // valid address retires that message at once.
+  await page.locator('#app-gate-email').press('Enter');
+  await page.waitForTimeout(80);
+  assert.equal(await page.evaluate(() => !document.querySelector('#app-gate-error').hidden), true,
+    'an explicit attempt on an incomplete address reports why');
+  await page.locator('#app-gate-email').fill('fan@example.com');
+  await page.waitForTimeout(60);
+  const cleared = await page.evaluate(() => ({
+    errorVisible: !document.querySelector('#app-gate-error').hidden,
+    message: document.querySelector('#app-gate-hint').textContent,
+    disabled: document.querySelector('[data-app-send]').disabled,
+  }));
+  assert.equal(cleared.errorVisible, false, 'a valid address clears the earlier refusal immediately');
+  assert.doesNotMatch(cleared.message, /INVALID|VALID EMAIL/, 'the hint never calls a valid address invalid');
+  assert.match(cleared.message, /PRESS (SEND CODE|CONTINUE)/, 'the hint points at the live action again');
+  assert.equal(cleared.disabled, false, 'the valid address re-arms the send control');
+
   await page.locator('[data-app-send]').click();
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
@@ -788,7 +823,9 @@ test('the app gate verifies the code and records the subscriber in Supabase', as
   await page.waitForTimeout(80);
   await page.locator('#app-gate-email').fill('fan@example.com');
   await page.locator('#app-gate-optin').check();
-  await page.locator('[data-app-send]').click();
+  // Enter on a live field advances the flow; it must never answer a valid
+  // address with a refusal.
+  await page.locator('#app-gate-email').press('Enter');
   await page.waitForTimeout(220);
   const codeStep = await page.evaluate(() => {
     const box = document.querySelector('.app-gate .otp-box');
@@ -796,6 +833,8 @@ test('the app gate verifies the code and records the subscriber in Supabase', as
     return {
       boxes: document.querySelectorAll('.app-gate .otp-box').length,
       title: document.querySelector('.app-gate #app-gate-title')?.textContent,
+      error: document.querySelector('.app-gate #app-gate-error')?.textContent,
+      errorVisible: !document.querySelector('.app-gate #app-gate-error')?.hidden,
       busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
       border: box ? getComputedStyle(box).borderRadius : '',
       paste: paste ? paste.textContent.trim() : '',
@@ -807,6 +846,7 @@ test('the app gate verifies the code and records the subscriber in Supabase', as
   });
   assert.equal(codeStep.boxes, 6, 'the verified flow asks for the 6-digit code');
   assert.equal(codeStep.title, 'VERIFY YOUR EMAIL', 'the code stage names the verification');
+  assert.equal(codeStep.errorVisible, false, 'a valid address carries no invalid-email message into the code step');
   assert.equal(codeStep.busy, false, 'no file moves before the code is verified');
   assert.equal(codeStep.border, '0px', 'the code tiles wear the store\'s sharp edges');
   assert.equal(codeStep.paste, 'PASTE', 'the code step offers a PASTE control');

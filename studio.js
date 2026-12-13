@@ -669,10 +669,16 @@
       const emailOk = EMAIL_RE.test(readEmail());
       const opted = optedIn();
       if (sendBtn) sendBtn.disabled = !(emailOk && opted);
+      /* A well-formed address retires any stale refusal at once, so a message
+         from an earlier attempt can never sit under a valid field. */
+      if (emailOk) setAppError("");
       if (hintEl) {
+        /* While the visitor is still typing, the hint stays neutral. The
+           missing-address refusal belongs to an explicit submit attempt
+           (`showBlocked`), never to a half-typed address. */
         if (!opted && emailOk) hintEl.textContent = "TICK THE BOX TO ENABLE " + submitLabel;
-        else if (opted && !emailOk) hintEl.textContent = "ENTER A VALID EMAIL ADDRESS";
-        else hintEl.textContent = (emailOk && opted) ? readyHint : baseHint;
+        else if (emailOk && opted) hintEl.textContent = readyHint;
+        else hintEl.textContent = baseHint;
       }
     };
 
@@ -685,14 +691,21 @@
       }
     }
 
-    if (form) form.addEventListener("submit", (event) => { event.preventDefault(); showBlocked(); });
+    /* One submission path for the button, Enter and any implicit form submit.
+       A live control advances the flow; only a blocked one reports why, so a
+       valid address can never be answered with a refusal. */
+    function attemptSubmit() {
+      if (sendBtn && !sendBtn.disabled) { sendBtn.click(); return; }
+      showBlocked();
+    }
+
+    if (form) form.addEventListener("submit", (event) => { event.preventDefault(); attemptSubmit(); });
     if (input) {
       input.addEventListener("input", () => { setAppError(""); refresh(); });
       input.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();
-        if (sendBtn && !sendBtn.disabled) sendBtn.click();
-        else showBlocked();
+        attemptSubmit();
       });
     }
     if (optin) optin.addEventListener("change", () => { setAppError(""); refresh(); });
