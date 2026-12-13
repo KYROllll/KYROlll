@@ -1230,6 +1230,7 @@ test('choosing a record zooms it open in place and offers the packages', async (
       zooming: sheet.classList.contains('is-zooming'),
       artTransition: getComputedStyle(art).transitionProperty,
       artBox: Math.round(art.getBoundingClientRect().width),
+      artHeight: Math.round(art.getBoundingClientRect().height),
       url: location.search,
     };
   });
@@ -1245,7 +1246,35 @@ test('choosing a record zooms it open in place and offers the packages', async (
   assert.equal(focus.zooming, true, 'the cover arrives by zooming from the chosen tile');
   assert.match(focus.artTransition, /transform/, 'the cover owns the zoom transition');
   assert(focus.artBox > cover.width, 'the focused cover is larger than the grid tile');
+  assert(Math.abs(focus.artBox - focus.artHeight) <= 1,
+    'the focused cover keeps the catalog tile\'s square frame, not a mismatched box');
   assert.match(focus.url, /focus=white-night/, 'the focused record is addressable');
+
+  /* Sample the flying cover against its tile on every frame: the return must
+     settle exactly on the card's own box, not near it. */
+  await page.evaluate(() => {
+    window.__flight = [];
+    let seen = false;
+    const tile = document.querySelector('#yx-grid [data-yx-beat="white-night"] .yx-card__media');
+    const tick = () => {
+      const ghost = document.querySelector('.yx-ghost');
+      if (!ghost) {
+        if (!seen) requestAnimationFrame(tick);
+        return;
+      }
+      seen = true;
+      const g = ghost.getBoundingClientRect();
+      const t = tile.getBoundingClientRect();
+      window.__flight.push({
+        dx: Math.round((g.left - t.left) * 10) / 10,
+        dy: Math.round((g.top - t.top) * 10) / 10,
+        dw: Math.round((g.width - t.width) * 10) / 10,
+        dh: Math.round((g.height - t.height) * 10) / 10,
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await page.locator('[data-yx-close]').first().click();
   /* Wait for the leave animation's first painted frame rather than a fixed
      delay: the fade's start is what "already fading" depends on. */
@@ -1278,6 +1307,13 @@ test('choosing a record zooms it open in place and offers the packages', async (
 
   await page.waitForFunction(() => document.querySelector('#yx-focus').hidden);
   await page.waitForFunction(() => !document.querySelector('.yx-ghost'));
+  const flightSamples = await page.evaluate(() => window.__flight);
+  assert(flightSamples.length > 8, 'the return is a multi-frame flight, not a cut');
+  const landing = flightSamples[flightSamples.length - 1];
+  assert(Math.abs(landing.dx) <= 1.5 && Math.abs(landing.dy) <= 1.5,
+    'the return settles exactly on the chosen catalog slot');
+  assert(Math.abs(landing.dw) <= 1.5 && Math.abs(landing.dh) <= 1.5,
+    'the returning cover settles at the tile\'s own size');
   const back = await page.evaluate(() => ({
     homeHidden: document.querySelector('.yx-home').classList.contains('is-behind'),
     url: location.search,
@@ -1295,6 +1331,71 @@ test('choosing a record zooms it open in place and offers the packages', async (
   assert.deepEqual(back.media, archive.media, 'no card reflowed or moved during open and close');
   assert.equal(back.focused, true, 'focus returns to the card that was chosen');
   assert(!back.url.includes('focus='), 'closing clears the focus parameter');
+  await context.close();
+});
+
+test('the returning cover follows the archive when it scrolls mid-flight', async () => {
+  const { context, page } = await openHome({ viewport: { width: 1440, height: 900 } });
+  await page.evaluate(() => window.scrollTo(0, 80));
+  await page.waitForTimeout(80);
+  await page.locator('#yx-grid [data-yx-beat="white-night"]').click();
+  await page.waitForFunction(() => !document.querySelector('#yx-focus').hidden);
+  await page.waitForTimeout(140);
+  await page.evaluate(() => {
+    window.__flight = [];
+    let seen = false;
+    const tile = document.querySelector('#yx-grid [data-yx-beat="white-night"] .yx-card__media');
+    const tick = () => {
+      const ghost = document.querySelector('.yx-ghost');
+      if (!ghost) {
+        if (!seen) requestAnimationFrame(tick);
+        return;
+      }
+      seen = true;
+      const g = ghost.getBoundingClientRect();
+      const t = tile.getBoundingClientRect();
+      window.__flight.push({
+        dx: g.left - t.left, dy: g.top - t.top,
+        dw: g.width - t.width, dh: g.height - t.height,
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const tileTopBefore = await page.evaluate(() => Math.round(
+    document.querySelector('#yx-grid [data-yx-beat="white-night"] .yx-card__media').getBoundingClientRect().top
+  ));
+  await page.locator('[data-yx-close]').first().click();
+  await page.waitForTimeout(130);
+  /* The sheet is fixed, so the archive can still scroll under it. The flight
+     must re-aim at the tile's new slot instead of a stale first reading. */
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await page.waitForFunction(() => !document.querySelector('.yx-ghost'));
+  const result = await page.evaluate(() => {
+    const samples = window.__flight;
+    const last = samples[samples.length - 1] || null;
+    const tile = document.querySelector('#yx-grid [data-yx-beat="white-night"] .yx-card__media').getBoundingClientRect();
+    return {
+      count: samples.length,
+      last,
+      scrollY: Math.round(scrollY),
+      tileTop: Math.round(tile.top),
+      tileWidth: Math.round(tile.width),
+      focusHidden: document.querySelector('#yx-focus').hidden,
+      ghost: Boolean(document.querySelector('.yx-ghost')),
+    };
+  });
+  assert(Math.abs(result.tileTop - tileTopBefore) > 100,
+    'the mid-flight scroll genuinely moved the landing slot');
+  assert(result.count > 4, 'the mid-flight scroll still leaves a real flight to judge');
+  assert(result.last, 'the flight produced samples');
+  assert(Math.abs(result.last.dx) <= 1.5 && Math.abs(result.last.dy) <= 1.5,
+    'the cover still lands exactly on the tile after the archive moved');
+  assert(Math.abs(result.last.dw) <= 1.5 && Math.abs(result.last.dh) <= 1.5,
+    'the landed cover matches the tile size');
+  assert.equal(result.scrollY, 300, 'the return never snaps the archive scroll back');
+  assert.equal(result.focusHidden, true, 'the sheet is gone after the landing');
+  assert.equal(result.ghost, false, 'no stale cover artifact lingers after the return');
   await context.close();
 });
 
@@ -2251,6 +2352,67 @@ test('a phone fits the grid and the focused packages without sideways scroll', a
   assert.equal(focus.packs, 1, 'the single exclusive license is offered');
   assert.equal(focus.overflow, 0, 'the focused view never scrolls sideways');
   assert.equal(focus.closeVisible, true, 'ALL BEATS is reachable');
+
+  // The phone sheet keeps the grid tile's square cover: one uniform zoom in,
+  // one uniform flight home, no wide letterbox frame in between.
+  const phoneArt = await page.evaluate(() => {
+    const art = document.querySelector('.yx-focus__art').getBoundingClientRect();
+    const img = document.querySelector('.yx-focus__art img');
+    return {
+      width: Math.round(art.width),
+      height: Math.round(art.height),
+      fit: getComputedStyle(img).objectFit,
+      card: Math.round(document.querySelector('.yx-focus__card').getBoundingClientRect().width),
+    };
+  });
+  assert(Math.abs(phoneArt.width - phoneArt.height) <= 1,
+    'the phone sheet keeps the catalog tile\'s square cover');
+  assert.equal(phoneArt.fit, 'cover', 'the phone cover fills its square frame instead of letterboxing');
+  assert(phoneArt.width < phoneArt.card, 'the phone cover is a capped square, not a full-width slab');
+
+  const phoneScroll = await page.evaluate(() => Math.round(scrollY));
+  await page.evaluate(() => {
+    window.__phoneFlight = [];
+    let seen = false;
+    const tile = document.querySelector('#yx-grid [data-yx-beat="white-night"] .yx-card__media');
+    const tick = () => {
+      const ghost = document.querySelector('.yx-ghost');
+      if (!ghost) {
+        if (!seen) requestAnimationFrame(tick);
+        return;
+      }
+      seen = true;
+      const g = ghost.getBoundingClientRect();
+      const t = tile.getBoundingClientRect();
+      window.__phoneFlight.push({
+        dx: g.left - t.left, dy: g.top - t.top,
+        dw: g.width - t.width, dh: g.height - t.height,
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.locator('[data-yx-close]').first().click();
+  await page.waitForFunction(() => !document.querySelector('.yx-ghost'));
+  const phoneBack = await page.evaluate(() => {
+    const samples = window.__phoneFlight;
+    return {
+      count: samples.length,
+      last: samples[samples.length - 1] || null,
+      scrollY: Math.round(scrollY),
+      hidden: document.querySelector('#yx-focus').hidden,
+      ghost: Boolean(document.querySelector('.yx-ghost')),
+    };
+  });
+  assert(phoneBack.count > 5, 'the phone return is a real flight, not a cut');
+  assert(phoneBack.last, 'the phone flight produced samples');
+  assert(Math.abs(phoneBack.last.dx) <= 1.5 && Math.abs(phoneBack.last.dy) <= 1.5,
+    'the phone cover lands exactly on its catalog slot');
+  assert(Math.abs(phoneBack.last.dw) <= 1.5 && Math.abs(phoneBack.last.dh) <= 1.5,
+    'the phone cover lands at the tile\'s own size');
+  assert.equal(phoneBack.scrollY, phoneScroll, 'the phone return keeps the archive scroll');
+  assert.equal(phoneBack.hidden, true, 'the phone sheet leaves after the landing');
+  assert.equal(phoneBack.ghost, false, 'no stale cover stays on a phone after the return');
   await context.close();
 });
 

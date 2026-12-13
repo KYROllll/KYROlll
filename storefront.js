@@ -497,6 +497,10 @@
     const artRect = focusArtFrame ? focusArtFrame.getBoundingClientRect() : null;
     const canFly = !instant && Boolean(target && artRect && artRect.width > 1 && artRect.height > 1 && !reduced.matches);
 
+    /* A flight that was still running must not leave its cover behind when a
+       second close (or a fresh open) starts. */
+    document.querySelectorAll(".yx-ghost").forEach((node) => node.remove());
+
     // A detached cover carries the eye home: it starts exactly on the sheet's
     // cover, so replacing the sheet with the archive in this one frame is
     // invisible, and the grid is already at its resting layout underneath.
@@ -553,14 +557,36 @@
       return;
     }
 
-    // Measure the tile after the archive is back in sight, then glide onto it.
-    const to = target.media.getBoundingClientRect();
-    requestAnimationFrame(() => {
-      if (seq !== state.zoomSeq || !ghost) return;
-      ghost.style.transform = `translate(${to.left - artRect.left}px, ${to.top - artRect.top}px)`
-        + ` scale(${to.width / artRect.width}, ${to.height / artRect.height})`;
-      state.zoomTimer = window.setTimeout(finish, 480);
-    });
+    /* Glide onto the tile's *live* box, re-measured every frame. The fixed
+       sheet does not lock the archive: a wheel over it still scrolls the page
+       behind, so a single reading taken at the start of the flight would aim
+       the cover at a stale slot — it drifted off the tile during the return and
+       then snapped in. Following the tile each frame means the cover lands
+       exactly where the card actually is, at any scroll offset. The timer is a
+       fallback for a hidden tab, where frames stop but the sheet must still
+       leave. */
+    const FLIGHT_MS = 460;
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const flightStart = performance.now();
+    const from = { left: artRect.left, top: artRect.top, width: artRect.width, height: artRect.height };
+    ghost.style.transition = "none";
+    state.zoomTimer = window.setTimeout(finish, FLIGHT_MS + 260);
+    const step = (now) => {
+      if (!ghost) return;
+      if (seq !== state.zoomSeq) { ghost.remove(); return; }
+      const to = target.media.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (now - flightStart) / FLIGHT_MS));
+      const e = easeOut(p);
+      const left = from.left + (to.left - from.left) * e;
+      const top = from.top + (to.top - from.top) * e;
+      const width = from.width + (to.width - from.width) * e;
+      const height = from.height + (to.height - from.height) * e;
+      ghost.style.transform = `translate(${left - from.left}px, ${top - from.top}px)`
+        + ` scale(${width / from.width}, ${height / from.height})`;
+      if (p < 1) requestAnimationFrame(step);
+      else finish();
+    };
+    requestAnimationFrame(step);
   }
 
   /* ------------------------------------------------------------------ views */

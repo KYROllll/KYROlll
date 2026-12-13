@@ -641,7 +641,14 @@ mark is the spinning flower in the header.
   and no item reflows, so every tile is already in its final slot), fades the sheet
   with `is-leaving`, and glides the ghost onto the chosen tile's `.yx-card__media`
   with the same `transform-origin: 0 0` FLIP maths — it lands exactly on the tile
-  before it is removed, so there is no cut and no flash of the grid. The archive's
+  before it is removed, so there is no cut and no flash of the grid. The flight
+  re-measures the tile on **every frame** (the fixed sheet does not lock the
+  archive, so the page can still scroll under it) and drives its own ease-out;
+  `.yx-ghost` carries no CSS transition, because a clock-driven curve aimed at a
+  stale box is exactly what drifted off the slot and snapped in at the end. The
+  focused cover keeps the tile's 1:1 aspect on a phone too — its square frame is
+  capped from the viewport height with `object-fit: cover`, never a wide letterbox
+  the grid never showed — so open and close are one uniform scale. The archive's
   scroll offset is untouched by open or close. `ALL BEATS`, Escape and Back close
   it and return focus to the card. The focused record is addressable as
   `?focus=<id-or-slug>`; a direct

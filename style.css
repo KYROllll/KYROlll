@@ -5471,6 +5471,10 @@ html { --yx-header-h: 64px; }
   animation: yxFocusLeave .22s ease both;
 }
 @keyframes yxFocusLeave { from { opacity: 1; } to { opacity: 0; } }
+/* The flight home is measured and written by `storefront.js` on every frame
+   (the archive can still move under the fixed sheet), so the ghost carries no
+   CSS transition: a second, clock-driven curve would lag behind the live box
+   and land the cover off its slot. */
 .yx-ghost {
   position: fixed;
   z-index: 57;
@@ -5478,7 +5482,6 @@ html { --yx-header-h: 64px; }
   background: #060606;
   pointer-events: none;
   transform-origin: 0 0;
-  transition: transform .46s cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
 }
 .yx-ghost img {
@@ -6630,21 +6633,22 @@ html { --yx-header-h: 64px; }
     grid-template-columns: minmax(0, 1fr);
     max-width: 720px;
   }
-  /* The cover is sized from the viewport height so the player and the three
-     package rows land on the same screen instead of below the fold. It is
-     letterboxed (contain), never cropped: a phone's wide short frame would
-     otherwise cut the top and sides off the square cover the desktop shows
-     whole. */
+  /* The cover keeps the archive tile's own 1:1 aspect on a phone too, so the
+     FLIP from the chosen square tile is one uniform scale instead of a frame
+     that stretches wide and then letterboxes. Its side is capped from the
+     viewport height so the player and the package row still land on the same
+     screen. */
   .yx-focus__art {
-    aspect-ratio: auto;
-    width: 100%;
-    height: clamp(120px, 22dvh, 240px);
+    aspect-ratio: 1;
+    width: min(100%, clamp(132px, 23dvh, 236px));
+    height: auto;
+    justify-self: center;
     padding: 0;
     background: none;
     border: 0;
   }
   .yx-focus__art img,
-  .yx-ghost img { object-fit: contain; }
+  .yx-ghost img { object-fit: cover; }
   .yx-focus__body { padding: 16px 16px 18px; }
   .yx-focus__title { margin: 8px 0 6px; font-size: clamp(26px, 7vw, 34px); }
   .yx-focus__specs { margin-top: 10px; }
@@ -6737,7 +6741,6 @@ html { --yx-header-h: 64px; }
   .site-header__flower img { animation: none; }
   .yx-focus__art { transition: none; }
   .yx-focus__body { transition: none; }
-  .yx-ghost { transition: none; }
   .yx-grid,
   .yx-card,
   .yx-card__media img,
