@@ -408,21 +408,60 @@
     appGateFocus = null;
   }
 
+  function rowText(row, selector) {
+    const node = row && row.querySelector ? row.querySelector(selector) : null;
+    return node ? String(node.textContent || "").trim() : "";
+  }
+
+  /* The STUDIO TOOLS context for a subscriber row: the plug-in card, the build
+     that was released and a small record of the flow. The address is the only
+     personal value in the row; no signature or session token is stored. */
+  function appSubscriberContext(row, key) {
+    const os = rowText(row, ".studio-dl__os");
+    const arch = rowText(row, ".studio-dl__arch");
+    const file = row && row.getAttribute ? row.getAttribute("data-studio-file") || "" : "";
+    const versionNode = section.querySelector("[data-studio-version]");
+    const release = versionNode ? String(versionNode.textContent || "").trim() : "";
+    return {
+      section: "STUDIO TOOLS",
+      itemId: key,
+      itemTitle: ["KYROlll MANAGER", os, arch].filter(Boolean).join(" — "),
+      metadata: {
+        surface: "app gate",
+        product: "KYROlll MANAGER",
+        release: release,
+        build: { key: key, file: file, platform: os, architecture: arch },
+        actions: ["email gate", "code verified", "download started"]
+      }
+    };
+  }
+
   /* The verified address goes to the shared Supabase subscriber register, and
      the transfer never waits on it: a failed or slow record is swallowed so the
      visitor still gets the app. `key` names the build that was released, so the
      register can tell a plug-in download from the app. */
-  async function recordAppSubscriber(email, key) {
+  async function recordAppSubscriber(email, key, row) {
     const subs = window.KYROlll_SUBSCRIBERS;
     if (!subs || typeof subs.save !== "function") return;
     const source = /plugin/i.test(String(key || "")) ? "plugin" : "app";
+    let context = { section: "STUDIO TOOLS", itemId: key, itemTitle: "", metadata: {} };
+    try { context = appSubscriberContext(row, key); } catch (error) { /* keep the plain context */ }
     try {
-      await subs.save({ email: email, source: source, optedIn: true, verified: true });
+      await subs.save({
+        email: email,
+        source: source,
+        optedIn: true,
+        verified: true,
+        section: context.section,
+        itemId: context.itemId,
+        itemTitle: context.itemTitle,
+        metadata: context.metadata
+      });
     } catch (error) { /* the record is not a gate on the file */ }
   }
 
   function startAppDownload(email, key, row, url) {
-    Promise.resolve(recordAppSubscriber(email, key)).finally(() => {
+    Promise.resolve(recordAppSubscriber(email, key, row)).finally(() => {
       closeAppGate(false);
       if (row && row.isConnected) markDownloading(row);
       downloadFrame(url);

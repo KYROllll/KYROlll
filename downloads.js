@@ -1852,7 +1852,7 @@
       /* The drop opt-in itself is not a Formspree submission: it goes straight
          to the store's shared Supabase subscriber register. Best-effort, so a
          failed write never holds the files back. */
-      saveDropSubscriber(email, "beat", optin, true);
+      saveDropSubscriber(email, "beat", optin, true, beatSubscriberContext(beat, pack, serial));
       /* The panel stays in place and turns into the ALL SET confirmation; the
          flow moves on from `finalizeGate`, which collapses it on the way out. */
       finalizeGate(beat, pack, onUnlocked, email, serial);
@@ -2089,15 +2089,49 @@
      (`drop_subscribers` in Supabase, written by supabase-subscribers.js). The
      beat gate is source "beat"; the KYROlll MANAGER gate records "app" from
      studio.js. Only an opted-in address is written and nothing is kept in the
-     browser, so the register is the single source for drop mail. */
-  function saveDropSubscriber(email, source, optin, verified) {
+     browser, so the register is the single source for drop mail.
+
+     `context` names where the opt-in came from (section, item and a small
+     metadata record), so one register can tell a beat from a build. */
+  function saveDropSubscriber(email, source, optin, verified, context) {
     const subs = window.KYROlll_SUBSCRIBERS;
     if (!subs || typeof subs.save !== "function") return;
+    const extra = context || {};
     try {
       Promise.resolve(subs.save({
-        email: email, source: source, optedIn: !!optin, verified: !!verified
+        email: email,
+        source: source,
+        optedIn: !!optin,
+        verified: !!verified,
+        section: extra.section,
+        itemId: extra.itemId,
+        itemTitle: extra.itemTitle,
+        metadata: extra.metadata
       })).catch(() => { /* the record is never a gate on the files */ });
     } catch (e) { /* the record is never a gate on the files */ }
+  }
+
+  /* The beat's own context for the subscriber row: the archive section, the
+     record, and a small record of the flow (package, serial, the steps that
+     were actually completed). No address and no signature ever goes here. */
+  function beatSubscriberContext(beat, pack, serial) {
+    return {
+      section: "FREE BEATS",
+      itemId: beat && beat.id,
+      itemTitle: beat && beat.title,
+      metadata: {
+        surface: "beat gate",
+        beat: {
+          id: beat && beat.id,
+          title: beat && beat.title,
+          bpm: beat && beat.bpm,
+          key: beat && beat.key
+        },
+        package: pack && pack.id,
+        license: serial,
+        actions: ["email gate", "license signed", "exclusive claim"]
+      }
+    };
   }
 
   /* ------------------------------------------------------- analytics submission

@@ -665,8 +665,13 @@ test("the built-in support desk is wired on every page and posts only the three 
   assert.match(support, /"Accept": "application\/json", "Content-Type": "application\/json"/, "the desk posts JSON");
   ["email", "subject", "message"]
     .forEach(field => assert.match(support, new RegExp(`\\b${field}:`), `the payload carries ${field}`));
+  /* The desk's fallback payload is the three fields and nothing else. Its
+     Supabase ticket may carry a small context record instead, and that record
+     lives in its own object, never in `payloadFor`. */
+  const fallbackPayload = (support.match(/function payloadFor\(data\) \{[\s\S]*?\n  \}/) || [""])[0];
+  assert.ok(fallbackPayload, "the desk still has one fallback payload builder");
   ["form", "submittedAt", "page", "referrer", "device", "viewport", "language"]
-    .forEach(field => assert.doesNotMatch(support, new RegExp(`\\b${field}:`), `the payload drops the ${field} metadata`));
+    .forEach(field => assert.doesNotMatch(fallbackPayload, new RegExp(`\\b${field}:`), `the payload drops the ${field} metadata`));
   assert.match(support, /MESSAGE SENT SUCCESSFULLY \/\/ WE WILL GET BACK TO YOU SOON/, "the desk confirms the send professionally");
   assert.doesNotMatch(support, /support-categor|<select/i, "the desk offers no category dropdown");
   ["support-email", "support-subject", "support-message"]

@@ -843,6 +843,11 @@ test('the app gate verifies the code and records the subscriber in Supabase', as
   assert.equal(posts[0].body.p_source, 'app', 'the MANAGER gate is recorded as an app opt-in');
   assert.equal(posts[0].body.p_opted_in, true, 'the explicit opt-in is recorded');
   assert.equal(posts[0].body.p_verified, true, 'the verified state travels with it');
+  assert.equal(posts[0].body.p_section, 'STUDIO TOOLS', 'the opt-in names the store section it came from');
+  assert.equal(posts[0].body.p_item_id, 'macArm64', 'the released build is the item');
+  assert.match(posts[0].body.p_item_title, /MANAGER/, 'the item title names the product');
+  assert.equal(posts[0].body.p_metadata.surface, 'app gate', 'the flow records where it happened');
+  assert.equal(posts[0].body.p_metadata.build.key, 'macArm64', 'the build context travels with the address');
   assert.equal(formspreePosts.length, 0, 'an app opt-in is never submitted to Formspree any more');
 
   for (const failure of errors) assert.fail(`page error: ${failure}`);

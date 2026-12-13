@@ -909,7 +909,12 @@ Formspree is no longer the subscriber store — the beat gate and the `KYROlll M
 gate both write here instead, so one address is one row whichever surface collected it.
 
 - **One table.** `drop_subscribers` holds `id`, `email` (unique, lower-cased and
-trimmed), `source` (`beat` | `app` | `plugin`), `opted_in`, `verified` and `created_at`.
+trimmed), `source` (`beat` | `app` | `plugin`), `opted_in`, `verified`, `created_at` and
+the store's own context: `section` (`FREE BEATS` | `STUDIO TOOLS`), `item_id`,
+`item_title` and a small `metadata` jsonb (surface, package, release, the actions that
+completed). The context columns arrive in
+`supabase/migrations/20261213130000_subscriber_context_and_support.sql`, which also
+replaces the RPC with a wider one and keeps `email` unique.
 RLS is on, the table is revoked from `anon` and `authenticated`, and there is no public
 SELECT policy, so an address can never be listed with the publishable key. The browser
 writes through `subscribe_drop_subscriber`, a `security definer` RPC with a pinned
@@ -917,19 +922,28 @@ writes through `subscribe_drop_subscriber`, a `security definer` RPC with a pinn
 policy accepts only an opted-in, lower-case row. The announcement script is the only
 reader, and it uses the service-role key.
 - **The client bridge is `supabase-subscribers.js`.** `window.KYROlll_SUBSCRIBERS.save({ email,
-  source, optedIn, verified })` posts the RPC and resolves to `{ ok: true }`, or
-  `{ ok: false, skipped: true, reason }` when there is nothing to send (no Supabase, no
-  valid address, or the consent box was clear — a non-opt-in is never stored). It never
-  rejects and never stores anything in the browser, so a failed write cannot hold a
-  download back. The script ships on `index.html` and `download.html` beside
-  `supabase-auth.js`; bump its `?v=N` when it changes.
+  source, optedIn, verified, section, itemId, itemTitle, metadata })` posts the RPC and
+  resolves to `{ ok: true }`, or `{ ok: false, skipped: true, reason }` when there is
+  nothing to send (no Supabase, no valid address, or the consent box was clear — a
+  non-opt-in is never stored). `normalizeSection` defaults from the source (`beat` →
+  `FREE BEATS`, `app`/`plugin` → `STUDIO TOOLS`) and `cleanMetadata` keeps only a small
+  JSON-safe record: scalars, one level of nested object and short arrays, strings cut at
+  300 characters, at most 24 keys. It never rejects and never stores anything in the
+  browser, so a failed write cannot hold a download back. The script ships on
+  `index.html`, `download.html` and `support.html`; bump its `?v=N` when it changes.
 - **The beat gate** (`downloads.js`, SIGN & UNLOCK) calls `saveDropSubscriber(email,
-  "beat", optin, true)`. The Formspree POST that remains in that flow is the licence and
-  claim record (serial, full name, signature, package), not the subscriber store.
-- **The app gate** (`studio.js`) calls `recordAppSubscriber` after the code verifies. It
-  no longer posts to Formspree, and `SITE.appFormspreeEndpoint` is gone from `catalog.js`.
-  `source` is `app`, or `plugin` when the released row's key names the plug-in.
-  `storefront.test.mjs` stubs the RPC instead of a Formspree form and asserts the body.
+  "beat", optin, true, beatSubscriberContext(beat, pack, serial))`: section `FREE BEATS`,
+  the beat as item and metadata with the package, the serial and the completed steps. The
+  Formspree POST that remains in that flow is the licence and claim record (serial, full
+  name, signature, package), not the subscriber store.
+- **The app gate** (`studio.js`) calls `recordAppSubscriber(email, key, row)` after the
+  code verifies. It records section `STUDIO TOOLS`, the released build as item (`itemId`
+  is the build key, `itemTitle` names the product, platform and architecture) and
+  metadata with the release version and the completed steps. It no longer posts to
+  Formspree, and `SITE.appFormspreeEndpoint` is gone from `catalog.js`. `source` is `app`,
+  or `plugin` when the released row's key names the plug-in. `storefront.test.mjs` stubs
+  the RPC instead of a Formspree form and asserts the body, including the section, item
+  and build context.
 - **The announcement sender is `scripts/send-drop-announcement.mjs`**
   (`npm run announce:drops`). It reads every `opted_in = true` row with the service-role
   key, de-duplicates the addresses, renders one announcement (subject, `--type beat|plugin`,
@@ -940,10 +954,11 @@ reader, and it uses the service-role key.
   command exits 1 if anything failed. Its env is `SUPABASE_URL`,
   `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` and `RESEND_FROM`; none of those keys
   belongs in the repo.
-- `drop-subscribers.test.mjs` (`npm run test:subscribers`) covers all of it offline: the
-  migration contract, the bridge's normalisation, skip and error paths, the two gate
-  wirings, the announcement payload, de-duplication and batch sizes, and a stubbed
-  120-recipient run that counts a refused batch.
+- `drop-subscribers.test.mjs` (`npm run test:subscribers`) covers all of it offline: both
+  migrations' contract, the bridge's normalisation, section defaulting, metadata cleaning,
+  skip and error paths, the two gate wirings, the ticket RPC, the announcement payload,
+  de-duplication and batch sizes, and a stubbed 120-recipient run that counts a refused
+  batch.
 
 ## Free downloads, the package menu and the gates
 
@@ -1613,18 +1628,28 @@ category picker or dropdown**: the desk stays a clean, one-glance form. `support
 the *same* renderer inline (`[data-support-inline]`) as a dedicated view, so there is one
 validator and one submit path on every page.
 
-The form posts JSON to its **own** form — `https://formspree.io/f/mrpplrlg` (the
-**KYROIII — SUPPORT TICKETS** form), held in `support.js` as `SUPPORT_ENDPOINT` with no
-resolution against `KYROlll_NEWSLETTER` / `KYROlll_SITE`: a ticket can never reach the
-**KYROIII — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`) the gates use, and the
-download flow never reaches the ticket form. The payload is sent with
-`Accept: application/json` and carries **only** the three core fields — `email`,
-`subject` and `message`. All the system clutter that used to ride along (form
-name, `submittedAt`, page, referrer, `device`, viewport and language) is gone, so
-every ticket reads clean and direct in the Formspree dashboard; the free-download
-flow keeps its full analytics payload on its own form, untouched. A malformed address, a short subject or a
+**A ticket is stored in its own table, never in the subscriber register.** When the
+store's Supabase is configured, `support.js` calls
+`window.KYROlll_SUBSCRIBERS.submitTicket`, which posts the `submit_support_ticket` RPC and
+writes one row to `support_tickets` (`id`, `email`, `name`, `subject`, `message`, `context`
+jsonb, `created_at`; see
+`supabase/migrations/20261213130000_subscriber_context_and_support.sql`). That table has
+RLS on, is revoked from `anon` and `authenticated`, carries a deny-SELECT policy, and is
+written only by the definer RPC, so a ticket can never be listed, edited or mistaken for an
+opt-in. Its `context` is a small record (`surface`, `page`) — never the message or the
+address again.
+
+With Supabase off (a local preview or a static host) the desk falls back to its **own**
+Formspree form — `https://formspree.io/f/mrpplrlg` (the **KYROIII — SUPPORT TICKETS**
+form), held in `support.js` as `SUPPORT_ENDPOINT` with no resolution against
+`KYROlll_NEWSLETTER` / `KYROlll_SITE`. Only one channel is posted to: a ticket can never
+reach the **KYROIII — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`) the gates
+use, and the download flow never reaches the ticket form. That fallback payload carries
+**only** the three core fields — `email`, `subject` and `message` — with
+`Accept: application/json`, so no timestamp, page, referrer, `device`, viewport or language
+rides along. A malformed address, a short subject or a
 short message is refused inline (with the first missing field focused) before anything leaves
-the browser; a successful POST replaces the card with
+the browser; a successful write replaces the card with
 `MESSAGE SENT SUCCESSFULLY // WE WILL GET BACK TO YOU SOON`. Nothing is drafted, prefilled or
 stored — re-opening the desk always starts empty.
 

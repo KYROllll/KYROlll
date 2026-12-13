@@ -70,6 +70,50 @@ test("the migration creates one normalised, opt-in-only subscriber table", () =>
   assert.match(sql, /grant execute on function public\.subscribe_drop_subscriber\(text, text, boolean, boolean\)\s*to anon, authenticated, service_role/);
 });
 
+const CONTEXT_SQL = "./supabase/migrations/20261213130000_subscriber_context_and_support.sql";
+
+test("the context migration extends the one subscriber row and keeps it locked", () => {
+  const sql = read(CONTEXT_SQL);
+
+  for (const column of [
+    "add column if not exists section text",
+    "add column if not exists item_id text",
+    "add column if not exists item_title text",
+    "add column if not exists metadata jsonb",
+  ]) {
+    assert.ok(sql.includes(column), `the table gains ${column}`);
+  }
+  assert.match(sql, /check \(section in \('FREE BEATS', 'STUDIO TOOLS'\)\)/, "only the store's own sections are stored");
+  assert.match(sql, /check \(jsonb_typeof\(metadata\) = 'object'\)/, "metadata is always an object");
+  assert.match(sql, /drop function if exists public\.subscribe_drop_subscriber\(text, text, boolean, boolean\)/,
+    "the narrow RPC is replaced, not overloaded");
+  assert.match(sql, /p_section text default 'FREE BEATS'[\s\S]*?p_metadata jsonb default '\{\}'::jsonb/,
+    "the wider RPC keeps every new argument optional");
+  assert.match(sql, /if coalesce\(p_opted_in, true\) is not true then\s*return;/, "a clear consent box still stores nothing");
+  assert.match(sql, /if v_section not in \('FREE BEATS', 'STUDIO TOOLS'\)/, "an unknown section is refused");
+  assert.match(sql, /if jsonb_typeof\(v_metadata\) <> 'object' or octet_length\(v_metadata::text\) > 4000/,
+    "an oversized or unshaped metadata blob is dropped");
+  assert.match(sql, /on conflict \(email\) do update/, "one address is still one row");
+  assert.match(sql, /section = excluded\.section/, "a later submission refreshes the context");
+  assert.match(sql, /verified = public\.drop_subscribers\.verified or excluded\.verified/, "a verified row never loses its mark");
+});
+
+test("the support migration keeps tickets out of the address register", () => {
+  const sql = read(CONTEXT_SQL);
+
+  assert.match(sql, /create table if not exists public\.support_tickets/);
+  for (const column of ["id uuid primary key", "email text not null", "name text not null", "subject text not null", "message text not null", "context jsonb", "created_at timestamptz"]) {
+    assert.ok(sql.includes(column), `the ticket table declares ${column}`);
+  }
+  assert.match(sql, /alter table public\.support_tickets enable row level security/);
+  assert.match(sql, /revoke all on table public\.support_tickets from anon, authenticated/, "the browser can never read a ticket");
+  assert.match(sql, /create policy "support_tickets no public read"[\s\S]*?using \(false\)/, "no public SELECT policy hands out tickets");
+  assert.match(sql, /create or replace function public\.submit_support_ticket\([\s\S]*?security definer[\s\S]*?set search_path = public, pg_temp/,
+    "the ticket RPC is definer-scoped with a pinned search path");
+  assert.match(sql, /grant execute on function public\.submit_support_ticket\(text, text, text, text, jsonb\)\s*to anon, authenticated, service_role/);
+  assert.doesNotMatch(sql, /insert into public\.drop_subscribers[\s\S]{0,200}support/i, "a ticket never lands in the subscriber table");
+});
+
 test("the browser bridge normalises an address and writes it through the RPC", async () => {
   const { api, calls } = subscribersContext({
     url: "https://store.supabase.co/", anonKey: "publishable-key",
@@ -93,7 +137,80 @@ test("the browser bridge normalises an address and writes it through the RPC", a
     p_source: "beat",
     p_opted_in: true,
     p_verified: true,
+    p_section: "FREE BEATS",
+    p_item_id: null,
+    p_item_title: null,
+    p_metadata: {},
   });
+});
+
+test("the bridge sends the section, the item and a bounded metadata record", () => {
+  const { api } = subscribersContext({ url: "https://store.supabase.co", anonKey: "key" });
+
+  const beat = api.payloadFor({
+    email: "Fan@Example.com", source: "beat", optedIn: true, verified: true,
+    section: "FREE BEATS", itemId: "beat-9", itemTitle: "[FREE 100%] FLESH",
+    metadata: { surface: "beat gate", package: "exclusive", beat: { bpm: 130, key: "AM" }, actions: ["email gate"] },
+  });
+  assert.equal(beat.p_section, "FREE BEATS");
+  assert.equal(beat.p_item_id, "beat-9");
+  assert.equal(beat.p_item_title, "[FREE 100%] FLESH");
+  assert.deepEqual(plain(beat.p_metadata), {
+    surface: "beat gate", package: "exclusive", beat: { bpm: 130, key: "AM" }, actions: ["email gate"],
+  });
+
+  const app = api.payloadFor({ email: "a@b.co", source: "app", itemId: "macArm64", itemTitle: "KYROlll MANAGER" });
+  assert.equal(app.p_section, "STUDIO TOOLS", "the app gate belongs to STUDIO TOOLS without being told");
+  assert.equal(api.payloadFor({ email: "a@b.co", source: "plugin" }).p_section, "STUDIO TOOLS");
+  assert.equal(api.normalizeSection("free beats", "app"), "FREE BEATS", "an explicit section wins");
+  assert.equal(api.normalizeSection("merch", "beat"), "FREE BEATS", "an unknown section falls back to the source");
+
+  const dirty = api.cleanMetadata({
+    surface: "beat gate",
+    nested: { a: 1, b: { deep: true } },
+    list: ["one", "two", { bad: true }, 3],
+    huge: "x".repeat(500),
+    func: function () {},
+    nothing: null,
+    ["k".repeat(60)]: "wide key",
+  });
+  assert.deepEqual(plain(dirty), {
+    surface: "beat gate",
+    nested: { a: 1 },
+    list: ["one", "two", 3],
+    huge: "x".repeat(300),
+  });
+  assert.deepEqual(plain(api.cleanMetadata(null)), {});
+  assert.deepEqual(plain(api.cleanMetadata(["nope"])), {}, "metadata is an object or nothing");
+});
+
+test("the desk writes a ticket through its own RPC, not the subscriber register", async () => {
+  const { api, calls } = subscribersContext({ url: "https://store.supabase.co/", anonKey: "publishable-key" });
+
+  assert.equal(api.ticketEndpointUrl(), "https://store.supabase.co/rest/v1/rpc/submit_support_ticket");
+  const result = await api.submitTicket({
+    email: "Fan@Example.com", subject: "Download help", message: "The WAV did not save on my phone.",
+    context: { surface: "support desk", page: "/support.html" },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://store.supabase.co/rest/v1/rpc/submit_support_ticket");
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    p_email: "fan@example.com",
+    p_subject: "Download help",
+    p_message: "The WAV did not save on my phone.",
+    p_name: "",
+    p_context: { surface: "support desk", page: "/support.html" },
+  });
+
+  const short = subscribersContext({ url: "https://store.supabase.co", anonKey: "key" });
+  assert.equal((await short.api.submitTicket({ email: "a@b.co", subject: "hi", message: "too short" })).skipped, true,
+    "a ticket that fails validation is never sent");
+  assert.equal(short.calls.length, 0);
+
+  const unconfigured = subscribersContext({ url: "", anonKey: "key" });
+  assert.equal((await unconfigured.api.submitTicket({ email: "a@b.co", subject: "Help", message: "Long enough text." })).skipped, true,
+    "a preview falls back instead of posting into nothing");
 });
 
 test("the bridge never writes without consent and never throws", async () => {
@@ -130,11 +247,15 @@ test("both storefront gates write their opt-in to the register, not Formspree", 
   const index = read("./index.html");
   const download = read("./download.html");
 
-  assert.match(downloads, /saveDropSubscriber\(email, "beat", optin, true\)/,
-    "the beat gate records a beat opt-in");
+  assert.match(downloads, /saveDropSubscriber\(email, "beat", optin, true, beatSubscriberContext\(beat, pack, serial\)\)/,
+    "the beat gate records a beat opt-in with its context");
   assert.match(downloads, /KYROlll_SUBSCRIBERS/, "the beat gate uses the shared bridge");
+  assert.match(downloads, /section: "FREE BEATS"/, "the beat opt-in names its section");
+  assert.match(downloads, /itemId: beat && beat\.id[\s\S]*?itemTitle: beat && beat\.title/, "the beat is the item");
+  assert.match(downloads, /surface: "beat gate"/, "the flow is recorded in metadata");
   assert.match(studio, /recordAppSubscriber/, "the MANAGER gate records its own opt-in");
-  assert.match(studio, /source: source, optedIn: true, verified: true/);
+  assert.match(studio, /section: "STUDIO TOOLS"/, "the MANAGER opt-in names its section");
+  assert.match(studio, /product: "KYROlll MANAGER"[\s\S]*?build: \{ key: key, file: file/, "the released build is the item context");
   assert.match(studio, /\/plugin\/i\.test\(String\(key \|\| ""\)\) \? "plugin" : "app"/,
     "a plug-in build is tagged as such");
   assert.doesNotMatch(studio, /appFormspreeEndpoint|APP_FORMSPREE_ENDPOINT/, "the app gate no longer posts to Formspree");
@@ -143,6 +264,20 @@ test("both storefront gates write their opt-in to the register, not Formspree", 
   for (const page of [index, download]) {
     assert.match(page, /<script src="supabase-subscribers\.js\?v=\d+"><\/script>/, "the bridge ships on every gated page");
   }
+});
+
+test("the support desk stores a ticket in Supabase and keeps its fallback", () => {
+  const support = read("./support.js");
+  const supportPage = read("./support.html");
+
+  assert.match(support, /submitTicket\(\{/, "the desk writes through the ticket RPC");
+  assert.match(support, /var SUPPORT_ENDPOINT = "https:\/\/formspree\.io\/f\/mrpplrlg"/,
+    "the desk's own form stays as the preview fallback");
+  assert.match(support, /if \(supabaseOnline\(\)\) \{[\s\S]*?submitTicket[\s\S]*?\}[\s\S]*?fetch\(endpoint\(\)/,
+    "Supabase is used first and only one channel is posted to");
+  assert.doesNotMatch(support, /subscribe_drop_subscriber|rest\/v1\/drop_subscribers/, "a ticket never touches the address register");
+  assert.match(supportPage, /<script src="supabase-config\.js\?v=\d+"><\/script>/, "the desk knows the project URL");
+  assert.match(supportPage, /<script src="supabase-subscribers\.js\?v=\d+"><\/script>/, "the desk loads the bridge");
 });
 
 test("announcement addresses are normalised and de-duplicated", () => {

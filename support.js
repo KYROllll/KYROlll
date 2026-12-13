@@ -7,15 +7,17 @@
    modal — one renderer, one validator, one submit path.
 
    The form is three fields — email, subject, message — with no dropdown or
-   category to choose. Every ticket is posted as strict, clean JSON carrying
-   **only** those three fields with `Accept: application/json` to the KYROIII —
-   SUPPORT TICKETS Formspree form, and only there: no timestamp, page, referrer,
-   user agent, viewport or language ever travels with it, so a ticket reads
-   clean and direct in the Formspree dashboard. The free-download gates post to
-   their own separate form and keep their full analytics payload there: this
-   script never reads the newsletter endpoint and never posts a ticket into the
-   download flow. The card is then replaced by the success state. Nothing is
-   stored in the browser: no draft, no address, no ticket id.
+   category to choose. A ticket is written to the site's own
+   `support_tickets` table in Supabase (through the `submit_support_ticket`
+   RPC in supabase-subscribers.js) when the store is configured, so support is
+   never mixed into the `drop_subscribers` register. A preview or a local run
+   with Supabase off falls back to the KYROIII — SUPPORT TICKETS Formspree form,
+   which carries **only** those three fields: no timestamp, page, referrer,
+   user agent, viewport or language ever travels with it. The free-download
+   gates post to their own separate form and keep their full analytics payload
+   there: this script never reads the newsletter endpoint and never posts a
+   ticket into the download flow. The card is then replaced by the success
+   state. Nothing is stored in the browser: no draft, no address, no ticket id.
 
    The dialog is a phone citizen like the download gate: its sheet scrolls
    inside itself, it pins the page's scroll offset while open, and it is closed
@@ -112,14 +114,50 @@
   /* The whole ticket: the three fields the visitor typed and nothing else.
      All the system clutter that used to ride along — the form label, the
      timestamp, the source page, the referrer, the browser string, the viewport
-     and the language — is gone, so the Formspree record is just what the person
-     wrote. The free-download gates keep their full payload on their own form. */
+     and the language — is gone, so the record is just what the person wrote.
+     The free-download gates keep their full payload on their own form. */
   function payloadFor(data) {
     return {
       email: data.email,
       subject: data.subject,
       message: data.message,
     };
+  }
+
+  /* The ticket's own context: the surface that asked. It is stored beside the
+     message in `support_tickets`, never inside the address register. */
+  function ticketContext() {
+    var page = "";
+    try { page = String(location.pathname || "/"); } catch (e) { page = ""; }
+    return { surface: "support desk", page: page };
+  }
+
+  function supabaseOnline() {
+    var subs = window.KYROlll_SUBSCRIBERS;
+    return !!(subs && typeof subs.submitTicket === "function"
+      && typeof subs.isConfigured === "function" && subs.isConfigured());
+  }
+
+  /* One write path: the site's Supabase table when it is configured, and the
+     desk's own Formspree form only as the preview / static-host fallback. A
+     ticket is never sent to both. */
+  async function postTicket(data) {
+    if (supabaseOnline()) {
+      var res = await window.KYROlll_SUBSCRIBERS.submitTicket({
+        email: data.email,
+        subject: data.subject,
+        message: data.message,
+        context: ticketContext(),
+      });
+      if (!res || !res.ok) throw new Error((res && res.error) || "ticket refused");
+      return;
+    }
+    var response = await fetch(endpoint(), {
+      method: "POST",
+      headers: { "Accept": "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(payloadFor(data)),
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
   }
 
   async function send(form, host) {
@@ -136,12 +174,7 @@
     setError(form, "");
     setBusy(form, true);
     try {
-      var response = await fetch(endpoint(), {
-        method: "POST",
-        headers: { "Accept": "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify(payloadFor(data)),
-      });
-      if (!response.ok) throw new Error("HTTP " + response.status);
+      await postTicket(data);
       host.innerHTML = successHTML();
       var done = host.querySelector("[data-support-done]");
       if (done) done.focus();
@@ -291,5 +324,7 @@
     close: close,
     endpoint: SUPPORT_ENDPOINT,
     fields: ["email", "subject", "message"],
+    payloadFor: payloadFor,
+    ticketContext: ticketContext,
   };
 })();
