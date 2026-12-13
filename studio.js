@@ -366,7 +366,15 @@
      (`drop_subscribers`, source "app"), then the file is handed over. If
      Supabase is off (a preview or a local run), the flow still ends in the
      download, so the storefront cannot dead-end on a missing service. */
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /* One strict "is this address finished" test: a non-empty local part, a
+     domain of real labels (no leading/trailing dot, no double dot, no space)
+     and a letters-only TLD of two or more. It is used both to arm the send
+     control and to refuse an explicit attempt, so the two can never disagree. */
+  const EMAIL_RE = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+  const isEmailAddress = (value) => {
+    const address = String(value == null ? "" : value).trim();
+    return address.length > 0 && address.length <= 254 && EMAIL_RE.test(address);
+  };
   let appGate = null;
   let appGateFocus = null;
 
@@ -666,7 +674,7 @@
     /* The send control is only white and live once the address is well formed
        AND the consent box is ticked; until then it stays a dark, dead button. */
     const refresh = () => {
-      const emailOk = EMAIL_RE.test(readEmail());
+      const emailOk = isEmailAddress(readEmail());
       const opted = optedIn();
       if (sendBtn) sendBtn.disabled = !(emailOk && opted);
       /* A well-formed address retires any stale refusal at once, so a message
@@ -718,6 +726,12 @@
       actions.addEventListener("click", (event) => {
         if (!sendBtn || !sendBtn.disabled) return;
         if (event.target.closest("[data-app-cancel]")) return;
+        /* A programmatic press on the send control (Enter goes through
+           `attemptSubmit` -> `click()`) disables the button while the event is
+           still bubbling, so this row would read it as a dead button and
+           refuse a valid address. Only a press that did not come from the
+           control itself is a blocked attempt. */
+        if (event.target.closest("[data-app-send]")) return;
         showBlocked();
       });
     }
@@ -725,7 +739,7 @@
     if (sendBtn) {
       sendBtn.addEventListener("click", async () => {
         const email = String(input && input.value || "").trim();
-        if (!EMAIL_RE.test(email)) {
+        if (!isEmailAddress(email)) {
           setAppError("ENTER A VALID EMAIL ADDRESS");
           try { if (input) input.focus(); } catch (error) { /* ignore */ }
           return;

@@ -619,6 +619,47 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.match(cleared.message, /PRESS (SEND CODE|CONTINUE)/, 'the hint points at the live action again');
   assert.equal(cleared.disabled, false, 'the valid address re-arms the send control');
 
+  // A malformed address never arms the control and shows no refusal on its
+  // own; only an explicit attempt reports it, and the next valid address
+  // retires that message at once.
+  for (const bad of ['fan@exa', 'fan @example.com', 'fan@example.c', 'fan@example..com', 'fan@.com']) {
+    await page.locator('#app-gate-email').fill(bad);
+    await page.waitForTimeout(40);
+    const typed = await page.evaluate(() => ({
+      disabled: document.querySelector('[data-app-send]').disabled,
+      errorVisible: !document.querySelector('#app-gate-error').hidden,
+    }));
+    assert.equal(typed.disabled, true, `${bad} keeps the send control dead`);
+    assert.equal(typed.errorVisible, false, `${bad} shows no refusal before an attempt`);
+    await page.locator('#app-gate-email').press('Enter');
+    await page.waitForTimeout(60);
+    const refused = await page.evaluate(() => ({
+      visible: !document.querySelector('#app-gate-error').hidden,
+      message: document.querySelector('#app-gate-error').textContent,
+      busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
+    }));
+    assert.equal(refused.visible, true, `an explicit attempt on ${bad} reports why`);
+    assert.match(refused.message, /VALID EMAIL/, `the refusal names the address for ${bad}`);
+    assert.equal(refused.busy, false, `${bad} never starts the download`);
+  }
+  await page.locator('#app-gate-email').fill('');
+  await page.locator('#app-gate-email').press('Enter');
+  await page.waitForTimeout(60);
+  const emptyRefusal = await page.evaluate(() => ({
+    visible: !document.querySelector('#app-gate-error').hidden,
+    busy: document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading'),
+  }));
+  assert.equal(emptyRefusal.visible, true, 'an empty address reports on an explicit attempt');
+  assert.equal(emptyRefusal.busy, false, 'an empty address never starts the download');
+  await page.locator('#app-gate-email').fill('fan@example.com');
+  await page.waitForTimeout(60);
+  const corrected = await page.evaluate(() => ({
+    errorVisible: !document.querySelector('#app-gate-error').hidden,
+    disabled: document.querySelector('[data-app-send]').disabled,
+  }));
+  assert.equal(corrected.errorVisible, false, 'the valid address clears the last refusal at once');
+  assert.equal(corrected.disabled, false, 'the valid address arms the send control again');
+
   await page.locator('[data-app-send]').click();
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
@@ -826,6 +867,19 @@ test('the app gate verifies the code and records the subscriber in Supabase', as
   // Enter on a live field advances the flow; it must never answer a valid
   // address with a refusal.
   await page.locator('#app-gate-email').press('Enter');
+  // The send never flashes a refusal: sample the gate the moment the flow
+  // advances, before the code step has had time to arrive.
+  const advancing = await page.evaluate(() => {
+    const err = document.querySelector('.app-gate #app-gate-error');
+    return {
+      errorVisible: !!err && !err.hidden,
+      error: err ? err.textContent : '',
+      hint: document.querySelector('.app-gate #app-gate-hint')?.textContent || '',
+    };
+  });
+  assert.equal(advancing.errorVisible, false, 'advancing never flashes an invalid-email refusal');
+  assert.doesNotMatch(advancing.error, /INVALID|VALID EMAIL/, 'no refusal rides along with the send');
+  assert.doesNotMatch(advancing.hint, /INVALID|VALID EMAIL/, 'the hint never calls a valid address invalid');
   await page.waitForTimeout(220);
   const codeStep = await page.evaluate(() => {
     const box = document.querySelector('.app-gate .otp-box');
