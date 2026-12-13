@@ -69,9 +69,9 @@ async function stubStudioNetwork(page) {
     },
     body: 'test',
   }));
-  // The app gate records its verified request on Formspree; the suite answers
-  // it locally (CORS included, so the browser accepts the JSON POST) and never
-  // sends a real submission.
+  // The beat gate still records its licence submission on Formspree; the suite
+  // answers it locally (CORS included, so the browser accepts the JSON POST) and
+  // never sends a real submission. Drop opt-ins go to Supabase instead.
   await page.route('https://formspree.io/**', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -730,12 +730,13 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   await context.close();
 });
 
-test('the app gate verifies the code and records the release on Formspree', async () => {
+test('the app gate verifies the code and records the subscriber in Supabase', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const posts = [];
+  const formspreePosts = [];
   // Force Supabase on for this page: the same verification service the beat
   // gates use, answered by local stubs so no real code or session is minted.
   await page.addInitScript(() => {
@@ -766,11 +767,17 @@ test('the app gate verifies the code and records the release on Formspree', asyn
       user: { email: 'fan@example.com', email_confirmed_at: '2026-12-13T00:00:00Z' },
     }),
   }));
-  await page.route('https://formspree.io/**', (route) => {
+  // The app gate writes the opt-in straight to `drop_subscribers` through the
+  // RPC, so the suite records that request instead of a Formspree submission.
+  await page.route('https://verify.test/rest/v1/rpc/**', (route) => {
     if (route.request().method() === 'POST') {
-      try { posts.push(JSON.parse(route.request().postData() || '{}')); }
-      catch (error) { posts.push({}); }
+      try { posts.push({ url: route.request().url(), body: JSON.parse(route.request().postData() || '{}') }); }
+      catch (error) { posts.push({ url: route.request().url(), body: {} }); }
     }
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'null' });
+  });
+  await page.route('https://formspree.io/**', (route) => {
+    if (route.request().method() === 'POST') formspreePosts.push(route.request().postData() || '');
     return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{"ok":true}' });
   });
   await page.goto(`${base}/?view=tools&now=1796418060000`, { waitUntil: 'domcontentloaded' });
@@ -830,12 +837,13 @@ test('the app gate verifies the code and records the release on Formspree', asyn
     'a verified code closes the gate');
   assert.equal(await page.evaluate(() => document.querySelector('[data-studio-build="macArm64"]').classList.contains('is-downloading')), true,
     'the verified download starts');
-  assert.equal(posts.length, 1, 'the verified request reaches its own Formspree form');
-  assert.equal(posts[0].email, 'fan@example.com', 'the verified address is recorded');
-  assert.equal(posts[0].opt_in, 'yes', 'the explicit opt-in is recorded');
-  assert.equal(posts[0].app, 'KYROlll MANAGER', 'the app context travels with it');
-  assert.equal(posts[0].build, 'macArm64', 'the chosen build travels with it');
-  assert.match(String(posts[0].release), /^1\./, 'the release version travels with it');
+  assert.equal(posts.length, 1, 'the verified address reaches the subscriber register');
+  assert.match(posts[0].url, /\/rest\/v1\/rpc\/subscribe_drop_subscriber$/, 'the write goes through the atomic subscribe RPC');
+  assert.equal(posts[0].body.p_email, 'fan@example.com', 'the verified address is recorded, lower-cased');
+  assert.equal(posts[0].body.p_source, 'app', 'the MANAGER gate is recorded as an app opt-in');
+  assert.equal(posts[0].body.p_opted_in, true, 'the explicit opt-in is recorded');
+  assert.equal(posts[0].body.p_verified, true, 'the verified state travels with it');
+  assert.equal(formspreePosts.length, 0, 'an app opt-in is never submitted to Formspree any more');
 
   for (const failure of errors) assert.fail(`page error: ${failure}`);
   await context.close();

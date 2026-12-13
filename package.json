@@ -6,7 +6,9 @@
     "start": "node server.mjs",
     "test": "node --test preview-player.test.mjs",
     "sync:claims": "node scripts/sync-exclusive-claims.mjs",
-    "test:store": "node --test storefront.test.mjs"
+    "announce:drops": "node scripts/send-drop-announcement.mjs",
+    "test:store": "node --test storefront.test.mjs",
+    "test:subscribers": "node --test drop-subscribers.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

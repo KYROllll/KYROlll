@@ -12,7 +12,10 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   no runtime dependencies: `server.mjs` is pure Node `http`, so edits to HTML/CSS/JS show
   up on a browser reload with no rebuild.
 - **No backend and no secrets.** Every beat is 100% free: there is no cart, no
-  checkout, no payment gateway, no Supabase, no worker and no server-side state.
+  checkout, no payment gateway, no worker and no server-side state. Supabase is used only
+  as a service — Auth for the 6-digit gate codes and the `drop_subscribers` table for the
+  drop opt-ins (see the subscriber section below) — and only its public URL and publishable
+  key ever reach the browser.
   `catalog.js` holds the shared data (beats plus the single exclusive license package) and
   `downloads.js` — with `download-page.js` for the landing page — is the whole
   "commerce" layer: the "DOWNLOAD FREE" trigger opens the single exclusive license option, and every
@@ -795,10 +798,11 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   API, a refused permission or an empty clipboard reports it inline); a cold `isVerified` session for the same address
   skips the code; with Supabase off the flow still ends in the download, so a preview or a
   local run cannot dead-end. Only after the code verifies (or the unconfigured path passes)
-  does `studio.js` POST the verified address, `opt_in: "yes"` and the app/release/build/file
-  context to its own Formspree form (`SITE.appFormspreeEndpoint`,
-  `https://formspree.io/f/xzegrpjv`) and then start the `.studio-dl-frame` hand-off. The
-  record is best-effort: a failed or slow POST is swallowed and the download proceeds.
+  does `studio.js` write the verified address to the shared Supabase subscriber register
+  (`drop_subscribers`, `source` `app` — or `plugin` for a row whose key names the plug-in)
+  through `window.KYROlll_SUBSCRIBERS.save`, and then start the `.studio-dl-frame` hand-off.
+  The app gate no longer posts to Formspree at all. The record is best-effort: a failed or
+  slow write is swallowed and the download proceeds.
 - **`GET IT IN KYROlll MANAGER` hangs the all-builds plaque.** `.studio-builds`
   (`hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows with the release
   version, sizes and working download buttons, in its own 1500 px perspective. It is
@@ -896,6 +900,50 @@ falls back to a synchronous compile, and `checkShaderErrors = false` only skips 
 reads — the active-uniform query still forces the link. An environment several times slower
 than this one can therefore still trip the platform's fresh-load smoke check
 (`page_unresponsive`). Trim the material last, not the page structure.
+
+## Drop subscribers are one Supabase table, announced with Resend
+
+Every drop/update opt-in lands in one place: the `drop_subscribers` table in the
+store's Supabase project (`supabase/migrations/20261213120000_drop_subscribers.sql`).
+Formspree is no longer the subscriber store — the beat gate and the `KYROlll MANAGER`
+gate both write here instead, so one address is one row whichever surface collected it.
+
+- **One table.** `drop_subscribers` holds `id`, `email` (unique, lower-cased and
+trimmed), `source` (`beat` | `app` | `plugin`), `opted_in`, `verified` and `created_at`.
+RLS is on, the table is revoked from `anon` and `authenticated`, and there is no public
+SELECT policy, so an address can never be listed with the publishable key. The browser
+writes through `subscribe_drop_subscriber`, a `security definer` RPC with a pinned
+`search_path` that validates and normalises the address and upserts on email. The insert
+policy accepts only an opted-in, lower-case row. The announcement script is the only
+reader, and it uses the service-role key.
+- **The client bridge is `supabase-subscribers.js`.** `window.KYROlll_SUBSCRIBERS.save({ email,
+  source, optedIn, verified })` posts the RPC and resolves to `{ ok: true }`, or
+  `{ ok: false, skipped: true, reason }` when there is nothing to send (no Supabase, no
+  valid address, or the consent box was clear — a non-opt-in is never stored). It never
+  rejects and never stores anything in the browser, so a failed write cannot hold a
+  download back. The script ships on `index.html` and `download.html` beside
+  `supabase-auth.js`; bump its `?v=N` when it changes.
+- **The beat gate** (`downloads.js`, SIGN & UNLOCK) calls `saveDropSubscriber(email,
+  "beat", optin, true)`. The Formspree POST that remains in that flow is the licence and
+  claim record (serial, full name, signature, package), not the subscriber store.
+- **The app gate** (`studio.js`) calls `recordAppSubscriber` after the code verifies. It
+  no longer posts to Formspree, and `SITE.appFormspreeEndpoint` is gone from `catalog.js`.
+  `source` is `app`, or `plugin` when the released row's key names the plug-in.
+  `storefront.test.mjs` stubs the RPC instead of a Formspree form and asserts the body.
+- **The announcement sender is `scripts/send-drop-announcement.mjs`**
+  (`npm run announce:drops`). It reads every `opted_in = true` row with the service-role
+  key, de-duplicates the addresses, renders one announcement (subject, `--type beat|plugin`,
+  summary, URL) and sends it through Resend's batch endpoint in chunks of at most 100.
+  It is a dry run unless `--yes` is passed, so a copy-paste cannot mail the list; `--limit`
+  caps a test run, `--batch-size` tunes the chunking, and `--from` / `RESEND_FROM` sets the
+  sender. A refused batch is reported with its HTTP status and the rest still go out; the
+  command exits 1 if anything failed. Its env is `SUPABASE_URL`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` and `RESEND_FROM`; none of those keys
+  belongs in the repo.
+- `drop-subscribers.test.mjs` (`npm run test:subscribers`) covers all of it offline: the
+  migration contract, the bridge's normalisation, skip and error paths, the two gate
+  wirings, the announcement payload, de-duplication and batch sizes, and a stubbed
+  120-recipient run that counts a refused batch.
 
 ## Free downloads, the package menu and the gates
 
@@ -1084,8 +1132,9 @@ payment gateway.
   is the authoritative **KYROIII — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`)
   for every `[FREE 100%]` beat, while `paidFormspreeEndpoint` is an intentionally empty slot for
   a future paid category, so the two flows can never share a form by accident.
-- `window.KYROlll_NEWSLETTER` — `{ provider, username, endpoint, paidEndpoint }`, where the
-  email gate sends a new subscriber. `endpoint` mirrors `SITE.formspreeEndpoint` and
+- `window.KYROlll_NEWSLETTER` — `{ provider, username, endpoint, paidEndpoint }`, the
+  provider the beat gate posts its licence/claim record to. It is not the subscriber store:
+  drop opt-ins go to `drop_subscribers` in Supabase. `endpoint` mirrors `SITE.formspreeEndpoint` and
   `paidEndpoint` mirrors the paid slot. The repo ships with a **Formspree** form wired to
   `endpoint` (`https://formspree.io/f/mvkkkoew`), posted to with `fetch` and
   `Accept: application/json` so the submission lands in the dashboard; swap it for any provider
@@ -1626,6 +1675,8 @@ on the next seed fetch. There is no client-side unlock path. To exercise the liv
 `window.KYROlll_EXCLUSIVE_SYNC = { enabled: true, topic: "…" }` before `catalog.js` runs.
 
 Tests that ship with the repo:
+- `drop-subscribers.test.mjs` is `node:test` based and needs no browser or network:
+  `node --test drop-subscribers.test.mjs` (`npm run test:subscribers`).
 - `preview-player.test.mjs` is `node:test` based and needs no browser:
   `node --test preview-player.test.mjs`
 - `storefront.test.mjs` is Playwright-based and covers the archive home: the

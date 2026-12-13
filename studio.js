@@ -362,13 +362,10 @@
      Every MANAGER build sits behind the store's own email gate before the
      transfer starts: an address, an explicit opt-in and — when Supabase Auth
      is configured — the same 6-digit code the beat gates use. The verified
-     submission is recorded on its own Formspree form, then the file is handed
-     over. If Supabase is off (a preview or a local run), the flow still ends in
-     the download, so the storefront cannot dead-end on a missing service. */
-  const APP_FORMSPREE_ENDPOINT = (function () {
-    const site = window.KYROlll_SITE || {};
-    return String(site.appFormspreeEndpoint || "https://formspree.io/f/xzegrpjv");
-  })();
+     address is recorded in the store's shared Supabase subscriber register
+     (`drop_subscribers`, source "app"), then the file is handed over. If
+     Supabase is off (a preview or a local run), the flow still ends in the
+     download, so the storefront cannot dead-end on a missing service. */
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   let appGate = null;
   let appGateFocus = null;
@@ -411,29 +408,21 @@
     appGateFocus = null;
   }
 
-  /* The verified request goes to its own form, and the transfer never waits on
-     it: a failed or slow record is swallowed so the visitor still gets the app. */
-  async function postAppRelease(email, key) {
-    const payload = {
-      email: email,
-      opt_in: "yes",
-      app: "KYROlll MANAGER",
-      release: appVersion || "",
-      build: key,
-      file: fileNameFromUrl(downloadUrls[key]),
-      _subject: "KYROlll MANAGER APP DOWNLOAD"
-    };
+  /* The verified address goes to the shared Supabase subscriber register, and
+     the transfer never waits on it: a failed or slow record is swallowed so the
+     visitor still gets the app. `key` names the build that was released, so the
+     register can tell a plug-in download from the app. */
+  async function recordAppSubscriber(email, key) {
+    const subs = window.KYROlll_SUBSCRIBERS;
+    if (!subs || typeof subs.save !== "function") return;
+    const source = /plugin/i.test(String(key || "")) ? "plugin" : "app";
     try {
-      await fetch(APP_FORMSPREE_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload)
-      });
+      await subs.save({ email: email, source: source, optedIn: true, verified: true });
     } catch (error) { /* the record is not a gate on the file */ }
   }
 
   function startAppDownload(email, key, row, url) {
-    Promise.resolve(postAppRelease(email, key)).finally(() => {
+    Promise.resolve(recordAppSubscriber(email, key)).finally(() => {
       closeAppGate(false);
       if (row && row.isConnected) markDownloading(row);
       downloadFrame(url);

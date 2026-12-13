@@ -35,19 +35,14 @@
   // same Formspree form. The free form is the `KYROIII — FREE DOWNLOADS` form.
   const SITE = window.KYROlll_SITE = {
     formspreeEndpoint: "https://formspree.io/f/mvkkkoew",
-    paidFormspreeEndpoint: "",
-    // The app-download gate records its verified release request on its own
-    // form, so a MANAGER download can never land in the beat-download form.
-    appFormspreeEndpoint: "https://formspree.io/f/xzegrpjv"
+    paidFormspreeEndpoint: ""
   };
 
-  // Where the email gate delivers a new subscriber. The gate `fetch`es this URL
-  // with `Accept: application/json`, so the submission is recorded by the
-  // provider instead of navigating the page. Formspree is wired up here; any
-  // provider that accepts a form POST and answers with CORS (Buttondown's embed
-  // endpoint, a Beehiiv subscribe form, …) works by putting its action URL in
-  // `endpoint` (or, for Buttondown, just its `username`). Left blank, the gate
-  // still unlocks the files and sends nothing.
+  // Where the beat gate records the licence/claim submission. The gate
+  // `fetch`es this URL with `Accept: application/json`, so the record lands in
+  // the dashboard instead of navigating the page. Drop opt-ins are no longer a
+  // Formspree submission: the gates write those straight to the shared Supabase
+  // `drop_subscribers` register through supabase-subscribers.js.
   window.KYROlll_NEWSLETTER = {
     provider: "formspree",
     username: "",

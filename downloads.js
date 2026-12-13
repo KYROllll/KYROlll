@@ -1849,6 +1849,10 @@
       postAnalytics(payload).then((res) => {
         if (!res.ok && typeof console !== "undefined") console.warn("KYROIII analytics post failed:", res.error);
       });
+      /* The drop opt-in itself is not a Formspree submission: it goes straight
+         to the store's shared Supabase subscriber register. Best-effort, so a
+         failed write never holds the files back. */
+      saveDropSubscriber(email, "beat", optin, true);
       /* The panel stays in place and turns into the ALL SET confirmation; the
          flow moves on from `finalizeGate`, which collapses it on the way out. */
       finalizeGate(beat, pack, onUnlocked, email, serial);
@@ -2080,8 +2084,24 @@
     wireGateDismiss(modal);
   }
 
+  /* ------------------------------------------------------ drop subscribers
+     Record the gate's opt-in in the store's subscriber register
+     (`drop_subscribers` in Supabase, written by supabase-subscribers.js). The
+     beat gate is source "beat"; the KYROlll MANAGER gate records "app" from
+     studio.js. Only an opted-in address is written and nothing is kept in the
+     browser, so the register is the single source for drop mail. */
+  function saveDropSubscriber(email, source, optin, verified) {
+    const subs = window.KYROlll_SUBSCRIBERS;
+    if (!subs || typeof subs.save !== "function") return;
+    try {
+      Promise.resolve(subs.save({
+        email: email, source: source, optedIn: !!optin, verified: !!verified
+      })).catch(() => { /* the record is never a gate on the files */ });
+    } catch (e) { /* the record is never a gate on the files */ }
+  }
+
   /* ------------------------------------------------------- analytics submission
-     The one and only POST in the flow: a JSON record to the configured provider
+     The licence/claim record: a JSON record to the configured provider
      (Formspree) at SIGN & UNLOCK, once every field exists. `keepalive` lets the
      request finish while the flow moves on to the download page, so the record
      is not lost to the navigation. The promise never rejects — a failed post
