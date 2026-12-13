@@ -134,14 +134,14 @@
   }
 
   /* The RPC arguments for one support ticket. The desk's three core fields are
-     always present; `name` and `context` are optional detail. */
+     always present; `context` is optional detail. There is no name: the form
+     never asks for one, so the table does not store one. */
   function ticketPayload(entry) {
     var item = entry || {};
     return {
       p_email: normalizeEmail(item.email),
       p_subject: String(item.subject == null ? "" : item.subject).trim().slice(0, 200),
       p_message: String(item.message == null ? "" : item.message).trim().slice(0, 4000),
-      p_name: String(item.name == null ? "" : item.name).trim().slice(0, 160),
       p_context: cleanMetadata(item.context)
     };
   }

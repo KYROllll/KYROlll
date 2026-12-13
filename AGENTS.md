@@ -1631,9 +1631,12 @@ validator and one submit path on every page.
 **A ticket is stored in its own table, never in the subscriber register.** When the
 store's Supabase is configured, `support.js` calls
 `window.KYROlll_SUBSCRIBERS.submitTicket`, which posts the `submit_support_ticket` RPC and
-writes one row to `support_tickets` (`id`, `email`, `name`, `subject`, `message`, `context`
+writes one row to `support_tickets` (`id`, `email`, `subject`, `message`, `context`
 jsonb, `created_at`; see
-`supabase/migrations/20261213130000_subscriber_context_and_support.sql`). That table has
+`supabase/migrations/20261213130000_subscriber_context_and_support.sql` and the
+`name`-removal follow-up in `20261213140000_drop_support_ticket_name.sql`). The desk never
+asks for a name, so the table does not store one: the earlier migration declared the column,
+the follow-up drops it and replaces the five-argument RPC with a four-argument one. That table has
 RLS on, is revoked from `anon` and `authenticated`, carries a deny-SELECT policy, and is
 written only by the definer RPC, so a ticket can never be listed, edited or mistaken for an
 opt-in. Its `context` is a small record (`surface`, `page`) — never the message or the

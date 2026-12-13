@@ -71,6 +71,7 @@ test("the migration creates one normalised, opt-in-only subscriber table", () =>
 });
 
 const CONTEXT_SQL = "./supabase/migrations/20261213130000_subscriber_context_and_support.sql";
+const TICKET_SQL = "./supabase/migrations/20261213140000_drop_support_ticket_name.sql";
 
 test("the context migration extends the one subscriber row and keeps it locked", () => {
   const sql = read(CONTEXT_SQL);
@@ -102,7 +103,7 @@ test("the support migration keeps tickets out of the address register", () => {
   const sql = read(CONTEXT_SQL);
 
   assert.match(sql, /create table if not exists public\.support_tickets/);
-  for (const column of ["id uuid primary key", "email text not null", "name text not null", "subject text not null", "message text not null", "context jsonb", "created_at timestamptz"]) {
+  for (const column of ["id uuid primary key", "email text not null", "subject text not null", "message text not null", "context jsonb", "created_at timestamptz"]) {
     assert.ok(sql.includes(column), `the ticket table declares ${column}`);
   }
   assert.match(sql, /alter table public\.support_tickets enable row level security/);
@@ -112,6 +113,21 @@ test("the support migration keeps tickets out of the address register", () => {
     "the ticket RPC is definer-scoped with a pinned search path");
   assert.match(sql, /grant execute on function public\.submit_support_ticket\(text, text, text, text, jsonb\)\s*to anon, authenticated, service_role/);
   assert.doesNotMatch(sql, /insert into public\.drop_subscribers[\s\S]{0,200}support/i, "a ticket never lands in the subscriber table");
+});
+
+test("the ticket table drops the unused name column and its RPC no longer takes one", () => {
+  const sql = read(TICKET_SQL);
+
+  assert.match(sql, /alter table public\.support_tickets\s*drop column if exists name/,
+    "the column is removed, not left behind");
+  assert.match(sql, /drop function if exists public\.submit_support_ticket\(text, text, text, text, jsonb\)/,
+    "the old five-argument signature goes before the column does");
+  assert.match(sql, /create or replace function public\.submit_support_ticket\(\s*p_email text,\s*p_subject text,\s*p_message text,\s*p_context jsonb default '\{\}'::jsonb\s*\)/,
+    "the replacement takes address, subject, message and context only");
+  assert.match(sql, /insert into public\.support_tickets \(email, subject, message, context\)/,
+    "the insert never names a column that no longer exists");
+  assert.doesNotMatch(sql, /\bp_name\b|\bv_name\b|\b(name,|, name)\b/, "no name value survives in the RPC");
+  assert.match(sql, /grant execute on function public\.submit_support_ticket\(text, text, text, jsonb\)\s*to anon, authenticated, service_role/);
 });
 
 test("the browser bridge normalises an address and writes it through the RPC", async () => {
@@ -199,7 +215,6 @@ test("the desk writes a ticket through its own RPC, not the subscriber register"
     p_email: "fan@example.com",
     p_subject: "Download help",
     p_message: "The WAV did not save on my phone.",
-    p_name: "",
     p_context: { surface: "support desk", page: "/support.html" },
   });
 
