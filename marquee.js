@@ -1,4 +1,4 @@
-/* KYROIII — live marquee ticker.
+/* kyrolll — live marquee ticker.
  *
  * Renders the white announcement strip under the hero from live sources:
  *   1. Every catalog beat (newest first) is turned into a "NEW DROP — …"
@@ -77,7 +77,7 @@
     }
     const news = (window.KYROlll_MARQUEE || []).filter((item) => item && item.trim());
     const items = drops.concat(studio, news);
-    return items.length ? items : ["KYROIII — ORIGINAL SOUND"];
+    return items.length ? items : ["kyrolll — ORIGINAL SOUND"];
   }
 
   // Linear travel speed in CSS pixels per second — constant no matter how many

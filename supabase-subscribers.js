@@ -1,4 +1,4 @@
-/* Supabase bridge for the KYROIII storefront.
+/* Supabase bridge for the kyrolll storefront.
 
    Two writes live here, and they never share a table:
 
@@ -6,7 +6,7 @@
      supabase/migrations/20261213120000_drop_subscribers.sql and
      20261213130000_subscriber_context_and_support.sql). Called through the
      `subscribe_drop_subscriber` RPC. The beat gate records `source: "beat"` in
-     `FREE BEATS` with the beat as its item; the KYROlll MANAGER / plug-in gate
+     `FREE BEATS` with the beat as its item; the kyrolll MANAGER / plug-in gate
      records `source: "app"` (or `"plugin"`) in `STUDIO TOOLS` with the build as
      its item.
    * `support_tickets` — one row per support-desk message, written through the

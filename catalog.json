@@ -7,7 +7,7 @@
     "repo": "KYROlll-MANAGER"
   },
   "app": {
-    "name": "KYROlll MANAGER",
+    "name": "kyrolll MANAGER",
     "latestVersion": "1.0.18",
     "updateNumber": 18,
     "releasedAt": "2026-12-01",
@@ -41,7 +41,7 @@
   "plugins": [
     {
       "id": "kyrolll-soul",
-      "name": "KYROlll SOUL",
+      "name": "kyrolll SOUL",
       "version": "1.4.0",
       "tagline": "Vintage sample character, one knob.",
       "description": "A one-knob vintage sample-character processor: tape drive and glue, the low-mid body of a vintage console, a smoothly closed top end and a subtle transport drift. At 0 % it is bit-for-bit the dry take, and it is completely silent when nothing is playing.",
@@ -62,10 +62,10 @@
         }
       },
       "releaseNotes": [
-        "Ships the real KYROlll SOUL plug-in: the full DSP chain and the black-and-white storefront-aligned faceplate with the clean KYROlll mark and an audio-reactive square graph, compiled as a genuine Audio Unit and VST3",
+        "Ships the real kyrolll SOUL plug-in: the full DSP chain and the black-and-white storefront-aligned faceplate with the clean kyrolll mark and an audio-reactive square graph, compiled as a genuine Audio Unit and VST3",
         "One SOUL control drives tape saturation, glue, tone and wow/flutter; 0 % stays bit-identical to the dry signal, with no noise floor",
-        "New editor with the clean KYROlll mark, an audio-reactive square graph, the SOUL wheel, OUTPUT trim and BYPASS, and plug-in state that survives save and reload",
-        "Audio Unit passes auval -strict with zero warnings and still appears under KYROlll as KYROlll SOUL",
+        "New editor with the clean kyrolll mark, an audio-reactive square graph, the SOUL wheel, OUTPUT trim and BYPASS, and plug-in state that survives save and reload",
+        "Audio Unit passes auval -strict with zero warnings and still appears under kyrolll as kyrolll SOUL",
         "macOS builds are universal (Apple Silicon + Intel)"
       ],
       "image": "../assets/kyrolll-soul-plugin.png",

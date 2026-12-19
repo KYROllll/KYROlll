@@ -1,7 +1,7 @@
-/* KYROIII — the studio tools view.
+/* kyrolll — the studio tools view.
  *
  * The TOOLS category is the studio catalog: a hub bar over a grid of compact
- * product cards (today the KYROlll SOUL audio plug-in), with the KYROlll
+ * product cards (today the kyrolll SOUL audio plug-in), with the kyrolll
  * MANAGER desktop app behind the hanging all-builds plaque every card's CTA
  * opens. The section is static markup so it paints with the page; this file only does the
  * things markup cannot: it reads the MANAGER catalog for the current version,
@@ -433,10 +433,10 @@
     return {
       section: "STUDIO TOOLS",
       itemId: key,
-      itemTitle: ["KYROlll MANAGER", os, arch].filter(Boolean).join(" — "),
+      itemTitle: ["kyrolll MANAGER", os, arch].filter(Boolean).join(" — "),
       metadata: {
         surface: "app gate",
-        product: "KYROlll MANAGER",
+        product: "kyrolll MANAGER",
         release: release,
         build: { key: key, file: file, platform: os, architecture: arch },
         actions: ["email gate", "code verified", "download started"]
@@ -485,7 +485,7 @@
     if (!sheet) return;
     sheet.classList.add("gate-panel__card--code");
     sheet.innerHTML =
-      '<span class="gate-panel__kicker">KYROlll MANAGER</span>' +
+      '<span class="gate-panel__kicker">kyrolll MANAGER</span>' +
       '<h2 class="gate-panel__title" id="app-gate-title">VERIFY YOUR EMAIL</h2>' +
       '<p class="gate-panel__copy">WE SENT A 6-DIGIT CODE TO ' + escapeHTML(email) + '.</p>' +
       '<div class="otp-row"><div class="otp-boxes" role="group" aria-label="6-digit verification code">' +
@@ -643,7 +643,7 @@
       ? "PRESS SEND CODE TO GET A 6-DIGIT CODE"
       : "PRESS CONTINUE TO GET THE BUILD";
     sheet.innerHTML =
-      '<span class="gate-panel__kicker">KYROlll MANAGER</span>' +
+      '<span class="gate-panel__kicker">kyrolll MANAGER</span>' +
       '<h2 class="gate-panel__title" id="app-gate-title">UNLOCK YOUR APP DOWNLOAD</h2>' +
       '<p class="gate-panel__copy">ENTER YOUR EMAIL TO GET THE BUILD. WE SEND A CODE WHEN VERIFICATION IS ON.</p>' +
       '<form class="gate-form" data-app-form novalidate>' +

@@ -1,4 +1,4 @@
-/* KYROIII — the clean download page.
+/* kyrolll — the clean download page.
  * * `download.html?beat=<id>&package=<id>` is where every package lands once its
  * gate has been passed: the 3D flower, a glass hero, one download row per file
  * and the license panel. The license itself is never shown as raw text — it is
@@ -28,7 +28,7 @@
   const downloads = () => window.KYROlll_DOWNLOADS || null;
   /* The authoritative [FREE 100%] form. `catalog.js` exposes it as
      `KYROlll_SITE.formspreeEndpoint`; this hardcoded fallback means a cold
-     download page still sends its gate to the `KYROIII — FREE DOWNLOADS` form if
+     download page still sends its gate to the `kyrolll — FREE DOWNLOADS` form if
      that config is ever missing. A separate paid endpoint can be added later
      without changing this free path. */
   const FREE_FORMSPREE_ENDPOINT = "https://formspree.io/f/mvkkkoew";
@@ -162,9 +162,9 @@
      mints a fresh one with the same generator the PDF uses. Either way the id
      shown here is the id printed in the document, and the prebuilt blob is
      cached under that same serial. */
-  const SERIAL_RE = /^KYROlll-\d{4}-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{6}$/i;
+  const SERIAL_RE = /^kyrolll-\d{4}-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{6}$/i;
   const serialParam = String(params.get("serial") || "").trim();
-  /* Keep the case exactly as minted: the id starts with `KYROlll`, and the page
+  /* Keep the case exactly as minted: the id starts with `kyrolll`, and the page
      serial, the analytics record and the PDF must all read the same string. */
   let serial = SERIAL_RE.test(serialParam)
     ? serialParam
@@ -189,7 +189,7 @@
   function metaChips(items) {
     const hasStems = items.some((item) => /\.zip$/i.test((item && item.file) || ""));
     const hasArt = !!(helpers() && helpers().hasCoverArt && helpers().hasCoverArt(beat));
-    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. KYROlll";
+    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. kyrolll";
     const sample = (helpers() && helpers().sampleCreditFor && helpers().sampleCreditFor(beat)) || "";
     const tag = !items.length ? "" : (hasStems ? "STEMS + WAV + MP3" : (items.length > 1 ? "WAV + MP3" : "MP3"));
     return [beat.bpm + " BPM", String(beat.key).toUpperCase(), tag,
@@ -216,13 +216,13 @@
     const d = downloads();
     const items = d ? d.deliverablesFor(beat.id, pack.id) : [];
 
-    document.title = "DOWNLOAD — " + beat.title + " | KYROlll";
+    document.title = "DOWNLOAD — " + beat.title + " | kyrolll";
     kickerEl.textContent = pack.name;
     titleEl.textContent = beat.title;
     /* Every package's blurb is a gate instruction (email + license), so it is
        not repeated after the unlock; the page states the grant and the credit
        the claimant must carry instead. */
-    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. KYROlll";
+    const credit = (helpers() && helpers().creditFor && helpers().creditFor(beat)) || "PROD. kyrolll";
     subEl.textContent = (helpers() && helpers().hasCoverArt && helpers().hasCoverArt(beat))
       ? "100% EXCLUSIVE AUDIO OWNERSHIP — NO ROYALTIES OWED. EVERY RELEASE MUST CARRY THE CREDIT " + credit + ", PLUS AN EXCLUSIVE COVER ART LICENSE FOR YOUR RELEASE. THE LICENSOR RETAINS THE ORIGINAL ARTWORK'S COPYRIGHT."
       : "100% EXCLUSIVE OWNERSHIP — FULL RIGHTS, NO ROYALTIES OWED. EVERY RELEASE MUST CARRY THE CREDIT " + credit + ". RELEASE ANYWHERE AND KEEP EVERYTHING YOU EARN.";
@@ -249,7 +249,7 @@
       art.setAttribute("role", "region");
       art.setAttribute("aria-label", "Original Cover Art — License");
       art.innerHTML = '<span class="download-list__note-kicker">ORIGINAL COVER ART — LICENSE</span>' +
-        '<p class="download-list__note-text">THE HAND-DRAWN COVER IS YOURS TO USE AS THE OFFICIAL RELEASE ARTWORK ON SPOTIFY, APPLE MUSIC, YOUTUBE AND OTHER DIGITAL STREAMING PLATFORMS, AND TO PROMOTE THAT RELEASE. KYROIII RETAINS 100% OWNERSHIP, COPYRIGHT AND ALL INTELLECTUAL PROPERTY RIGHTS IN THE ORIGINAL ARTWORK FOR FUTURE EXHIBITIONS, PRINTS, ART BOOKS AND MERCHANDISE.</p>';
+        '<p class="download-list__note-text">THE HAND-DRAWN COVER IS YOURS TO USE AS THE OFFICIAL RELEASE ARTWORK ON SPOTIFY, APPLE MUSIC, YOUTUBE AND OTHER DIGITAL STREAMING PLATFORMS, AND TO PROMOTE THAT RELEASE. kyrolll RETAINS 100% OWNERSHIP, COPYRIGHT AND ALL INTELLECTUAL PROPERTY RIGHTS IN THE ORIGINAL ARTWORK FOR FUTURE EXHIBITIONS, PRINTS, ART BOOKS AND MERCHANDISE.</p>';
       listEl.appendChild(art);
     }
 
@@ -376,7 +376,7 @@
     if (!window.KYROlll_LICENSE_PDF || !window.KYROlll_LICENSE_PDF.primeLicensePDF) return;
     window.KYROlll_LICENSE_PDF.primeLicensePDF(beat, pack, serial, signature()).catch((err) => {
       /* Non-fatal: the click falls back to building on demand. */
-      if (typeof console !== "undefined") console.warn("KYROIII license prebuild failed:", err);
+      if (typeof console !== "undefined") console.warn("kyrolll license prebuild failed:", err);
     });
   }
 
@@ -403,7 +403,7 @@
   }
   function showLocked() {
     clearDropWatch();
-    document.title = "SCHEDULED DROP — " + beat.title + " | KYROlll";
+    document.title = "SCHEDULED DROP — " + beat.title + " | kyrolll";
     kickerEl.textContent = "SCHEDULED DROP";
     titleEl.textContent = beat.title;
     subEl.textContent = "THE PLAYER, THE EXCLUSIVE LICENSE AND ITS PDF UNLOCK AUTOMATICALLY AT DROP TIME.";
@@ -436,7 +436,7 @@
     const label = copy.label || "[CLAIMED / SOLD OUT]";
     const note = owned ? (copy.ownedNote || copy.note) : copy.note;
     const button = owned ? (copy.ownedButton || "OWNED / YOURS") : (copy.button || "SOLD OUT");
-    document.title = (owned ? "OWNED / YOURS — " : "CLAIMED / SOLD OUT — ") + beat.title + " | KYROlll";
+    document.title = (owned ? "OWNED / YOURS — " : "CLAIMED / SOLD OUT — ") + beat.title + " | kyrolll";
     kickerEl.textContent = owned ? "OWNED / YOURS" : "CLAIMED / SOLD OUT";
     titleEl.textContent = beat.title;
     subEl.textContent = note;
@@ -506,7 +506,7 @@
         render();
       }
     } catch (err) {
-      console.error("KYROIII download page error:", err);
+      console.error("kyrolll download page error:", err);
       render();
     }
   }

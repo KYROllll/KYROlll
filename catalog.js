@@ -1,4 +1,4 @@
-/* KYROIII — shared catalog and free download packages.
+/* kyrolll — shared catalog and free download packages.
 
  * Loaded by every page so the store, the download menu and the download page
  * all agree on the same beats, packages and files. It is plain data plus tiny
@@ -32,7 +32,7 @@
   // The store's external endpoints. `formspreeEndpoint` is authoritative for
   // every [FREE 100%] beat download; `paidFormspreeEndpoint` is reserved for a
   // future paid category, so free and paid submissions can never drift onto the
-  // same Formspree form. The free form is the `KYROIII — FREE DOWNLOADS` form.
+  // same Formspree form. The free form is the `kyrolll — FREE DOWNLOADS` form.
   const SITE = window.KYROlll_SITE = {
     formspreeEndpoint: "https://formspree.io/f/mvkkkoew",
     paidFormspreeEndpoint: ""
@@ -88,14 +88,14 @@
   // page and in the PDF certificate. The string is derived from the beat, never
   // restated per surface, so a collaboration drop attributes both producers
   // without another edit:
-  //   a listed beat                         -> "PROD. KYROlll"
+  //   a listed beat                         -> "PROD. kyrolll"
   //   a drop built on someone else's loop
-  //   or sample (future drops)              -> "PROD. KYROlll X <CREATOR NAME>"
+  //   or sample (future drops)              -> "PROD. kyrolll X <CREATOR NAME>"
   // A future drop declares its collaborator with `loopCredit` on its catalog
   // entry (a string, or an array for several creators). `creditFor(beat)` is
   // the single source of the rendered credit.
   window.KYROlll_CREDIT = {
-    producer: "KYROlll",
+    producer: "kyrolll",
     prefix: "PROD. ",
     join: " X "
   };
@@ -145,14 +145,14 @@
   // point at it; no gate step asks for a like or a follow.
   // `loopCredit` names the original loop/sample creator on a collaboration drop
   // (a string, or an array for several). It is optional: a beat without it
-  // credits KYROIII alone. The license renders the credit through
+  // credits kyrolll alone. The license renders the credit through
   // `KYROlll_HELPERS.creditFor(beat)`, so declaring the collaborator here is the
   // whole edit — the gate terms, the download page and the PDF follow.
   // `deliverables` maps a package to the files the download page hands over:
   // each entry is `{ file, name, label }`, a same-origin `file`, the `name` the
   // browser saves it as and the `label` shown on the download page. The `name`
   // below is the fallback; `downloads.js` re-derives every hand-over from the
-  // beat's own metadata as `KYROIII - <BEAT> (<BPM> BPM - <KEY>).<ext>`, so an
+  // beat's own metadata as `kyrolll - <BEAT> (<BPM> BPM - <KEY>).<ext>`, so an
   // engineer can read the tempo and key straight off the filename. Only the
   // extension is lowercase, so the file the visitor keeps is still a normal
   // `.mp3`/`.wav`. The license is not listed here — the download page always
@@ -172,9 +172,9 @@
       youtube: "https://www.youtube.com/watch?v=8OhRJQn2YCU",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/flesh.mp3", name: "KYROIII - FLESH (130 BPM - AM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/flesh.wav", name: "KYROIII - FLESH (130 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/flesh-stems.zip", name: "KYROIII - FLESH (130 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/flesh.mp3", name: "kyrolll - FLESH (130 BPM - AM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/flesh.wav", name: "kyrolll - FLESH (130 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/flesh-stems.zip", name: "kyrolll - FLESH (130 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -190,9 +190,9 @@
       releaseAt: "2026-10-19T23:00:00+03:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/the-flow.mp3", name: "KYROIII - THE FLOW (124 BPM - C#M).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/the-flow.wav", name: "KYROIII - THE FLOW (124 BPM - C#M).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/the-flow-stems.zip", name: "KYROIII - THE FLOW (124 BPM - C#M) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/the-flow.mp3", name: "kyrolll - THE FLOW (124 BPM - C#M).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/the-flow.wav", name: "kyrolll - THE FLOW (124 BPM - C#M).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/the-flow-stems.zip", name: "kyrolll - THE FLOW (124 BPM - C#M) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -209,9 +209,9 @@
       releaseAt: "2026-10-22T23:00:00+03:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/steam.mp3", name: "KYROIII - GREEN FLESH (138 BPM - B).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/green-flesh.wav", name: "KYROIII - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/green-flesh-stems.zip", name: "KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/steam.mp3", name: "kyrolll - GREEN FLESH (138 BPM - B).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/green-flesh.wav", name: "kyrolll - GREEN FLESH (138 BPM - B).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/green-flesh-stems.zip", name: "kyrolll - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -228,9 +228,9 @@
       releaseAt: "2026-10-25T23:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/squish.mp3", name: "KYROIII - SQUISH! (124 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish.wav", name: "KYROIII - SQUISH! (124 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish-stems.zip", name: "KYROIII - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/squish.mp3", name: "kyrolll - SQUISH! (124 BPM - FM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish.wav", name: "kyrolll - SQUISH! (124 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/squish-stems.zip", name: "kyrolll - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -247,9 +247,9 @@
       releaseAt: "2026-10-27T23:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/just-do-it.mp3", name: "KYROIII - JUST D0 IT (135 BPM - AM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it.wav", name: "KYROIII - JUST D0 IT (135 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip", name: "KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/just-do-it.mp3", name: "kyrolll - JUST D0 IT (135 BPM - AM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it.wav", name: "kyrolll - JUST D0 IT (135 BPM - AM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip", name: "kyrolll - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -266,9 +266,9 @@
       releaseAt: "2026-11-02T19:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/adll.mp3", name: "KYROIII - A.D.L (124 BPM - C#).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll.wav", name: "KYROIII - A.D.L (124 BPM - C#).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip", name: "KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/adll.mp3", name: "kyrolll - A.D.L (124 BPM - C#).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll.wav", name: "kyrolll - A.D.L (124 BPM - C#).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip", name: "kyrolll - A.D.L (124 BPM - C#) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -286,9 +286,9 @@
       releaseAt: "2026-11-07T22:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/gunna-type.mp3", name: "KYROIII - VVS MOTION (146 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type.wav", name: "KYROIII - VVS MOTION (146 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip", name: "KYROIII - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/gunna-type.mp3", name: "kyrolll - VVS MOTION (146 BPM - FM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type.wav", name: "kyrolll - VVS MOTION (146 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip", name: "kyrolll - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -307,9 +307,9 @@
       releaseAt: "2026-11-09T20:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/white-night.mp3", name: "KYROIII - WHITE NIGHT (142 BPM - A).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night.wav", name: "KYROIII - WHITE NIGHT (142 BPM - A).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night-stems.zip", name: "KYROIII - WHITE NIGHT (142 BPM - A) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/white-night.mp3", name: "kyrolll - WHITE NIGHT (142 BPM - A).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night.wav", name: "kyrolll - WHITE NIGHT (142 BPM - A).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night-stems.zip", name: "kyrolll - WHITE NIGHT (142 BPM - A) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -330,9 +330,9 @@
       releaseAt: "2026-11-16T21:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/BEAT 0009.mp3", name: "KYROIII - BEAT 0009 (150 BPM - C).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/beat-0009.wav", name: "KYROIII - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/beat-0009-stems.zip", name: "KYROIII - BEAT 0009 (150 BPM - C) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/BEAT 0009.mp3", name: "kyrolll - BEAT 0009 (150 BPM - C).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/beat-0009.wav", name: "kyrolll - BEAT 0009 (150 BPM - C).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/beat-0009-stems.zip", name: "kyrolll - BEAT 0009 (150 BPM - C) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -356,16 +356,16 @@
       preview: "assets/previews/love-goes-on.mp3",
       youtube: "https://www.youtube.com/@KYROlll00",
       // The sample credit is separate from the compulsory producer credit, so
-      // the license reads "PROD. KYROlll" and names the source record on its
+      // the license reads "PROD. kyrolll" and names the source record on its
       // own SAMPLE CREDIT line.
       sampleCredit: "WHITEHEAD BROS - LOVE GOES ON",
       // Scheduled drop tonight at 23:00 (Israel time).
       releaseAt: "2026-11-23T23:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/love-goes-on.mp3", name: "KYROIII - TEXAS TAPE (119 BPM - D).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on.wav", name: "KYROIII - TEXAS TAPE (119 BPM - D).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on-stems.zip", name: "KYROIII - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/love-goes-on.mp3", name: "kyrolll - TEXAS TAPE (119 BPM - D).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on.wav", name: "kyrolll - TEXAS TAPE (119 BPM - D).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on-stems.zip", name: "kyrolll - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     },
@@ -385,9 +385,9 @@
       releaseAt: "2026-12-04T22:00:00+02:00",
       deliverables: {
         exclusive: [
-          { file: "assets/previews/no-cap.mp3", name: "KYROIII - NO CAP (100 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/KYROIII.-.NO.CAP.100.BPM.-.FM.wav", name: "KYROIII - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap-stems.zip", name: "KYROIII - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+          { file: "assets/previews/no-cap.mp3", name: "kyrolll - NO CAP (100 BPM - FM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/KYROIII.-.NO.CAP.100.BPM.-.FM.wav", name: "kyrolll - NO CAP (100 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap-stems.zip", name: "kyrolll - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
     }
@@ -1073,11 +1073,11 @@
   }
 
   /* The one producer-credit renderer. A listed beat has no `loopCredit`, so it
-     reads `PROD. KYROlll`; a collaboration drop carries the original loop or
-     sample creator (a string or an array) and reads `PROD. KYROlll X NAME`. */
+     reads `PROD. kyrolll`; a collaboration drop carries the original loop or
+     sample creator (a string or an array) and reads `PROD. kyrolll X NAME`. */
   function producerCredit(beat) {
     const config = window.KYROlll_CREDIT || {};
-    const producer = config.producer || "KYROlll";
+    const producer = config.producer || "kyrolll";
     const raw = beat && beat.loopCredit;
     const creators = (Array.isArray(raw) ? raw : [raw])
       .map((name) => (typeof name === "string" ? name.trim() : ""))
@@ -1129,8 +1129,8 @@
     coverArtFor(beat) {
       return coverArtFor(beat);
     },
-    // The compulsory producer credit for a beat: `PROD. KYROlll` for the
-    // listed catalog, `PROD. KYROlll X <CREATOR>` for a drop that credits the
+    // The compulsory producer credit for a beat: `PROD. kyrolll` for the
+    // listed catalog, `PROD. kyrolll X <CREATOR>` for a drop that credits the
     // original loop/sample creator through its `loopCredit` field.
     creditFor(beat) {
       return producerCredit(beat);

@@ -12,7 +12,7 @@ const juce::Image& flowerMark()
                                                        KyroSoulBrandData::flower_mark_pngSize);
 
         if (loaded.isNull())
-            DBG ("KYROlll flower emblem failed to load");
+            DBG ("kyrolll flower emblem failed to load");
 
         return loaded;
     }();

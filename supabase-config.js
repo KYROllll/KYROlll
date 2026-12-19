@@ -1,4 +1,4 @@
-/* Public Supabase configuration for the KYROIII storefront.
+/* Public Supabase configuration for the kyrolll storefront.
    Only the project URL and the publishable (anon) key belong here — never a
    secret/service-role key. The URL is the only value that still needs to be
    filled in: replace the placeholder below with your project's API URL

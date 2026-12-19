@@ -1,4 +1,4 @@
-/* KYROIII — the archive home and the artwork collection.
+/* kyrolll — the archive home and the artwork collection.
  *
  * The home route is one quiet grid of records. Choosing a cover fades the rest
  * of the archive out and opens a focused view: the record, its preview and the

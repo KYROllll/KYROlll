@@ -93,8 +93,8 @@ function specLine(beat) {
 
 /* Every record is the same photographed pressing (style.css paints the disc), so
    there is no per-beat palette to derive. The centre label is the original
-   KYROIII logo art — the white flower on its own black plate — and the record is
-   always a KYROIII record, never a pasted-on cover. The PNG is the label art in
+   kyrolll logo art — the white flower on its own black plate — and the record is
+   always a kyrolll record, never a pasted-on cover. The PNG is the label art in
    every browser (no WebGL stage on the record), and it is a static print. */
 const VINYL_LABEL_ART = "assets/kyrolll-flower-label.png";
 /* The claimed card's archive seal is the same captured resting flower the hero

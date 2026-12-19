@@ -110,9 +110,9 @@ test("the fifth release is scheduled, packaged and pointed at the free-download 
     "https://github.com/KYROllll/KYROlll/releases/download/media-v1/just-do-it-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
-    "KYROIII - JUST D0 IT (135 BPM - AM).mp3",
-    "KYROIII - JUST D0 IT (135 BPM - AM).wav",
-    "KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip",
+    "kyrolll - JUST D0 IT (135 BPM - AM).mp3",
+    "kyrolll - JUST D0 IT (135 BPM - AM).wav",
+    "kyrolll - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip",
   ]);
 });
 
@@ -144,9 +144,9 @@ test("the re-ingested ADLL beat is scheduled for today at 19:00 with its graffit
     "https://github.com/KYROllll/KYROlll/releases/download/media-v1/adll-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
-    "KYROIII - A.D.L (124 BPM - C#).mp3",
-    "KYROIII - A.D.L (124 BPM - C#).wav",
-    "KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip",
+    "kyrolll - A.D.L (124 BPM - C#).mp3",
+    "kyrolll - A.D.L (124 BPM - C#).wav",
+    "kyrolll - A.D.L (124 BPM - C#) - TRACKED STEMS.zip",
   ]);
   const marquee = readFileSync(new URL("./marquee-items.js", import.meta.url), "utf8");
   assert.match(marquee, /YEAT TYPE BEAT - A\.D\.L/, "the ticker announces the ADLL drop");
@@ -182,9 +182,9 @@ test("the GUNNA drop is scheduled for 22:00 today and every record keeps the ori
     "https://github.com/KYROllll/KYROlll/releases/download/media-v1/gunna-type-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
-    "KYROIII - VVS MOTION (146 BPM - FM).mp3",
-    "KYROIII - VVS MOTION (146 BPM - FM).wav",
-    "KYROIII - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip",
+    "kyrolll - VVS MOTION (146 BPM - FM).mp3",
+    "kyrolll - VVS MOTION (146 BPM - FM).wav",
+    "kyrolll - VVS MOTION (146 BPM - FM) - TRACKED STEMS.zip",
   ]);
   [
     "assets/beat-cover.webp",
@@ -192,7 +192,7 @@ test("the GUNNA drop is scheduled for 22:00 today and every record keeps the ori
   ]
     .forEach((asset) => assert(readFileSync(new URL(`./${asset}`, import.meta.url)).length > 0, `${asset} is ingested`));
 
-  // Every centre label is the original KYROIII logo art — the white flower on
+  // Every centre label is the original kyrolll logo art — the white flower on
   // its own black plate. The 3D WebGL stage is gone from the record, the mark
   // is a static PNG, and the old cover-label path is gone.
   const script = readFileSync(new URL("./script.js", import.meta.url), "utf8");
@@ -222,7 +222,7 @@ test("the TEXAS TAPE drop is scheduled for tonight at 23:00 and never hands over
   assert.equal(helpers.releaseAt(beat), releaseAt);
   assert.equal(helpers.isReleased(beat, releaseAt - 1), false, "the beat stays scheduled until 23:00");
   assert.equal(helpers.isReleased(beat, releaseAt), true, "the beat unlocks on the clock");
-  assert.equal(helpers.creditFor(beat), "PROD. KYROlll",
+  assert.equal(helpers.creditFor(beat), "PROD. kyrolll",
     "the sampled artist is not presented as a co-producer");
   assert.equal(helpers.sampleCreditFor(beat), "WHITEHEAD BROS - LOVE GOES ON",
     "the source record stays in the sample credit field");
@@ -236,9 +236,9 @@ test("the TEXAS TAPE drop is scheduled for tonight at 23:00 and never hands over
     "https://github.com/KYROllll/KYROlll/releases/download/media-v1/love-goes-on-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
-    "KYROIII - TEXAS TAPE (119 BPM - D).mp3",
-    "KYROIII - TEXAS TAPE (119 BPM - D).wav",
-    "KYROIII - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip",
+    "kyrolll - TEXAS TAPE (119 BPM - D).mp3",
+    "kyrolll - TEXAS TAPE (119 BPM - D).wav",
+    "kyrolll - TEXAS TAPE (119 BPM - D) - TRACKED STEMS.zip",
   ]);
   const handover = helpers.deliverablesFor(beat.id, "exclusive");
   assert.equal(handover.length, 3, "the gate hands over the audio and stems only");
@@ -276,9 +276,9 @@ test("the WHITE NIGHT drop is scheduled for 20:00 today with its cover, MP3, WAV
     "https://github.com/KYROllll/KYROlll/releases/download/media-v1/white-night-stems.zip",
   ]);
   assert.deepEqual(Array.from(beat.deliverables.exclusive, (item) => item.name), [
-    "KYROIII - WHITE NIGHT (142 BPM - A).mp3",
-    "KYROIII - WHITE NIGHT (142 BPM - A).wav",
-    "KYROIII - WHITE NIGHT (142 BPM - A) - TRACKED STEMS.zip",
+    "kyrolll - WHITE NIGHT (142 BPM - A).mp3",
+    "kyrolll - WHITE NIGHT (142 BPM - A).wav",
+    "kyrolll - WHITE NIGHT (142 BPM - A) - TRACKED STEMS.zip",
   ]);
   [
     "assets/white-night.webp",
@@ -462,17 +462,17 @@ test("every beat is audited for one uniform license, package set and secured loc
   assert.match(packages[0].includes.join(" "), /MANDATORY PRODUCER CREDIT \/ ZERO ROYALTIES/);
 
   // The producer credit is compulsory and derives from the beat: every listed
-  // beat credits KYROIII alone, and a collaboration/sample drop adds the
+  // beat credits kyrolll alone, and a collaboration/sample drop adds the
   // original creator through its `loopCredit` field.
   assert.equal(typeof helpers.creditFor, "function", "the shared credit renderer is exposed");
-  assert.equal(helpers.creditFor(helpers.beatById("flesh")), "PROD. KYROlll");
-  assert.equal(helpers.creditFor({ loopCredit: "JANE DOE" }), "PROD. KYROlll X JANE DOE");
-  assert.equal(helpers.creditFor({ loopCredit: ["JANE DOE", "SAM ROE"] }), "PROD. KYROlll X JANE DOE X SAM ROE");
-  assert.equal(helpers.creditFor({ loopCredit: "  " }), "PROD. KYROlll", "a blank collaborator credits the producer alone");
-  assert.equal(helpers.creditFor(null), "PROD. KYROlll");
+  assert.equal(helpers.creditFor(helpers.beatById("flesh")), "PROD. kyrolll");
+  assert.equal(helpers.creditFor({ loopCredit: "JANE DOE" }), "PROD. kyrolll X JANE DOE");
+  assert.equal(helpers.creditFor({ loopCredit: ["JANE DOE", "SAM ROE"] }), "PROD. kyrolll X JANE DOE X SAM ROE");
+  assert.equal(helpers.creditFor({ loopCredit: "  " }), "PROD. kyrolll", "a blank collaborator credits the producer alone");
+  assert.equal(helpers.creditFor(null), "PROD. kyrolll");
   catalog.forEach((beat) => {
     const creators = [].concat(beat.loopCredit || []).filter((name) => String(name).trim());
-    const expected = creators.length ? "PROD. KYROlll X " + creators.join(" X ") : "PROD. KYROlll";
+    const expected = creators.length ? "PROD. kyrolll X " + creators.join(" X ") : "PROD. kyrolll";
     assert.equal(helpers.creditFor(beat), expected, `${beat.slug}: the credit derives from the beat`);
   });
 
@@ -519,7 +519,7 @@ test("every beat is audited for one uniform license, package set and secured loc
   assert.match(pdf, /FULL OWNERSHIP/, "the certificate grants full ownership");
   assert.match(pdf, /Once claimed,[\s\S]*?may use, license or claim it/, "the certificate retires the beat for everyone else");
   assert.match(pdf, /ZERO ROYALTIES to the licensor/, "the certificate waives royalties");
-  assert.match(pdf, /const SERIAL_PREFIX = "KYROlll"/, "every serial starts with the KYROlll wordmark");
+  assert.match(pdf, /const SERIAL_PREFIX = "kyrolll"/, "every serial starts with the kyrolll wordmark");
   assert.match(pdf, /Spotify and Apple Music/, "the credit names the streaming credits section");
   assert.match(pdf, /title format is not required/, "the credit does not mandate a title format");
   assert.match(pdf, /loop contributor\(s\)/, "a loop collaboration credits its contributor(s)");
@@ -655,7 +655,7 @@ test("the built-in support desk is wired on every page and posts only the three 
     assert.match(html, /<script src="support\.js\?v=\d+"><\/script>/, `${name}: the desk script is loaded`);
   });
   assert.match(pages[2][1], /data-support-inline/, "support.html mounts the desk inline");
-  assert.match(support, /var SUPPORT_ENDPOINT = "https:\/\/formspree\.io\/f\/mrpplrlg"/, "the desk posts to the KYROIII — SUPPORT TICKETS form");
+  assert.match(support, /var SUPPORT_ENDPOINT = "https:\/\/formspree\.io\/f\/mrpplrlg"/, "the desk posts to the kyrolll — SUPPORT TICKETS form");
   assert.doesNotMatch(support, /mvkkkoew/, "the desk never contacts the free-download form");
   const catalog = readFileSync(new URL("./catalog.js", import.meta.url), "utf8");
   const downloads = readFileSync(new URL("./downloads.js", import.meta.url), "utf8");
@@ -847,7 +847,7 @@ test("every beat saves its WAV and tracked stems under the full studio filename"
     return String(tail || (beat && beat.slug) || "BEAT").toUpperCase();
   };
   catalog.forEach((beat) => {
-    const stem = "KYROIII - " + callName(beat) + " (" + beat.bpm + " BPM - " + String(beat.key).toUpperCase() + ")";
+    const stem = "kyrolll - " + callName(beat) + " (" + beat.bpm + " BPM - " + String(beat.key).toUpperCase() + ")";
     const items = window.KYROlll_HELPERS.deliverablesFor(beat.id, "exclusive");
     const wav = items.find((item) => /\.wav$/i.test(item.file));
     const zip = items.find((item) => /\.zip$/i.test(item.file));

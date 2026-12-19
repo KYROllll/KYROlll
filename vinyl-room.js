@@ -1,4 +1,4 @@
-/* KYROIII — THE VINYL ROOM
+/* kyrolll — THE VINYL ROOM
  *
  * The storefront's first screen: a dark listening room with a physical record
  * shelf and a turntable. Every beat is a sleeve on the shelf; the newest one is
@@ -316,7 +316,7 @@ import * as THREE from "three";
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
-    renderer.domElement.setAttribute("aria-label", "KYROIII vinyl room — drag to look, select a record with the arrow keys and Enter");
+    renderer.domElement.setAttribute("aria-label", "kyrolll vinyl room — drag to look, select a record with the arrow keys and Enter");
     renderer.domElement.setAttribute("role", "application");
     renderer.domElement.tabIndex = 0;
     stageEl.appendChild(renderer.domElement);
@@ -725,7 +725,7 @@ import * as THREE from "three";
       ctx.fillText("SEALED", w / 2, h * 0.36);
       ctx.font = "700 20px 'Helvetica Neue', Helvetica, Arial, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.62)";
-      ctx.fillText("KYROIII", w / 2, h * 0.6);
+      ctx.fillText("kyrolll", w / 2, h * 0.6);
       ctx.font = "700 13px 'Helvetica Neue', Helvetica, Arial, sans-serif";
       ctx.fillText("PULL TO OPEN", w / 2, h * 0.8);
     });
@@ -909,7 +909,7 @@ import * as THREE from "three";
 
     const frontMark = new THREE.Mesh(
       new THREE.PlaneGeometry(0.62, 0.09),
-      new THREE.MeshBasicMaterial({ map: textTexture("KYROIII", 512, 72, 52), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.92 })
+      new THREE.MeshBasicMaterial({ map: textTexture("kyrolll", 512, 72, 52), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.92 })
     );
     frontMark.position.set(0, 0.81, 0.526);
     deckGroup.add(frontMark);

@@ -10,7 +10,7 @@
      SUPABASE_URL=https://<ref>.supabase.co \
      SUPABASE_SERVICE_ROLE_KEY=... \
      RESEND_API_KEY=... \
-     RESEND_FROM="KYROlll <drops@kyroill.store>" \
+     RESEND_FROM="kyrolll <drops@kyroill.store>" \
      node scripts/send-drop-announcement.mjs \
        --type beat \
        --subject "NEW DROP — FLESH" \
@@ -98,7 +98,7 @@ export function buildAnnouncement(input) {
     throw new Error(`type must be one of: ${SOURCES.join(", ")}`);
   }
   const url = assertHttpUrl(input && input.url, "url");
-  const kicker = dropType === "plugin" ? "KYROlll PLUG-IN / APP DROP" : "KYROlll BEAT DROP";
+  const kicker = dropType === "plugin" ? "kyrolll PLUG-IN / APP DROP" : "kyrolll BEAT DROP";
   const label = dropType === "plugin" ? "OPEN THE TOOLS" : "OPEN THE DROP";
 
   const text = [
@@ -108,7 +108,7 @@ export function buildAnnouncement(input) {
     "",
     `${label}: ${url}`,
     "",
-    "KYROlll — WORLD IS JUST FOR YOU",
+    "kyrolll — WORLD IS JUST FOR YOU",
     "You get this because you opted in at kyroill.store."
   ].join("\n");
 
@@ -118,12 +118,12 @@ export function buildAnnouncement(input) {
 <tr><td align="center" style="padding:40px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#050505;border:1px solid #1a1a1a;">
 <tr><td style="padding:34px 30px;">
-<p style="margin:0 0 22px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#888888;">${escapeHTML(kicker)}</p>
+<p style="margin:0 0 22px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:.3em;text-transform:none;color:#888888;">${escapeHTML(kicker)}</p>
 <h1 style="margin:0 0 18px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.2;letter-spacing:-.02em;text-transform:uppercase;color:#ffffff;">${escapeHTML(subject)}</h1>
 <p style="margin:0 0 28px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.7;color:#d4d4d4;">${escapeHTML(summary)}</p>
 <p style="margin:0 0 30px;"><a href="${escapeHTML(url)}" style="display:inline-block;padding:14px 26px;background:#ffffff;color:#050505;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;">${escapeHTML(label)}</a></p>
 <hr style="border:0;border-top:1px solid #1a1a1a;margin:0 0 16px;">
-<p style="margin:0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#666666;">KYROlll — WORLD IS JUST FOR YOU</p>
+<p style="margin:0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;letter-spacing:.22em;text-transform:none;color:#666666;">kyrolll — WORLD IS JUST FOR YOU</p>
 <p style="margin:8px 0 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;line-height:1.6;color:#555555;">You get this because you opted in at kyroill.store.</p>
 </td></tr></table>
 </td></tr></table>

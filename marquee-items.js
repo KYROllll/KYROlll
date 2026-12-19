@@ -1,4 +1,4 @@
-/* KYROIII — marquee ticker content.
+/* kyrolll — marquee ticker content.
  *
  * Every headline below scrolls across the white strip under the hero, alongside
  * the live "NEW DROP" lines and the studio counts that marquee.js derives from
@@ -12,7 +12,7 @@
  *  - Comment a line out (//) to retire an update without deleting it.
  */
 window.KYROlll_MARQUEE = [
-  "KYROIII — ORIGINAL SOUND — FREE BEATS, STEMS & STUDIO SESSIONS",
+  "kyrolll — ORIGINAL SOUND — FREE BEATS, STEMS & STUDIO SESSIONS",
   "CURATED BY THE STUDIO — EVERY NEW CUT LANDS IN THE CRATE FIRST",
   "DROP ALERT — [FREE 100%] FUTURE TYPE BEAT - WHITE NIGHT — 142 BPM // A — LOCKED IN THE WORKSHOP",
   "DROP ALERT — [FREE 100%] YEAT TYPE BEAT - A.D.L — 124 BPM // C# — LOCKED IN THE WORKSHOP",

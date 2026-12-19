@@ -175,7 +175,7 @@ test("the bridge sends the section, the item and a bounded metadata record", () 
     surface: "beat gate", package: "exclusive", beat: { bpm: 130, key: "AM" }, actions: ["email gate"],
   });
 
-  const app = api.payloadFor({ email: "a@b.co", source: "app", itemId: "macArm64", itemTitle: "KYROlll MANAGER" });
+  const app = api.payloadFor({ email: "a@b.co", source: "app", itemId: "macArm64", itemTitle: "kyrolll MANAGER" });
   assert.equal(app.p_section, "STUDIO TOOLS", "the app gate belongs to STUDIO TOOLS without being told");
   assert.equal(api.payloadFor({ email: "a@b.co", source: "plugin" }).p_section, "STUDIO TOOLS");
   assert.equal(api.normalizeSection("free beats", "app"), "FREE BEATS", "an explicit section wins");
@@ -270,7 +270,7 @@ test("both storefront gates write their opt-in to the register, not Formspree", 
   assert.match(downloads, /surface: "beat gate"/, "the flow is recorded in metadata");
   assert.match(studio, /recordAppSubscriber/, "the MANAGER gate records its own opt-in");
   assert.match(studio, /section: "STUDIO TOOLS"/, "the MANAGER opt-in names its section");
-  assert.match(studio, /product: "KYROlll MANAGER"[\s\S]*?build: \{ key: key, file: file/, "the released build is the item context");
+  assert.match(studio, /product: "kyrolll MANAGER"[\s\S]*?build: \{ key: key, file: file/, "the released build is the item context");
   assert.match(studio, /\/plugin\/i\.test\(String\(key \|\| ""\)\) \? "plugin" : "app"/,
     "a plug-in build is tagged as such");
   assert.doesNotMatch(studio, /appFormspreeEndpoint|APP_FORMSPREE_ENDPOINT/, "the app gate no longer posts to Formspree");
@@ -326,7 +326,7 @@ test("the announcement payload names the drop type, escapes copy and points at t
     url: "https://kyroill.store/?focus=flesh",
   });
   assert.equal(beat.subject, "NEW DROP — FLESH");
-  assert.equal(beat.kicker, "KYROlll BEAT DROP");
+  assert.equal(beat.kicker, "kyrolll BEAT DROP");
   assert.match(beat.text, /OPEN THE DROP: https:\/\/kyroill\.store\/\?focus=flesh/);
   assert.match(beat.html, /&lt;in&gt; the archive &amp; it is gone once\./);
   assert.match(beat.html, /href="https:\/\/kyroill\.store\/\?focus=flesh"/);
@@ -336,7 +336,7 @@ test("the announcement payload names the drop type, escapes copy and points at t
     subject: "SOUL 2.0", type: "plugin", summary: "The plug-in update is live.",
     url: "https://kyroill.store/?view=tools",
   });
-  assert.equal(plugin.kicker, "KYROlll PLUG-IN / APP DROP");
+  assert.equal(plugin.kicker, "kyrolll PLUG-IN / APP DROP");
   assert.match(plugin.text, /OPEN THE TOOLS/);
 
   assert.throws(() => buildAnnouncement({ subject: "x", summary: "y", type: "merch", url: "https://a.b" }), /type must be one of/);
@@ -398,14 +398,14 @@ test("a real run sends every opted-in address in batches and reports a refused b
   const result = await runAnnouncement({
     subject: "NEW DROP", type: "beat", summary: "It is live.", url: "https://kyroill.store/",
     supabaseUrl: "https://store.supabase.co", serviceKey: "service-key",
-    apiKey: "resend-key", from: "KYROlll <drops@kyroill.store>", batchSize: 50,
+    apiKey: "resend-key", from: "kyrolll <drops@kyroill.store>", batchSize: 50,
     dryRun: false, fetchImpl, log: () => {},
   });
 
   assert.equal(reads.length, 1);
   assert.deepEqual(sends.map((send) => send.recipients.length), [50, 50, 20]);
   assert.ok(sends.every((send) => send.url === "https://api.resend.com/emails/batch"));
-  assert.equal(sends[0].body[0].from, "KYROlll <drops@kyroill.store>");
+  assert.equal(sends[0].body[0].from, "kyrolll <drops@kyroill.store>");
   assert.equal(sends[0].body[0].subject, "NEW DROP");
   assert.equal(new Set(sends.flatMap((send) => send.recipients)).size, 120, "each address is mailed once");
   assert.equal(result.sent, 70, "accepted batches are counted, the refused one is not");

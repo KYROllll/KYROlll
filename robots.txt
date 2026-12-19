@@ -1,4 +1,4 @@
-# KYROlll — https://www.kyrolll.store/
+# kyrolll — https://www.kyrolll.store/
 # Every public storefront page is free to crawl. The download page carries its
 # own `noindex` (and is intentionally left crawlable so that tag is seen) and is
 # not listed in the sitemap. `?focus=` views canonicalise back to `?beat=`.

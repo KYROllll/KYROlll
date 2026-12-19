@@ -40,8 +40,8 @@ juce_add_binary_data(KyroSoulBrandData
 # The plug-in
 #-------------------------------------------------------------------------------
 juce_add_plugin(KyroSoul
-    PRODUCT_NAME                "KYROlll SOUL"
-    COMPANY_NAME                "KYROlll"
+    PRODUCT_NAME                "kyrolll SOUL"
+    COMPANY_NAME                "kyrolll"
     BUNDLE_ID                   "store.kyroill.soul"
     VERSION                     ${PROJECT_VERSION}
     PLUGIN_MANUFACTURER_CODE    Kyro

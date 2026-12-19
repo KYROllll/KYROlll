@@ -1,7 +1,7 @@
 /* drop_subscribers — one row per address that opted in to drop/update mail.
 
    This is the shared subscriber store for the storefront. The beat gate, the
-   download page's cold gate and the KYROlll MANAGER / plug-in gate all write
+   download page's cold gate and the kyrolll MANAGER / plug-in gate all write
    here through the `subscribe_drop_subscriber` RPC below, so one address is
    one row (unique, lower-cased) no matter how many times it is submitted or
    from which surface.

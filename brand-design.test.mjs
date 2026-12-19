@@ -1,4 +1,4 @@
-// Browser integration checks for the free-download KYROIII store.
+// Browser integration checks for the free-download kyrolll store.
 // Covers the storefront layout, the tagged audio preview, the "DOWNLOAD FREE"
 // drawer (welded to its trigger, with the ambient glow) and all three
 // package-specific unlock paths (email-only MP3, subscribe + like + Instagram
@@ -39,7 +39,7 @@ const errors = [];
 // preflight too and records the headers alongside the parsed body.
 const subscribeRequests = [];
 // Every request that reaches Formspree, preflight included. The final assertion
-// proves the KYROIII — FREE DOWNLOADS form is the only endpoint the store contacts.
+// proves the kyrolll — FREE DOWNLOADS form is the only endpoint the store contacts.
 const providerRequests = [];
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -204,7 +204,7 @@ const noCardBleed = async (page, label) => {
   return report;
 };
 
-// Every record is the same KYROIII record: one photographed 12" — the supplied
+// Every record is the same kyrolll record: one photographed 12" — the supplied
 // studio shot, cut to the disc and alpha-masked (`assets/vinyl-classic.png`) —
 // carries the grooves, both soft speculars, the lead-in band and the tan centre
 // label. The record holds only the label plate, and the original flower logo sits
@@ -290,7 +290,7 @@ const noHue = async (page, label) => {
   });
   assert(report.inspected > 50, `${label}: the audit really walked the page (${report.inspected} elements)`);
   assert.deepEqual(report.bad, [], `${label}: every non-tagline rendered colour is an equal-channel grey`);
-  // The centre label is the original KYROIII logo art — the white flower on its
+  // The centre label is the original kyrolll logo art — the white flower on its
   // own solid black plate — so the record needs no colour exception at all: the
   // plate is black and white and the artwork supplies it, not the stylesheet.
   const cssText = await readFile(new URL('./style.css', import.meta.url), 'utf8');
@@ -299,8 +299,9 @@ const noHue = async (page, label) => {
 };
 
 // The ALL-CAPS identity, checked on what actually renders: every text node that
-// is authored with a lowercase letter must resolve to `text-transform: uppercase`
-// (a string that is already caps — the wordmark, say — is left as authored).
+// is authored with a lowercase letter outside the lowercase kyrolll brand mark
+// (the wordmark, its email/domain and its serial) must resolve to
+// `text-transform: uppercase`.
 const noLowercase = async (page, label) => {
   const report = await page.evaluate(() => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -312,12 +313,18 @@ const noLowercase = async (page, label) => {
       if (!/[a-z]/.test(text)) continue;
       const el = node.parentElement;
       if (!el || el.closest('script, style, template, noscript')) continue;
+      const brandless = text
+        .replace(/kyrolll\d*@gmail\.com/g, '')
+        .replace(/www\.kyrolll\.store/g, '')
+        .replace(/kyroill\.store/g, '')
+        .replace(/kyrolll/g, '');
+      if (!/[a-z]/.test(brandless)) continue;
       if (getComputedStyle(el).textTransform !== 'uppercase') bad.push(el.tagName + '.' + (el.className || '-') + ' :: ' + text.slice(0, 40));
     }
     return { bad: [...new Set(bad)], nodes };
   });
   assert(report.nodes > 5, `${label}: the audit really walked the text nodes (${report.nodes})`);
-  assert.deepEqual(report.bad, [], `${label}: every text node renders in the ALL-CAPS brand voice`);
+  assert.deepEqual(report.bad, [], `${label}: every non-brand text node renders in the ALL-CAPS brand voice`);
 };
 const CARD = '#card-6c56eda2-df4a-45b0-b9b7-68f8efdbb1af';
 const BEAT_ID = '6c56eda2-df4a-45b0-b9b7-68f8efdbb1af';
@@ -526,10 +533,10 @@ try {
     };
   }));
   assert.deepEqual(social.map(item => ({ href: item.href, label: item.label })), [
-    { href: 'https://www.youtube.com/@KYROlll00', label: 'KYROIII on YouTube' },
-    { href: 'https://www.instagram.com/kyrolll00/', label: 'KYROIII on Instagram' },
-    { href: 'https://www.tiktok.com/@kyrolll00', label: 'KYROIII on TikTok' },
-    { href: 'https://x.com/KYROlll00', label: 'KYROIII on X' }
+    { href: 'https://www.youtube.com/@KYROlll00', label: 'kyrolll on YouTube' },
+    { href: 'https://www.instagram.com/kyrolll00/', label: 'kyrolll on Instagram' },
+    { href: 'https://www.tiktok.com/@kyrolll00', label: 'kyrolll on TikTok' },
+    { href: 'https://x.com/KYROlll00', label: 'kyrolll on X' }
   ], 'the footer links every official social profile');
   social.forEach(item => {
     assert.equal(item.text, '', `${item.label} renders as an icon, not a text link`);
@@ -645,7 +652,7 @@ try {
   // Direct beat link: the card carries one "DOWNLOAD FREE" trigger.
   const direct = await setupPage({ viewport: { width: 1024, height: 800 }, reducedMotion: 'reduce', acceptDownloads: true });
   await direct.goto(`${url}/?beat=flesh`);
-  assert.equal(await direct.title(), "KYROlll");
+  assert.equal(await direct.title(), "kyrolll");
   assert.equal(await direct.locator('#grid .beat-detail').count(), 1);
   assert.match(await direct.locator(CARD).innerText(), /130 BPM \/\/ AM/i);
   assert.equal(await direct.locator(`${CARD} audio`).getAttribute('src'), 'assets/previews/flesh.mp3');
@@ -1065,7 +1072,7 @@ try {
   assert.match(await mp3Page.locator('#gate-hint').innerText(), /SCROLL THROUGH THE TERMS/);
   assert(await mp3Page.locator('[data-sign-terms]').evaluate(el => el.scrollHeight > el.clientHeight + 4), 'the terms are longer than their pane, so they really have to be read');
   assert.match(await mp3Page.locator('[data-sign-terms]').innerText(), /NON-PROFIT AND COMMERCIAL/);
-  assert.match(await mp3Page.locator('[data-sign-terms]').innerText(), /PROD\. BY KYROIII/);
+  assert.match(await mp3Page.locator('[data-sign-terms]').innerText(), /PROD\. BY kyrolll/);
   // The signature sheet is a clean field: nothing is drawn behind the signature,
   // so the customer never signs over the brand's flower. The name that signs the
   // license must still be a FULL one: first AND last.
@@ -1123,7 +1130,7 @@ try {
   assert.equal(mp3Post.packageTier, 'mp3', 'the record carries the package tier');
   assert.equal(mp3Post.packageName, 'MP3 LEASE', 'the record carries the full package label');
   assert.equal(mp3Post.includedFiles, 'MP3 + PDF LICENSE', 'the record lists the unlocked files');
-  assert.match(mp3Post.licenseSerial, /^KYROlll-\d{4}-FLESH-\d{6}$/, 'the record carries the exact license serial');
+  assert.match(mp3Post.licenseSerial, /^kyrolll-\d{4}-FLESH-\d{6}$/, 'the record carries the exact license serial');
   assert.equal(mp3Post.gateStepsCompleted, 'EMAIL + LICENSE AGREEMENT', 'the MP3 gate records its email + license steps');
   assert.equal(mp3Post.socialStepsCompleted, undefined, 'the MP3 record carries no social-step field');
   assert.equal(mp3Post.newsletterOptIn, 'YES', 'the record confirms the mandatory opt-in');
@@ -1131,8 +1138,8 @@ try {
   assert.equal(mp3Post.deviceType, 'DESKTOP', 'the record carries the device class');
   assert.equal(mp3Post.sourcePage, 'index.html', 'the record carries the source page');
   assert.match(mp3Post.timestampLocal, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/, 'the record carries a local timestamp');
-  assert.match(mp3Post._subject, /^KYROIII STORE — \[MP3 LEASE\] FLESH \(Jordan Vega\)$/, 'the subject is human-readable and complete');
-  assert.equal(await mp3Page.title(), "KYROlll");
+  assert.match(mp3Post._subject, /^kyrolll STORE — \[MP3 LEASE\] FLESH \(Jordan Vega\)$/, 'the subject is human-readable and complete');
+  assert.equal(await mp3Page.title(), "kyrolll");
   assert.equal(await mp3Page.locator('.dl-hero__flower').count(), 1); // the 3D flower branding
   assert.equal(await mp3Page.locator('.download-item').count(), 1); // the tagged MP3 (license is its own panel)
   assert.equal(await mp3Page.locator('.gate-panel').count(), 0);
@@ -1148,37 +1155,38 @@ try {
   await noLowercase(mp3Page, 'the download page');
   assert.equal(await mp3Page.locator('[data-license-pdf]').count(), 1);
   const serial = await mp3Page.locator('#license-serial').innerText();
-  assert.match(serial, /^KYROlll-\d{4}-FLESH-\d{6}$/);
+  assert.match(serial, /^kyrolll-\d{4}-FLESH-\d{6}$/);
   assert.equal(mp3Post.licenseSerial, serial, 'the Formspree record and the issued license share one serial');
   assert.equal(mp3Page.url().includes(encodeURIComponent(serial)), true, 'the sign-stage serial rides to the download page in the flow URL');
   serials.push(serial);
   // The hand-over is named the way an engineer reads it: the beat, its tempo and
   // its key, straight off the filename.
   // The value handed to the download (and shown on the page) is exactly the
-  // studio name; only its rendering is uppercased by the stylesheet.
-  assert.equal(await mp3Page.locator('.download-item__name').textContent(), 'KYROIII - FLESH (130 BPM - AM).mp3');
-  assert.equal(await mp3Page.locator('.download-item__name').evaluate(el => getComputedStyle(el).textTransform), 'uppercase', 'the row is rendered in the ALL-CAPS voice');
+  // studio name; the stylesheet keeps it exact so the lowercase kyrolll brand
+  // is never shouted into uppercase.
+  assert.equal(await mp3Page.locator('.download-item__name').textContent(), 'kyrolll - FLESH (130 BPM - AM).mp3');
+  assert.equal(await mp3Page.locator('.download-item__name').evaluate(el => getComputedStyle(el).textTransform), 'none', 'the studio name keeps the lowercase kyrolll brand');
   assert.equal(await mp3Page.locator('#license-stamp .license-cert__mark').count(), 1, 'the drawn signature captured in the gate is stamped on the page too');
   assert.match(await mp3Page.locator('#license-stamp').innerText(), /DRAWN SIGNATURE STAMPED ON YOUR PDF/);
   const [mp3] = await Promise.all([
     mp3Page.waitForEvent('download'),
     mp3Page.locator('[data-file-index="0"]').click(),
   ]);
-  assert.equal(mp3.suggestedFilename(), 'KYROIII - FLESH (130 BPM - AM).mp3');
+  assert.equal(mp3.suggestedFilename(), 'kyrolll - FLESH (130 BPM - AM).mp3');
   // The luxury PDF license: a real file, not a viewer, with a valid PDF header,
   // the serial on the page and in the document, and the whole deal in the copy.
   const [pdf] = await Promise.all([
     mp3Page.waitForEvent('download'),
     mp3Page.locator('[data-license-pdf]').click(),
   ]);
-  assert.match(pdf.suggestedFilename(), /^KYROIII - LICENSE - FLESH \(KYROlll-\d{4}-FLESH-\d{6}\)\.pdf$/, 'the license downloads directly under its studio name and serial');
+  assert.match(pdf.suggestedFilename(), /^kyrolll - LICENSE - FLESH \(kyrolll-\d{4}-FLESH-\d{6}\)\.pdf$/, 'the license downloads directly under its studio name and serial');
   const pdfBytes = await readFile(await pdf.path());
   const pdfText = pdfBytes.toString('latin1');
   assert.equal(pdfText.slice(0, 5), '%PDF-');
   assert(pdfText.includes('%%EOF'));
   assert(pdfText.includes(serial), 'the serial shown on the page is printed in the PDF');
   assert(pdfText.includes('MANDATORY PRODUCER CREDIT'), 'the certificate requires the producer credit');
-  assert(pdfText.includes('PROD. KYROlll'), 'the certificate prints the credit exactly');
+  assert(pdfText.includes('PROD. kyrolll'), 'the certificate prints the credit exactly');
   assert(pdfText.includes('COMMERCIAL')); // commercial / profit use is granted
   assert(pdfText.includes('NON-PROFIT'));
   // The grant is package-level: the MP3 lease is explicitly NON-EXCLUSIVE, names
@@ -1201,9 +1209,9 @@ try {
   const stampFlower = pdfText.match(/q 28\.00 0 0 28\.00 ([\d.]+) ([\d.]+) cm \/Im1 Do Q/);
   assert(stampFlower && Number(stampFlower[1]) > 300, 'the flower approval stamp sits in the LICENSOR (right) column');
   // The seal is one clean lockup: the wordmark graphic sits tight beside the
-  // flower emblem, and no duplicate vector `KYROlll 0001` text block is printed
+  // flower emblem, and no duplicate vector `kyrolll 0001` text block is printed
   // on the plate (the graphic itself carries the wordmark).
-  assert.equal(pdfText.includes('KYROlll 0001'), false,
+  assert.equal(pdfText.includes('kyrolll 0001'), false,
     'the seal carries the wordmark graphic alone, with no duplicate text block');
   assert.equal(pdfText.includes('OFFICIAL VERIFIED SEAL'), false, 'no seal legend line sits under the wordmark');
   assert.equal(pdfText.includes('AUTHORIZED LICENSOR'), false, 'no authority line sits under the wordmark');
@@ -1217,16 +1225,16 @@ try {
   assert(Number(stampWord[3]) - flowerInkRight < 4,
     'the wordmark ink sits tight against the flower emblem, not across a wide gap');
   assert(pdfText.includes('PAGE 1 OF 1'), 'document-control footer, one page for every package');
-  // The brand wordmark, the license serial (both `KYROlll`) and the producer
+  // The brand wordmark, the license serial (both `kyrolll`) and the producer
   // credit keep their authored case; every other string is uppercase.
   assert.deepEqual(pdfRuns(pdfText).filter(run => /[a-z]/.test(run))
-    .filter(run => !/KYROlll/.test(run) && !/^PROD\. /.test(run)), [],
-    'only the KYROlll wordmark, serial and credit keep their case');
+    .filter(run => !/kyrolll/.test(run) && !/^PROD\. /.test(run)), [],
+    'only the kyrolll wordmark, serial and credit keep their case');
   // Immaculate signatures: both sides pre-filled and dated, the LICENSEE with
   // the signature captured in the gate's sign step. (Parentheses are escaped by
   // the PDF writer.)
   assert(pdfText.includes('JORDAN VEGA'), 'the LICENSEE block carries the signature captured in the gate');
-  assert(pdfText.includes('LICENSOR \\(KYROIII\\)'), 'the LICENSOR signature block');
+  assert(pdfText.includes('LICENSOR \\(kyrolll\\)'), 'the LICENSOR signature block');
   assert(pdfText.includes('SIGNED '), 'the licensee block is dated');
   // The redesign: the flower mark leads a centred masthead, and the whole page
   // lays out as one ruled certificate strip.
@@ -1249,7 +1257,7 @@ try {
   const tinted = colors.filter(c => c[0] !== c[1] || c[1] !== c[2]);
   assert.equal(tinted.length, 0, `every color is an equal-channel grey (zero blue): ${JSON.stringify(tinted)}`);
   // Clean footer: vector barcode + the official store link, uppercase.
-  assert(pdfText.includes('WWW.KYROLLL.STORE'), 'the store link is printed in the footer');
+  assert(pdfText.includes('www.kyrolll.store'), 'the store link is printed in the footer');
   assert(/1 1 1 rg\n[\d.]+ [\d.]+ [\d.]+ [\d.]+ re f/.test(pdfText), 'vector barcode drawn in the footer');
 
   // Re-signing on the download page enforces the same full-name rule: a single
@@ -1274,7 +1282,7 @@ try {
   assert(!signedText.includes('JORDAN VEGA'), 'the previous signature is replaced, not appended');
   assert(!signedText.includes('Matan Kaplan'), 'the signature is stamped in caps, exactly as the PDF is');
   assert.equal(signedText.includes(serial), true, 'the signed copy keeps this issuance serial');
-  assert.deepEqual(pdfRuns(signedText).filter(run => /[a-z]/.test(run)), [], 'the signed license is uppercase too');
+  assert.deepEqual(pdfRuns(signedText).filter(run => /[a-z]/.test(run)).filter(run => !/kyrolll/.test(run) && !/^PROD\. /.test(run)), [], 'the signed license is uppercase too');
   assert.equal(signedText.includes('PAGE 1 OF 1'), true, 'the signed license still fits one page');
   await shot(mp3Page, 'download-mp3');
   await mp3Page.close();
@@ -1312,19 +1320,19 @@ try {
   assert.equal(wavPost.sourcePage, 'index.html', 'the WAV record carries the source page');
   assert.equal(wavPost.newsletterOptIn, 'YES', 'the WAV record confirms the opt-in');
   assert.match(subscribeRequests[1].headers['content-type'], /^application\/json/i, 'the WAV analytics post is JSON');
-  assert.match(await wavPage.locator('#download-sub').innerText(), /EVERY FILE BELOW IS YOURS, FREE\. CREDIT \(PROD\. BY KYROIII\)/i, 'the download page states the free grant');
+  assert.match(await wavPage.locator('#download-sub').innerText(), /EVERY FILE BELOW IS YOURS, FREE\. CREDIT \(PROD\. BY kyrolll\)/i, 'the download page states the free grant');
   assert.match(await wavPage.locator('#download-meta').innerText(), /EMAIL \+ LICENSE/i, 'the download page carries the package badge');
   assert.match(await wavPage.locator('#download-list').innerText(), /HIGH-QUALITY WAV/i);
   assert.equal(await wavPage.locator('.download-item').count(), 2); // tagged MP3 + high-quality WAV
   // Every hand-over carries the beat's tempo and key, audio or archive alike.
   assert.deepEqual(await wavPage.locator('.download-item__name').allTextContents(), [
-    'KYROIII - FLESH (130 BPM - AM).mp3',
-    'KYROIII - FLESH (130 BPM - AM).wav',
+    'kyrolll - FLESH (130 BPM - AM).mp3',
+    'kyrolll - FLESH (130 BPM - AM).wav',
   ]);
   // The license panel is the same certificate block on every package: serial
   // minted, one PDF action, no raw text.
   const wavSerial = await wavPage.locator('#license-serial').innerText();
-  assert.match(wavSerial, /^KYROlll-\d{4}-FLESH-\d{6}$/);
+  assert.match(wavSerial, /^kyrolll-\d{4}-FLESH-\d{6}$/);
   assert.equal(wavPost.licenseSerial, wavSerial, 'the WAV Formspree record and its PDF share one serial');
   serials.push(wavSerial);
   assert.equal(await wavPage.locator('#license-view').count(), 0);
@@ -1341,7 +1349,7 @@ try {
   assert(wavText.includes('THIS LICENSE IS NON-EXCLUSIVE'), 'the WAV lease is non-exclusive like the MP3 lease');
   assert(wavText.includes('NON-EXCLUSIVE - WORLDWIDE - PERPETUAL - ROYALTY-FREE'), 'the WAV masthead names its non-exclusive grant');
   assert.equal(wavText.includes('THE BEAT IS RETIRED'), false, 'the WAV lease never retires the beat');
-  assert.deepEqual(pdfRuns(wavText).filter(run => /[a-z]/.test(run)), [], 'the WAV license is uppercase too');
+  assert.deepEqual(pdfRuns(wavText).filter(run => /[a-z]/.test(run)).filter(run => !/kyrolll/.test(run) && !/^PROD\. /.test(run)), [], 'the WAV license is uppercase too');
   await shot(wavPage, 'download-wav');
   await wavPage.close();
 
@@ -1420,7 +1428,7 @@ try {
   await proPage.waitForFunction((id) => window.KYROlll_HELPERS.isExclusiveLocked(id), BEAT_ID, { timeout: 5000 });
   assert.equal(await proPage.evaluate((id) => window.KYROlll_HELPERS.isExclusiveLocked(id), BEAT_ID), true, 'SIGN & UNLOCK claims the exclusive beat');
   await proPage.waitForURL(/package=exclusive/);
-  assert.match(await proPage.locator('#download-sub').innerText(), /EVERY FILE BELOW IS YOURS, FREE\. CREDIT \(PROD\. BY KYROIII\)/i, 'the download page states the free grant');
+  assert.match(await proPage.locator('#download-sub').innerText(), /EVERY FILE BELOW IS YOURS, FREE\. CREDIT \(PROD\. BY kyrolll\)/i, 'the download page states the free grant');
   assert.match(await proPage.locator('#download-meta').innerText(), /EMAIL \+ LICENSE/i, 'the download page carries the Pro package badge');
   assert.match(proPage.url(), /sig=/, 'the drawing is handed forward, packed into the flow URL');
   assert.match(proPage.url(), /sign=MATAN(%20|\+)MAMADOV/, 'the full name rides forward alongside the drawing');
@@ -1458,16 +1466,16 @@ try {
   assert.equal(proPost.sourcePage, 'index.html', 'the Pro record carries the source page');
   assert.equal(proPost.newsletterOptIn, 'YES', 'the Pro record confirms the opt-in');
   assert.equal(proPost.signatureMethod, 'DRAW + TYPE SYNCHRONIZED', 'the Pro record confirms the signature method');
-  assert.match(proPost._subject, /^KYROIII STORE — \[EXCLUSIVE \/ PRO PACKAGE\] FLESH \(MATAN MAMADOV\)$/, 'the Pro subject is human-readable and complete');
+  assert.match(proPost._subject, /^kyrolll STORE — \[EXCLUSIVE \/ PRO PACKAGE\] FLESH \(MATAN MAMADOV\)$/, 'the Pro subject is human-readable and complete');
   assert.match(await proPage.locator('#download-list').innerText(), /TRACKED STEMS/i);
   assert.equal(await proPage.locator('.download-item').count(), 3); // MP3 + WAV + stems (license is its own panel)
   assert.deepEqual(await proPage.locator('.download-item__name').allTextContents(), [
-    'KYROIII - FLESH (130 BPM - AM).mp3',
-    'KYROIII - FLESH (130 BPM - AM).wav',
-    'KYROIII - FLESH (130 BPM - AM) - TRACKED STEMS.zip',
+    'kyrolll - FLESH (130 BPM - AM).mp3',
+    'kyrolll - FLESH (130 BPM - AM).wav',
+    'kyrolll - FLESH (130 BPM - AM) - TRACKED STEMS.zip',
   ]);
   const proSerial = await proPage.locator('#license-serial').innerText();
-  assert.match(proSerial, /^KYROlll-\d{4}-FLESH-\d{6}$/);
+  assert.match(proSerial, /^kyrolll-\d{4}-FLESH-\d{6}$/);
   assert.equal(proPost.licenseSerial, proSerial, 'the Pro Formspree record and its PDF share one serial');
   serials.push(proSerial);
   assert.equal(await proPage.locator('#license-view').count(), 0);
@@ -1491,7 +1499,7 @@ try {
   assert(proText.includes('THIS LICENSE IS EXCLUSIVE'), 'clause 1.0 grants exclusive rights');
   assert(proText.includes('THE BEAT IS RETIRED AND NEVER LICENSED AGAIN'), 'the exclusive grant retires the beat');
   assert(proText.includes('THIS BEAT IS 100% FREE FOR NON-PROFIT AND COMMERCIAL / PROFIT USE'), 'the exclusive license stays 100% free and commercial');
-  assert(pdfRuns(proText).includes('PROD. KYROlll'), 'the exclusive license still carries the mandatory credit');
+  assert(pdfRuns(proText).includes('PROD. kyrolll'), 'the exclusive license still carries the mandatory credit');
   assert(pdfRuns(proText).join(' ').includes('FULL EXCLUSIVE RIGHTS - RESELL, RE-LICENSE & TRADE'), 'the includes spell out the exclusive grant and its resale freedom');
   assert(pdfRuns(proText).join(' ').includes('YOU MAY RESELL, RE-LICENSE, TRANSFER OR TRADE IT AND KEEP 100% OF THE PROCEEDS'), 'the exclusive grant permits resale and re-licensing');
   assert.equal(pdfRuns(proText).join(' ').includes('LIMITS: KEEP THE CREDIT, NEVER RESELL'), false, 'the exclusive grant carries no resale restriction');
@@ -1514,7 +1522,7 @@ try {
   assert(firstSvgYs.length >= 2 && firstStroke.length >= 2, 'both sides carry the drawn points to compare');
   assert.equal(firstSvgYs[0] < firstSvgYs[1], firstStroke[0] > firstStroke[1], 'the preview and the PDF orient the signature the same way');
   assert.equal(drawnPaths(proText).length, ink.length, 'the signs are stable');
-  assert.deepEqual(pdfRuns(proText).filter(run => /[a-z]/.test(run)), [], 'the hand-signed license is uppercase too');
+  assert.deepEqual(pdfRuns(proText).filter(run => /[a-z]/.test(run)).filter(run => !/kyrolll/.test(run) && !/^PROD\. /.test(run)), [], 'the hand-signed license is uppercase too');
 
   // The exclusive signature is durable: returning to the beat in the same
   // browser paints the buyer's signature badge, replaces the whole download
@@ -2193,20 +2201,20 @@ try {
   await flowPage.locator('[data-gate-submit]').click();
   await signLicense(flowPage, 'Flow Buyer');
   await flowPage.waitForURL(/download\.html\?beat=.*package=mp3/);
-  assert.equal(await flowPage.locator('.download-item__name').textContent(), 'KYROIII - THE FLOW (124 BPM - C#M).mp3');
+  assert.equal(await flowPage.locator('.download-item__name').textContent(), 'kyrolll - THE FLOW (124 BPM - C#M).mp3');
   const flowSerial = await flowPage.locator('#license-serial').innerText();
-  assert.match(flowSerial, /^KYROlll-\d{4}-THE-FLOW-\d{6}$/, 'the serial carries the hyphenated beat slug');
+  assert.match(flowSerial, /^kyrolll-\d{4}-THE-FLOW-\d{6}$/, 'the serial carries the hyphenated beat slug');
   const [flowPdf] = await Promise.all([
     flowPage.waitForEvent('download'),
     flowPage.locator('[data-license-pdf]').click(),
   ]);
-  assert.match(flowPdf.suggestedFilename(), /^KYROIII - LICENSE - THE FLOW \(KYROlll-\d{4}-THE-FLOW-\d{6}\)\.pdf$/, 'the license saves under the studio name');
+  assert.match(flowPdf.suggestedFilename(), /^kyrolll - LICENSE - THE FLOW \(kyrolll-\d{4}-THE-FLOW-\d{6}\)\.pdf$/, 'the license saves under the studio name');
   const flowText = (await readFile(await flowPdf.path())).toString('latin1');
   assert(flowText.includes('PAGE 1 OF 1'), 'the flow license fits one page');
   assert(flowText.includes('FLOW BUYER'), 'the flow license carries its signer');
   assert(flowText.includes('THE FLOW'), 'the flow license names the beat');
   assert.equal((flowText.match(/\/Im1 Do/g) || []).length, 2, 'the flower is drawn twice on the flow license too');
-  assert.deepEqual(pdfRuns(flowText).filter(run => /[a-z]/.test(run)), [], 'the flow license is ALL CAPS');
+  assert.deepEqual(pdfRuns(flowText).filter(run => /[a-z]/.test(run)).filter(run => !/kyrolll/.test(run) && !/^PROD\. /.test(run)), [], 'the flow license is ALL CAPS');
   await shot(flowPage, 'download-flow');
   await flowPage.close();
 
@@ -2277,9 +2285,9 @@ try {
   await assertPressing(greenLive, GREEN_FLESH_CARD, 'GREEN FLESH');
   // The pro package's hand-over names are built from the beat's own metadata.
   assert.deepEqual(await greenLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), GREEN_FLESH_ID), [
-    'KYROIII - GREEN FLESH (138 BPM - B).mp3',
-    'KYROIII - GREEN FLESH (138 BPM - B).wav',
-    'KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip',
+    'kyrolll - GREEN FLESH (138 BPM - B).mp3',
+    'kyrolll - GREEN FLESH (138 BPM - B).wav',
+    'kyrolll - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip',
   ], 'GREEN FLESH hands over the studio MP3, WAV and tracked stems names');
   await shot(greenLive, 'green-flesh-live');
   await greenLive.close();
@@ -2291,17 +2299,17 @@ try {
   await greenDownload.goto(`${url}/download.html?beat=${GREEN_FLESH_ID}&package=exclusive&t=greenflesh&sign=Jordan%20Vega&now=${GREEN_FLESH_RELEASE + 1000}`, { waitUntil: 'domcontentloaded' });
   await greenDownload.locator('#license-serial').waitFor();
   assert.match(await greenDownload.locator('#download-title').innerText(), /LIL BABY TYPE BEAT - GREEN FLESH/i);
-  assert.match(await greenDownload.locator('#license-serial').innerText(), /^KYROlll-\d{4}-GREEN-FLESH-\d{6}$/, 'the GREEN FLESH serial carries its renamed slug');
+  assert.match(await greenDownload.locator('#license-serial').innerText(), /^kyrolll-\d{4}-GREEN-FLESH-\d{6}$/, 'the GREEN FLESH serial carries its renamed slug');
   assert.deepEqual(await greenDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
-    'KYROIII - GREEN FLESH (138 BPM - B).mp3',
-    'KYROIII - GREEN FLESH (138 BPM - B).wav',
-    'KYROIII - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip',
+    'kyrolll - GREEN FLESH (138 BPM - B).mp3',
+    'kyrolll - GREEN FLESH (138 BPM - B).wav',
+    'kyrolll - GREEN FLESH (138 BPM - B) - TRACKED STEMS.zip',
   ], 'the GREEN FLESH download page lists the renamed studio files');
   const [greenPdf] = await Promise.all([
     greenDownload.waitForEvent('download'),
     greenDownload.locator('[data-license-pdf]').click(),
   ]);
-  assert.match(greenPdf.suggestedFilename(), /^KYROIII - LICENSE - GREEN FLESH \(KYROlll-\d{4}-GREEN-FLESH-\d{6}\)\.pdf$/, 'the GREEN FLESH license saves under its renamed studio name and serial');
+  assert.match(greenPdf.suggestedFilename(), /^kyrolll - LICENSE - GREEN FLESH \(kyrolll-\d{4}-GREEN-FLESH-\d{6}\)\.pdf$/, 'the GREEN FLESH license saves under its renamed studio name and serial');
   const greenPdfText = (await readFile(await greenPdf.path())).toString('latin1');
   const greenPdfRuns = pdfRuns(greenPdfText).join(' ');
   assert.match(greenPdfRuns, /\[FREE 100%\] LIL BABY TYPE/, 'the GREEN FLESH license carries the renamed title opening');
@@ -2382,9 +2390,9 @@ try {
   assert.equal(await squishLive.locator(`${SQUISH_CARD} .vinyl-record--gold-rim`).count(), 0, 'no retired modifier is reused');
   await assertPressing(squishLive, SQUISH_CARD, 'SQUISH!');
   assert.deepEqual(await squishLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), SQUISH_ID), [
-    'KYROIII - SQUISH! (124 BPM - FM).mp3',
-    'KYROIII - SQUISH! (124 BPM - FM).wav',
-    'KYROIII - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip',
+    'kyrolll - SQUISH! (124 BPM - FM).mp3',
+    'kyrolll - SQUISH! (124 BPM - FM).wav',
+    'kyrolll - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip',
   ], 'SQUISH! hands over the studio MP3, WAV and tracked stems names');
   await shot(squishLive, 'squish-live');
   await squishLive.close();
@@ -2393,17 +2401,17 @@ try {
   await squishDownload.goto(`${url}/download.html?beat=${SQUISH_ID}&package=exclusive&t=squishflow&sign=Squish%20Buyer&now=${SQUISH_RELEASE + 1000}`, { waitUntil: 'domcontentloaded' });
   await squishDownload.locator('#license-serial').waitFor();
   assert.match(await squishDownload.locator('#download-title').innerText(), /LIL GOTIT TYPE BEAT - SQUISH!/i);
-  assert.match(await squishDownload.locator('#license-serial').innerText(), /^KYROlll-\d{4}-SQUISH-\d{6}$/, 'the SQUISH! serial carries its slug');
+  assert.match(await squishDownload.locator('#license-serial').innerText(), /^kyrolll-\d{4}-SQUISH-\d{6}$/, 'the SQUISH! serial carries its slug');
   assert.deepEqual(await squishDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
-    'KYROIII - SQUISH! (124 BPM - FM).mp3',
-    'KYROIII - SQUISH! (124 BPM - FM).wav',
-    'KYROIII - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip',
+    'kyrolll - SQUISH! (124 BPM - FM).mp3',
+    'kyrolll - SQUISH! (124 BPM - FM).wav',
+    'kyrolll - SQUISH! (124 BPM - FM) - TRACKED STEMS.zip',
   ], 'the SQUISH! download page lists the studio files');
   const [squishPdf] = await Promise.all([
     squishDownload.waitForEvent('download'),
     squishDownload.locator('[data-license-pdf]').click(),
   ]);
-  assert.match(squishPdf.suggestedFilename(), /^KYROIII - LICENSE - SQUISH! \(KYROlll-\d{4}-SQUISH-\d{6}\)\.pdf$/, 'the SQUISH! license saves with its exclamation and serial');
+  assert.match(squishPdf.suggestedFilename(), /^kyrolll - LICENSE - SQUISH! \(kyrolll-\d{4}-SQUISH-\d{6}\)\.pdf$/, 'the SQUISH! license saves with its exclamation and serial');
   const squishPdfText = (await readFile(await squishPdf.path())).toString('latin1');
   const squishPdfRuns = pdfRuns(squishPdfText).join(' ');
   assert.match(squishPdfRuns, /\[FREE 100%\] LIL GOTIT TYPE/, 'the SQUISH! license carries its title opening');
@@ -2484,9 +2492,9 @@ try {
   assert.equal(await justDoItLive.locator(`${JUST_DO_IT_CARD} .vinyl-record--rage-fire-rim`).count(), 0, 'no retired modifier is reused');
   await assertPressing(justDoItLive, JUST_DO_IT_CARD, 'JUST D0 IT');
   assert.deepEqual(await justDoItLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), JUST_DO_IT_ID), [
-    'KYROIII - JUST D0 IT (135 BPM - AM).mp3',
-    'KYROIII - JUST D0 IT (135 BPM - AM).wav',
-    'KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip',
+    'kyrolll - JUST D0 IT (135 BPM - AM).mp3',
+    'kyrolll - JUST D0 IT (135 BPM - AM).wav',
+    'kyrolll - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip',
   ], 'JUST D0 IT hands over the studio MP3, WAV and tracked stems names');
   await shot(justDoItLive, 'just-do-it-live');
   await justDoItLive.close();
@@ -2509,17 +2517,17 @@ try {
   await justDoItDownload.goto(`${url}/download.html?beat=${JUST_DO_IT_ID}&package=exclusive&t=justdoit&sign=Just%20Buyer&now=${JUST_DO_IT_RELEASE + 1000}`, { waitUntil: 'domcontentloaded' });
   await justDoItDownload.locator('#license-serial').waitFor();
   assert.match(await justDoItDownload.locator('#download-title').innerText(), /YEAT TYPE BEAT - JUST D0 IT/i);
-  assert.match(await justDoItDownload.locator('#license-serial').innerText(), /^KYROlll-\d{4}-JUST-D0-IT-\d{6}$/, 'the JUST D0 IT serial carries its hyphenated slug');
+  assert.match(await justDoItDownload.locator('#license-serial').innerText(), /^kyrolll-\d{4}-JUST-D0-IT-\d{6}$/, 'the JUST D0 IT serial carries its hyphenated slug');
   assert.deepEqual(await justDoItDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
-    'KYROIII - JUST D0 IT (135 BPM - AM).mp3',
-    'KYROIII - JUST D0 IT (135 BPM - AM).wav',
-    'KYROIII - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip',
+    'kyrolll - JUST D0 IT (135 BPM - AM).mp3',
+    'kyrolll - JUST D0 IT (135 BPM - AM).wav',
+    'kyrolll - JUST D0 IT (135 BPM - AM) - TRACKED STEMS.zip',
   ], 'the JUST D0 IT download page lists the studio files');
   const [justDoItPdf] = await Promise.all([
     justDoItDownload.waitForEvent('download'),
     justDoItDownload.locator('[data-license-pdf]').click(),
   ]);
-  assert.match(justDoItPdf.suggestedFilename(), /^KYROIII - LICENSE - JUST D0 IT \(KYROlll-\d{4}-JUST-D0-IT-\d{6}\)\.pdf$/, 'the JUST D0 IT license saves under the studio name');
+  assert.match(justDoItPdf.suggestedFilename(), /^kyrolll - LICENSE - JUST D0 IT \(kyrolll-\d{4}-JUST-D0-IT-\d{6}\)\.pdf$/, 'the JUST D0 IT license saves under the studio name');
   const justDoItPdfText = (await readFile(await justDoItPdf.path())).toString('latin1');
   const justDoItPdfRuns = pdfRuns(justDoItPdfText).join(' ');
   assert.match(justDoItPdfRuns, /\[FREE 100%\] YEAT TYPE/, 'the JUST D0 IT license carries its title opening');
@@ -2602,9 +2610,9 @@ try {
   assert.equal(await adllLive.locator(`${ADLL_CARD} .vinyl-record--graffiti-splatter`).count(), 0, 'no retired modifier is reused');
   await assertPressing(adllLive, ADLL_CARD, 'ADLL');
   assert.deepEqual(await adllLive.evaluate((id) => window.KYROlll_DOWNLOADS.deliverablesFor(id, 'exclusive').map(item => item.name), ADLL_ID), [
-    'KYROIII - A.D.L (124 BPM - C#).mp3',
-    'KYROIII - A.D.L (124 BPM - C#).wav',
-    'KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip',
+    'kyrolll - A.D.L (124 BPM - C#).mp3',
+    'kyrolll - A.D.L (124 BPM - C#).wav',
+    'kyrolll - A.D.L (124 BPM - C#) - TRACKED STEMS.zip',
   ], 'ADLL hands over the studio MP3, WAV and tracked stems names');
 
   // Exclusive rights: the moment the one exclusive license is claimed the beat
@@ -2674,17 +2682,17 @@ try {
   await adllDownload.goto(`${url}/download.html?beat=${ADLL_ID}&package=exclusive&t=adll&sign=Adll%20Buyer&now=${ADLL_RELEASE + 1000}`, { waitUntil: 'domcontentloaded' });
   await adllDownload.locator('#license-serial').waitFor();
   assert.match(await adllDownload.locator('#download-title').innerText(), /YEAT TYPE BEAT - A\.D\.L/i);
-  assert.match(await adllDownload.locator('#license-serial').innerText(), /^KYROlll-\d{4}-ADLL-\d{6}$/, 'the ADLL serial carries its slug');
+  assert.match(await adllDownload.locator('#license-serial').innerText(), /^kyrolll-\d{4}-ADLL-\d{6}$/, 'the ADLL serial carries its slug');
   assert.deepEqual(await adllDownload.locator('.download-item__name').evaluateAll(nodes => nodes.map(node => node.textContent)), [
-    'KYROIII - A.D.L (124 BPM - C#).mp3',
-    'KYROIII - A.D.L (124 BPM - C#).wav',
-    'KYROIII - A.D.L (124 BPM - C#) - TRACKED STEMS.zip',
+    'kyrolll - A.D.L (124 BPM - C#).mp3',
+    'kyrolll - A.D.L (124 BPM - C#).wav',
+    'kyrolll - A.D.L (124 BPM - C#) - TRACKED STEMS.zip',
   ], 'the ADLL download page lists the studio files');
   const [adllPdf] = await Promise.all([
     adllDownload.waitForEvent('download'),
     adllDownload.locator('[data-license-pdf]').click(),
   ]);
-  assert.match(adllPdf.suggestedFilename(), /^KYROIII - LICENSE - A\.D\.L \(KYROlll-\d{4}-ADLL-\d{6}\)\.pdf$/, 'the ADLL license saves under the studio name');
+  assert.match(adllPdf.suggestedFilename(), /^kyrolll - LICENSE - A\.D\.L \(kyrolll-\d{4}-ADLL-\d{6}\)\.pdf$/, 'the ADLL license saves under the studio name');
   const adllPdfText = (await readFile(await adllPdf.path())).toString('latin1');
   const adllPdfRuns = pdfRuns(adllPdfText).join(' ');
   assert.match(adllPdfRuns, /\[FREE 100%\] YEAT TYPE/, 'the ADLL license carries its title opening');
@@ -2692,8 +2700,8 @@ try {
   assert(adllPdfText.includes('PAGE 1 OF 1'), 'the ADLL license fits one page');
   assert(adllPdfText.includes('THIS LICENSE IS EXCLUSIVE'), 'the ADLL exclusive audit grant is printed');
   assert(adllPdfText.includes('EXCLUSIVE - WORLDWIDE - PERPETUAL - ROYALTY-FREE'), 'the ADLL exclusive masthead is uniform with every beat');
-  assert(pdfRuns(adllPdfText).includes('PROD. KYROlll'), 'the ADLL license carries the mandatory credit');
-  assert.deepEqual(pdfRuns(adllPdfText).filter(run => /[a-z]/.test(run)), [], 'the ADLL license is uppercase too');
+  assert(pdfRuns(adllPdfText).includes('PROD. kyrolll'), 'the ADLL license carries the mandatory credit');
+  assert.deepEqual(pdfRuns(adllPdfText).filter(run => /[a-z]/.test(run)).filter(run => !/kyrolll/.test(run) && !/^PROD\. /.test(run)), [], 'the ADLL license is uppercase too');
   await adllDownload.close();
 
   const adllAfter = await setupPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
@@ -2703,7 +2711,7 @@ try {
   await adllAfter.close();
 
   // ------------------------------------------- seventh release: GUNNA (22:00)
-  // Every record — the newest drop included — carries the original KYROIII
+  // Every record — the newest drop included — carries the original kyrolll
   // flower logo on its centre label. There is no cover-art label and no 3D
   // stage on the record: the label is one plain, static image.
   const gunnaLive = await setupPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
@@ -2858,7 +2866,7 @@ try {
   await supportPage.locator('[data-support-submit]').click();
   await waitForPostCount(supportBase + 1, 'the desk posts exactly one message');
   const ticket = postJSON(supportBase);
-  assert.equal(subscribeRequests[supportBase].url, SUPPORT_PROVIDER, 'the desk posts to the KYROIII — SUPPORT TICKETS form');
+  assert.equal(subscribeRequests[supportBase].url, SUPPORT_PROVIDER, 'the desk posts to the kyrolll — SUPPORT TICKETS form');
   assert.notEqual(subscribeRequests[supportBase].url, PROVIDER, 'the desk never posts into the FREE DOWNLOADS form');
   assert(subscribeRequests.slice(0, supportBase).every(request => request.url === PROVIDER), 'no earlier free-download post was ever sent to the support form');
   assert.equal(subscribeRequests.filter(request => request.url === SUPPORT_PROVIDER).length, 1, 'the desk sends exactly one ticket to its own form');

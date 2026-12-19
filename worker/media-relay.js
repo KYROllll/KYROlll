@@ -1,11 +1,11 @@
-/* KYROlll media relay — a tiny Cloudflare Worker.
+/* kyrolll media relay — a tiny Cloudflare Worker.
 
    GitHub release assets cannot be downloaded under a chosen filename: GitHub
    rewrites spaces and parentheses in the asset name to dots and serves that
    stored name in `Content-Disposition`, and GitHub sends no CORS headers, so a
    static storefront (GitHub Pages) cannot rename the bytes in the browser
    either. This Worker streams the same bytes with the exact studio filename the
-   page shows, e.g. `KYROlll - GREEN FLESH (138 BPM - B).wav`.
+   page shows, e.g. `kyrolll - GREEN FLESH (138 BPM - B).wav`.
 
    Contract:
      GET  /?url=<github release url>&name=<studio filename>

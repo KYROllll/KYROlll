@@ -43,9 +43,9 @@ cmake --build build --parallel
 ## Artefacts
 
 ```
-build/KyroSoul_artefacts/Release/AU/KYROlll SOUL.component
-build/KyroSoul_artefacts/Release/VST3/KYROlll SOUL.vst3
-build/KyroSoul_artefacts/Release/Standalone/KYROlll SOUL.app
+build/KyroSoul_artefacts/Release/AU/kyrolll SOUL.component
+build/KyroSoul_artefacts/Release/VST3/kyrolll SOUL.vst3
+build/KyroSoul_artefacts/Release/Standalone/kyrolll SOUL.app
 ```
 
 `COPY_PLUGIN_AFTER_BUILD` is deliberately **off**, so a build never touches
@@ -55,8 +55,8 @@ build/KyroSoul_artefacts/Release/Standalone/KYROlll SOUL.app
 
 ```bash
 mkdir -p ~/Library/Audio/Plug-Ins/Components ~/Library/Audio/Plug-Ins/VST3
-cp -R "build/KyroSoul_artefacts/Release/AU/KYROlll SOUL.component" ~/Library/Audio/Plug-Ins/Components/
-cp -R "build/KyroSoul_artefacts/Release/VST3/KYROlll SOUL.vst3" ~/Library/Audio/Plug-Ins/VST3/
+cp -R "build/KyroSoul_artefacts/Release/AU/kyrolll SOUL.component" ~/Library/Audio/Plug-Ins/Components/
+cp -R "build/KyroSoul_artefacts/Release/VST3/kyrolll SOUL.vst3" ~/Library/Audio/Plug-Ins/VST3/
 auval -v aufx Ksl1 Kyro
 ```
 
@@ -71,9 +71,9 @@ notarise the disk image or zip:
 
 ```bash
 codesign --force --deep --options runtime --sign "Developer ID Application: …" \
-  "build/KyroSoul_artefacts/Release/AU/KYROlll SOUL.component"
+  "build/KyroSoul_artefacts/Release/AU/kyrolll SOUL.component"
 codesign --force --deep --options runtime --sign "Developer ID Application: …" \
-  "build/KyroSoul_artefacts/Release/VST3/KYROlll SOUL.vst3"
+  "build/KyroSoul_artefacts/Release/VST3/kyrolll SOUL.vst3"
 ```
 
 ## Offline / reproducible builds

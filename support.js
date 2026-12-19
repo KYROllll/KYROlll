@@ -1,4 +1,4 @@
-/* KYROIII — SUPPORT DESK
+/* kyrolll — SUPPORT DESK
    -------------------------------------------------------------------------
    The footer's SUPPORT control no longer opens a mail app: it opens this
    dialog, built once on <body> and shared by every page that loads the script
@@ -11,7 +11,7 @@
    `support_tickets` table in Supabase (through the `submit_support_ticket`
    RPC in supabase-subscribers.js) when the store is configured, so support is
    never mixed into the `drop_subscribers` register. A preview or a local run
-   with Supabase off falls back to the KYROIII — SUPPORT TICKETS Formspree form,
+   with Supabase off falls back to the kyrolll — SUPPORT TICKETS Formspree form,
    which carries **only** those three fields: no timestamp, page, referrer,
    user agent, viewport or language ever travels with it. The free-download
    gates post to their own separate form and keep their full analytics payload
@@ -28,7 +28,7 @@
   "use strict";
 
   /* The desk's own form, hard-wired and never resolved from the catalog: the
-     KYROIII — FREE DOWNLOADS form belongs to the download gates and a support
+     kyrolll — FREE DOWNLOADS form belongs to the download gates and a support
      ticket must never land in it. */
   var SUPPORT_ENDPOINT = "https://formspree.io/f/mrpplrlg";
   var EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -75,7 +75,7 @@
       + '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>'
       + "  </span>"
       + '  <p class="support-success__title">MESSAGE SENT SUCCESSFULLY // WE WILL GET BACK TO YOU SOON</p>'
-      + '  <p class="support-success__sub">YOUR TICKET IS WITH THE STUDIO. REPLIES COME FROM KYROLLL00@GMAIL.COM.</p>'
+      + '  <p class="support-success__sub">YOUR TICKET IS WITH THE STUDIO. REPLIES COME FROM kyrolll00@gmail.com.</p>'
       + '  <button type="button" class="support-submit" data-support-done>BACK TO THE STORE</button>'
       + "</div>";
   }
@@ -258,7 +258,7 @@
     modal.innerHTML = ''
       + '<div class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="support-title">'
       + '  <div class="support-sheet__head">'
-      + '    <span class="support-sheet__kicker">KYROlll SUPPORT</span>'
+      + '    <span class="support-sheet__kicker">kyrolll SUPPORT</span>'
       + '    <h2 class="support-sheet__title" id="support-title">HOW CAN WE HELP?</h2>'
       + '    <p class="support-sheet__sub">NO ACCOUNT NEEDED — TELL US WHAT YOU NEED, AND WE\'LL REPLY BY EMAIL.</p>'
       + "  </div>"

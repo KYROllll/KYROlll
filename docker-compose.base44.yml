@@ -1,4 +1,4 @@
-# Base44 dev environment for the KYROlll store.
+# Base44 dev environment for the kyrolll store.
 #
 # Static storefront running straight from cloned source via server.mjs on port 3000.
 name: kyrolll-store

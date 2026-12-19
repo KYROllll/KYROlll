@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds KYROlll SOUL as AU, VST3 and Standalone on macOS.
+# Builds kyrolll SOUL as AU, VST3 and Standalone on macOS.
 # Requires CMake 3.22+ and a macOS SDK (full Xcode recommended for AU
 # registration / codesigning). JUCE 8.0.15 is fetched on the first configure
 # unless KYRO_SOUL_JUCE_PATH points at a local JUCE checkout.
@@ -38,16 +38,16 @@ cmake --build build --config "$BUILD_TYPE" --parallel
 echo
 echo "Artifacts:"
 for artefact in \
-  "build/KyroSoul_artefacts/${BUILD_TYPE}/AU/KYROlll SOUL.component" \
-  "build/KyroSoul_artefacts/${BUILD_TYPE}/VST3/KYROlll SOUL.vst3" \
-  "build/KyroSoul_artefacts/${BUILD_TYPE}/Standalone/KYROlll SOUL.app"; do
+  "build/KyroSoul_artefacts/${BUILD_TYPE}/AU/kyrolll SOUL.component" \
+  "build/KyroSoul_artefacts/${BUILD_TYPE}/VST3/kyrolll SOUL.vst3" \
+  "build/KyroSoul_artefacts/${BUILD_TYPE}/Standalone/kyrolll SOUL.app"; do
   [[ -e "$artefact" ]] && echo "  $artefact"
 done
 
 echo
 echo "Install for the current user:"
-echo "  cp -R \"build/KyroSoul_artefacts/${BUILD_TYPE}/AU/KYROlll SOUL.component\" ~/Library/Audio/Plug-Ins/Components/"
-echo "  cp -R \"build/KyroSoul_artefacts/${BUILD_TYPE}/VST3/KYROlll SOUL.vst3\" ~/Library/Audio/Plug-Ins/VST3/"
+echo "  cp -R \"build/KyroSoul_artefacts/${BUILD_TYPE}/AU/kyrolll SOUL.component\" ~/Library/Audio/Plug-Ins/Components/"
+echo "  cp -R \"build/KyroSoul_artefacts/${BUILD_TYPE}/VST3/kyrolll SOUL.vst3\" ~/Library/Audio/Plug-Ins/VST3/"
 echo
 echo "Then validate the AU with:"
 echo "  auval -v aufx Ksl1 Kyro"

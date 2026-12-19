@@ -1,4 +1,4 @@
-/* KYROIII — one source of truth for the page head.
+/* kyrolll — one source of truth for the page head.
 
  * The static tags in index.html describe the archive before a script runs; a
  * deep link then rewrites the title, description, canonical and Open Graph
@@ -12,7 +12,7 @@
   "use strict";
 
   const ORIGIN = "https://www.kyrolll.store";
-  const SITE = "KYROlll";
+  const SITE = "kyrolll";
   const INDEXABLE = "index, follow, max-image-preview:large";
 
   function ensure(selector, create) {

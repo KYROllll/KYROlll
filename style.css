@@ -77,15 +77,15 @@ html, body, main, .viewport, .grid, .beat-detail, .beat-detail__content {
   box-sizing: border-box;
 }
 
-/* ALL-CAPS BRAND IDENTITY. The wordmark is KYROlll (K-Y-R-O-L-L-L) — five caps
-   then three lowercase ells — and it must never be shouted into KYROLLL. Every
-   other string is authored in caps as well — the transform is the belt to the
-   source's braces, and it covers the whole storefront: headings, buttons, labels,
-   form fields, their placeholders, gate copy, menus and the download page. Inputs
-   are included on purpose (only the *value* a visitor types keeps its own casing
-   in the submitted data — what is rendered is shouted in the brand voice). The
-   wordmark is the one opt-out: its own rules below turn the transform off so the
-   three lowercase ells survive it. */
+/* LOWERCASE BRAND IDENTITY. The wordmark is `kyrolll`, lowercase throughout,
+   and it must never be shouted into `KYROLLL`. Every other string is authored
+   in caps as well — the transform is the belt to the source's braces, and it
+   covers the whole storefront: headings, buttons, labels, form fields, their
+   placeholders, gate copy, menus and the download page. Inputs are included on
+   purpose (only the *value* a visitor types keeps its own casing in the
+   submitted data — what is rendered is shouted in the brand voice). The
+   wordmark is the one opt-out: its own rules below turn the transform off so
+   the lowercase name survives it. */
 html { text-transform: uppercase; }   /* every text node inherits it */
 /* Form controls do not reliably inherit the casing (Safari), so the fields,
    buttons and their placeholders are set explicitly. */
@@ -101,18 +101,28 @@ input::placeholder, textarea::placeholder { text-transform: uppercase; }
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-weight: 800;
   letter-spacing: .3em;
-  /* The name is authored KYROlll; the page-wide uppercase must not
-     turn its lowercase ells into glyph soup. */
+  /* The name is authored lowercase `kyrolll`; the page-wide uppercase must
+     never shout it into KYROLLL. */
   text-transform: none;
 }
 /* The brand in plain-text runs (small mono print, navigation, the unblock
-   steps and the certificate note) keeps the same exact casing — these are
-   authored in caps already, so lifting the transform changes nothing else. */
+   steps, the certificate note and the generated credits/file names) keeps the
+   same exact casing — these are authored in caps already, so lifting the
+   transform changes nothing else. */
 .studio-steps b,
 .studio-unblock__note b,
 .page-nav a,
 .license-cert__copy,
-.support-sheet__kicker { text-transform: none; }
+.support-sheet__kicker,
+.support-success__sub,
+.gate-panel__kicker,
+.gate-panel__hint,
+.gate-file__name,
+.sign-terms,
+.download-item__name,
+.dl-meta__chip,
+.dl-hero__sub,
+.download-list__note-text { text-transform: none; }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
@@ -1138,7 +1148,7 @@ html:not(.beat-page) #grid > .beat-detail { display: none; contain: content;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.25em;
-  /* Authored in caps — the wordmark is KYROIII and every headline matches. */
+  /* Authored in caps — the wordmark is kyrolll and every headline matches. */
   text-transform: uppercase;
   position: relative;
   width: 100%;
@@ -1258,7 +1268,7 @@ html:not(.beat-page) #grid > .beat-detail { display: none; contain: content;
 }
 
 /* ==========================================================================
-   KYROIII — MASTERCLASS OVERHAUL
+   kyrolll — MASTERCLASS OVERHAUL
    Hero intro & scroll storytelling · exact release title · vinyl flower
    auto-slide · 3D glowing BUY button · audio-reactive player · fluid mobile.
    --------------------------------------------------------------------------
@@ -1754,7 +1764,7 @@ html:not(.beat-page) #grid > .beat-detail { display: none; contain: content;
    The cut is centred on the photographed label (27% of the disc), which is what
    lets the label plate land dead centre on the label's own circle.
 
-   THE CENTRE LABEL is the original KYROIII logo artwork itself —
+   THE CENTRE LABEL is the original kyrolll logo artwork itself —
    `assets/kyrolll-flower-label.png`, the white flower on its own solid black
    plate, pixel-for-pixel the mark that ships in `assets/kyrolll-flower.svg` and
    `LOGO KYROlll.svg`. It is applied as a print: the plate is a plain static
@@ -3093,7 +3103,7 @@ html.vinyl-dragging * {
   color: #fff;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  /* The license id starts with KYROlll and keeps its own case. */
+  /* The license id starts with kyrolll and keeps its own case. */
   text-transform: none;
 }
 .gate-files { border-top: 1px solid #262626; }
@@ -3620,7 +3630,7 @@ html.vinyl-dragging * {
   letter-spacing: .12em;
   color: var(--white);
   overflow-wrap: anywhere;
-  /* The id starts with the wordmark KYROlll, so it keeps its own case rather
+  /* The id starts with the wordmark kyrolll, so it keeps its own case rather
      than being shouted into KYROLLL by the page-wide uppercase. */
   text-transform: none;
 }
@@ -4034,7 +4044,7 @@ html.preloader-armed { overflow-y: hidden; }
   font-weight: 700;
   letter-spacing: .5em;
   text-indent: .5em;
-  text-transform: none; /* keep the brand's exact casing: KYROIII */
+  text-transform: none; /* keep the brand's exact casing: kyrolll */
   color: var(--white);
 }
 @media (prefers-reduced-motion: reduce) {

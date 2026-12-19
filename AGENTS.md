@@ -1,4 +1,4 @@
-# AGENTS.md — running the KYROIII store in the Base44 sandbox
+# AGENTS.md — running the kyrolll store in the Base44 sandbox
 
 Repo-local notes that are not obvious from the manifests. Everything here is
 about *running* the app in this sandbox, not about the app's own behaviour.
@@ -32,23 +32,23 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   not asked for twice, and the map dies with the page, so a reload, a new tab or a shared
   link always asks again from scratch. The one thing that can leave the browser is the
   address the visitor submits, which is posted to the newsletter provider (below).
-- **Brand casing.** The wordmark is `KYROlll` (K-Y-R-O-L-L-L — five caps, then three
-  lowercase ells) and it is **not** subject to the page-wide uppercase. Every other visible
+- **Brand casing.** The wordmark is `kyrolll`, lowercase throughout, and it is **not** subject
+  to the page-wide uppercase. Every other visible
   string — headlines, buttons, labels, gate copy, form fields and their placeholders, catalog
   blurbs and package names, file names, the support page — is authored in ALL CAPS, and `html
   { text-transform: uppercase }` is the backstop for every text node
   (`input`/`textarea`/`select`/`button` and `::placeholder` are set explicitly too, because
   Safari does not reliably inherit the casing into form controls). `.brand-name` is the casing
   opt-out for live text: it declares `text-transform: none` so the transform can never shout the
-  ells into `KYROLLL`. The wordmark itself is the supplied graphic, not typeset text — the entry
-  screen, `.site-brand__mark` (header) and `.site-footer__brand img` all print
+  lowercase wordmark into uppercase. The wordmark itself is the supplied graphic, not typeset
+  text — the entry screen, `.site-brand__mark` (header) and `.site-footer__brand img` all print
   `assets/kyrolll-wordmark.png` (see below), so no transform can reach them. Only the *value* a visitor types keeps its
   own casing — it is what travels to the provider and into the flow URL — while everything
   rendered is shouted in the brand voice. In the PDF most strings go through `toAscii`
-  (`license-pdf.js`), which uppercases before it sanitises; the two exceptions are the
-  brand wordmark and the license serial, which use `toAsciiExact` and keep their authored
-  `KYROlll` case (and the credit line, which is rendered the same way). The page and the
-  certificate therefore share the same `KYROlll` wordmark, and `.license-cert__serial` /
+  (`license-pdf.js`), which uppercases before it sanitises; the brand wordmark, license serial,
+  producer credit, footer support address and store domain use `toAsciiExact` (or literal
+  drawing) and keep their authored lowercase `kyrolll` case. The page and the
+  certificate therefore share the same `kyrolll` wordmark, and `.license-cert__serial` /
   `.gate-serial__id` carry `text-transform: none` for the id.
 - **One typeface: the storefront is set in a code monospace.** `--font-mono`
   (`JetBrains Mono` → `Space Mono` → `Fira Code` → `IBM Plex Mono` → `ui-monospace` → the
@@ -64,21 +64,21 @@ about *running* the app in this sandbox, not about the app's own behaviour.
   and the footer signature `.site-footer__brand img` — is the official wordmark graphic
   (`assets/kyrolll-wordmark.png`), so it is the brand's own lettering by construction and never
   a typeset stand-in. The inline `.brand-name` spans (the archive eyebrows, the `PRODUCED BY
-  KYROIII` foot, the `© 2026 KYROIII` line and the download page's `← KYROIII STORE`) stay live
+  kyrolll` foot, the `© 2026 kyrolll` line and the download page's `← kyrolll STORE`) stay live
   text in the brand's bespoke cut — `"Helvetica Neue", Helvetica, Arial, sans-serif`, weight
   800, `.3em` tracking — because an image inside an 8 px sentence would not read. The legacy
   `.brand-wordmark` display face is no longer loaded by any page. Do not point live brand text
   at `var(--font-mono)`, and wrap a new inline mention in `<span class="brand-name">` rather
   than styling the sentence around it.
 - **The wordmark is one supplied graphic, used everywhere it appears.**
-  `assets/kyrolll-wordmark.png` is the official `KYROlll` cut from `KYROlll 0001.tiff` on the
+  `assets/kyrolll-wordmark.png` is the official `kyrolll` cut from `kyrolll 0001.tiff` on the
   designer's Desktop, converted with its pixels untouched: the white ink became alpha, the
-  near-black plate was dropped and the mark was tight-cropped (169 × 28 px) so it floats on
-  any black field with no rectangle around it. The entry screen, the header and the footer
-  all print that one file. The PDF embeds the same artwork as `assets/kyrolll-0001.jpg`
-  (`/Im2`, keyed to the certificate's `#0B0B0B` field and cropped to its ink at load), so the
-  page and the certificate wear the same mark. Use the graphic for a new standalone wordmark;
-  do not re-type `KYROlll` in CSS type.
+  near-black plate was dropped and the lowercase mark was tight-cropped (429 × 100 px) so it
+  floats on any black field with no rectangle around it. The entry screen, the header and the
+  footer all print that one file. The PDF embeds the same lowercase artwork as
+  `assets/kyrolll-0001.jpg` (719 × 196 px, `/Im2`, keyed to the certificate's `#0B0B0B` field
+  and cropped to its ink at load), so the page and the certificate wear the same mark. Use the graphic for a new standalone wordmark;
+  do not re-type `kyrolll` in CSS type.
 - **The category headers glitch on a slow clock.** `.yx-title` (the view heading, e.g.
   `FREE BEATS`) and the active `.site-nav__link` run `yxGlitchTitle` / `yxGlitchNav`:
   one shared 7 s `steps(1, end)` cycle that is clean for six seconds, tears for ~120 ms
@@ -452,7 +452,7 @@ from both the markup and the stylesheet. The geometry vars (`--vinyl-art`,
 `--vinyl-record`, `--vinyl-top`, `--vinyl-slide`) are unrelated and still in use.
 
 **The centre label is the original logo artwork, printed flat.** There is no painted colour on
-the record at all: the label is `assets/kyrolll-flower-label.png`, the white KYROIII flower on
+the record at all: the label is `assets/kyrolll-flower-label.png`, the white kyrolll flower on
 its own solid black plate. That PNG is not a redraw and not a re-render — it is the raster
 `assets/kyrolll-flower.svg` (byte-identical to `LOGO KYROlll.svg`) embeds, extracted with its
 pixels untouched: 1024 × 1024, no alpha, black field, white flower. The record therefore stays
@@ -754,7 +754,7 @@ mark is the spinning flower in the header.
 `TOOLS` is the third top-level category (`?view=tools`, a view of the home page like
 `ARTWORK`, not a new route). It is laid out as the studio's **product catalog**, not a
 single centred showcase: a hub bar, then a grid of compact product cards, then the macOS
-first-launch unblock panel. Today the grid holds **one** 3D tilt card — the `KYROlll SOUL`
+first-launch unblock panel. Today the grid holds **one** 3D tilt card — the `kyrolll SOUL`
 plug-in, a 380 px column with its own tighter body, title and artwork inset — and the
 `.yx-tools__grid` tracks are `repeat(auto-fill, minmax(280px, 380px))`, so a second or
 third plug-in joins that row without a layout rewrite (three across at 1440, two at 1024,
@@ -810,7 +810,7 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   through `window.KYROlll_SUBSCRIBERS.save`, and then start the `.studio-dl-frame` hand-off.
   The app gate no longer posts to Formspree at all. The record is best-effort: a failed or
   slow write is swallowed and the download proceeds.
-- **`GET IT IN KYROlll MANAGER` hangs the all-builds plaque.** `.studio-builds`
+- **`GET IT IN kyrolll MANAGER` hangs the all-builds plaque.** `.studio-builds`
   (`hidden` at rest) lists macOS Apple Silicon, macOS Intel and Windows with the release
   version, sizes and working download buttons, in its own 1500 px perspective. It is
   `position: fixed` under the site header, centred, `min(380px, 100vw - 32px)` wide, so it
@@ -850,14 +850,14 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   then rest fully opaque with `animation: none` and no transition). The `studioRise`
   entrance is CSS and is likewise dropped under reduced motion.
 - **The macOS unblock command is literal.** The visible `<code>` is
-  `xattr -dr com.apple.quarantine "/Applications/KYROlll"* && open -a "/Applications/KYROlll MANAGER.app"`,
+  `xattr -dr com.apple.quarantine "/Applications/kyrolll"* && open -a "/Applications/kyrolll MANAGER.app"`,
   and the copy button hands over `textContent` byte-for-byte (Clipboard API, with a
   hidden-textarea `execCommand` fallback); the button reads `COPIED` and the status line
   confirms for ~2.6 s. `.studio-command__code` is the one deliberate
   `text-transform: none`: a terminal command is not brand copy, and showing it in the
   page's uppercase voice would misrepresent what will run.
 - `assets/studio/kyrolll-soul-plugin.webp` is the supplied clean faceplate render
-  (`KYROlll - SOUL.png` on the Desktop: 769 × 915 after the transparent margin is cropped,
+  (`kyrolll - SOUL.png` on the Desktop: 769 × 915 after the transparent margin is cropped,
   alpha kept so the card's black field shows through instead of a boxed mock-up frame; the
   `.png` beside it is the same cut at 640 px for reference). It is product art: like a beat
   cover it keeps its own pixels, while every CSS literal around it stays black / white /
@@ -867,7 +867,7 @@ static in `index.html` and `studio.js` adds only the behaviour markup cannot.
   versions and asset names, that the plug-in is the one compact showcase card and the old
   MANAGER control room and its duplicate rows are gone, that the download rows are buttons
   and no GitHub link or label
-  survives, the `KYROlll` wordmark casing (computed `text-transform: none`), the all-builds
+  survives, the `kyrolll` wordmark casing (computed `text-transform: none`), the all-builds
   card opening from the CTA with its three builds and version, its pointer tilt and its
   CTA/Escape dismissal, the logo mark that a clicked row shows and then settles, the 3D
   transform and pointer tilt, the exact clipboard bytes and the `COPIED` feedback,
@@ -912,7 +912,7 @@ than this one can therefore still trip the platform's fresh-load smoke check
 
 Every drop/update opt-in lands in one place: the `drop_subscribers` table in the
 store's Supabase project (`supabase/migrations/20261213120000_drop_subscribers.sql`).
-Formspree is no longer the subscriber store — the beat gate and the `KYROlll MANAGER`
+Formspree is no longer the subscriber store — the beat gate and the `kyrolll MANAGER`
 gate both write here instead, so one address is one row whichever surface collected it.
 
 - **One table.** `drop_subscribers` holds `id`, `email` (unique, lower-cased and
@@ -1002,20 +1002,20 @@ payment gateway.
   declares it on the beat (`coverArt: "assets/BEAT COVERR.PNG"`, or an image entry in its
   exclusive deliverables); `deliverablesFor` then appends that artwork file, and the terms
   and PDF add the **Cover Art License** (exclusive official-release cover use on streaming
-  platforms) plus **retained artist IP** (KYROIII keeps 100% ownership/copyright for
+  platforms) plus **retained artist IP** (kyrolll keeps 100% ownership/copyright for
   exhibitions, prints, art books and merchandise). BEAT 0009 is the first such drop; a beat
   without the field is unchanged.
 - `window.KYROlll_CREDIT` — the producer-credit contract, `{ producer, prefix, join }`.
   The credit is **mandatory on every release** and is rendered from the beat by
-  `KYROlll_HELPERS.creditFor(beat)`: a listed beat reads `PROD. KYROlll`, and a drop that
+  `KYROlll_HELPERS.creditFor(beat)`: a listed beat reads `PROD. kyrolll`, and a drop that
   declares `loopCredit` (a creator name, or an array for several) reads
-  `PROD. KYROlll X <CREATOR NAME>` or `PROD. KYROlll X A X B`. `loopCredit` is the whole
+  `PROD. kyrolll X <CREATOR NAME>` or `PROD. kyrolll X A X B`. `loopCredit` is the whole
   edit for a future collaboration drop — the gate terms, the files shelf, the download
   page and the PDF all follow. The credit is a condition of the grant, so no surface may
   re-waive it. A **sample-based** drop is separate: it declares `sampleCredit` (the source
   record, or an array) and `KYROlll_HELPERS.sampleCreditFor(beat)` feeds the certificate's
   `SAMPLE CREDIT` metadata line, the gate terms and the download page chip, while
-  `creditFor` stays `PROD. KYROlll`. A sample is metadata, never a co-producer and never
+  `creditFor` stays `PROD. kyrolll`. A sample is metadata, never a co-producer and never
   the beat's title.
 - `window.KYROlll_CATALOG` — one entry per beat: `id` (the uuid, also the `?beat=` value),
   `slug` (kept only so old `?beat=flesh` links resolve), `title`, `img`, `bpm`, `key`,
@@ -1151,7 +1151,7 @@ payment gateway.
   move. It is equal-channel greys only; the badge's `noHue` audit is part of
   `brand-design.test.mjs`.
 - `window.KYROlll_SITE` — `{ formspreeEndpoint, paidFormspreeEndpoint }`. `formspreeEndpoint`
-  is the authoritative **KYROIII — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`)
+  is the authoritative **kyrolll — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`)
   for every `[FREE 100%]` beat, while `paidFormspreeEndpoint` is an intentionally empty slot for
   a future paid category, so the two flows can never share a form by accident.
 - `window.KYROlll_NEWSLETTER` — `{ provider, username, endpoint, paidEndpoint }`, the
@@ -1378,10 +1378,10 @@ never arrive half-empty:
   `{ name, strokes, pad }` that `license-pdf.js` stamps. Nothing about it is stored — the
   download page re-adopts it from the URL, and `license-pdf.js` only reads the result.
 - Every hand-over is renamed for the studio: `proFileName(beat, item)` builds
-  `KYROIII - <BEAT> (<BPM> BPM - <KEY>).<ext>` (beat name from the tail of the title, key
+  `kyrolll - <BEAT> (<BPM> BPM - <KEY>).<ext>` (beat name from the tail of the title, key
   uppercased, only the extension lowercase) for audio, plus the file's own `label` for
   anything else — so the pro package hands over
-  `KYROIII - FLESH (130 BPM - AM) - TRACKED STEMS.zip`. `deliverablesFor` applies it, which is
+  `kyrolll - FLESH (130 BPM - AM) - TRACKED STEMS.zip`. `deliverablesFor` applies it, which is
   why both the download page's row and the saved file carry it.
 - `downloadItem` builds a detached `<a download>` for a same-origin file, so nothing navigates
   the page away. The href carries `?dl=1&name=<friendly name>`, which is what lets `server.mjs`
@@ -1409,15 +1409,15 @@ never arrive half-empty:
   exclusive rights and no one else may use, license or claim the beat once it is taken; the
   beat is retired from the store and never issued again. The grant is unlimited for
   **commercial and non-commercial use** (streaming, distribution, sync, live performances,
-  monetization) with **zero royalties** owed to KYROIII, and the producer credit is
-  **mandatory**: every release must carry `PROD. KYROlll` (or, on a collaboration drop,
-  `PROD. KYROlll X <CREATOR>`) exactly as written. The credit is a condition of the grant,
+  monetization) with **zero royalties** owed to kyrolll, and the producer credit is
+  **mandatory**: every release must carry `PROD. kyrolll` (or, on a collaboration drop,
+  `PROD. kyrolll X <CREATOR>`) exactly as written. The credit is a condition of the grant,
   rendered per beat by `KYROlll_HELPERS.creditFor` and stated in clause 2.0 of the gate
   terms and the PDF — no surface may waive it. A drop that ships an
   original hand-drawn cover (`coverArt`, see `KYROlll_PACKAGES` above) adds the artwork
   file and a **Cover Art License**: an exclusive right to use it as the official release
   cover on streaming platforms and in its promotion. The artwork itself does **not**
-  transfer — KYROIII retains 100% ownership, copyright and all IP in the original drawing
+  transfer — kyrolll retains 100% ownership, copyright and all IP in the original drawing
   for future exhibitions, prints, art books and merchandise, and the licensee may not
   resell or re-license the drawing as a standalone work. The **grant** is package-level
   and shared by every beat (`pack.grant: "exclusive"`). The package's `includes` are
@@ -1426,13 +1426,13 @@ never arrive half-empty:
 
 `license-pdf.js` is the whole license: a dependency-free PDF writer (`window.KYROlll_LICENSE_PDF`
 = `{ makeLicenseId, normalizeSignature, primeLicensePDF, generateLicensePDF }`).
-`makeLicenseId(beat)` mints a fresh `KYROlll-<year>-<SLUG>-<6 random digits>` per issuance from
+`makeLicenseId(beat)` mints a fresh `kyrolll-<year>-<SLUG>-<6 random digits>` per issuance from
 `crypto.getRandomValues`, so no two licenses ever share an id; `download-page.js` mints it once
 per page view and passes it to the PDF, so the id on screen is the id in the document. The
 document is an A4 certificate built around one centered masthead: the flower still as an
 embedded `/DCTDecode` JPEG at the middle of the page — **nothing outlines it**, no box, plate
 or frame, because the still is composited on the field's own `#0B0B0B` and therefore floats —
-the `KYROIII` wordmark under it, a full-width divider, then the title, the hero serial block,
+the `kyrolll` wordmark under it, a full-width divider, then the title, the hero serial block,
 **one** ruled metadata row
 (BEAT / PACKAGE / BPM / KEY / TERRITORY), numbered clauses 1.0–3.0 (4.0 adds the
 COVER ART LICENSE + ARTIST IP RETAINED rider on artwork drops), two **straight, pre-filled
@@ -1449,16 +1449,16 @@ tracking down via `putMicro` until it fits its own rule). The LICENSOR block, bo
 closed by the store's **official approval stamp** — a precision architectural brand plate
 (square, not round): a crisp white outer hairline and a silver `#888888` inner hairline carrying
 the master frame's white corner ticks, then the *same* embedded flower mark (`/Im1`) and the
-official `KYROlll 0001` graphic (`/Im2`) set tight together as one centred lockup — the graphic
+official `kyrolll 0001` graphic (`/Im2`) set tight together as one centred lockup — the graphic
 is cropped to its ink at load, so it sits right beside the flower petals, and the plate carries
 no duplicate vector wordmark or legend line — standing cleanly above the Licensor's signature
 line, in place of the old plain name, with zero collisions or crooked text. Reusing the
 already-embedded `/Im1` costs the stamp nothing. The masthead uses the same `/Im2` wordmark
-graphic in place of the vector `KYROlll` under the flower; the vector line is drawn there only
+graphic in place of the vector `kyrolll` under the flower; the vector line is drawn there only
 when the graphic fails to decode.
 
 The producer credit is clause 2.0 and it prints **on the clause's own heading line**, right-
-aligned beside `2.0    MANDATORY PRODUCER CREDIT` — `KYROlll`, or `KYROlll X <CREATOR>` from
+aligned beside `2.0    MANDATORY PRODUCER CREDIT` — `kyrolll`, or `kyrolll X <CREATOR>` from
 `creditFor`, with the catalog's `PROD. ` prefix dropped here and only here. `heading()`'s
 right-hand run steps its size down in half-points until it clears the label, so a long
 collaboration name can never collide with the heading or wrap the clause. Below it stay the
@@ -1478,8 +1478,8 @@ constant, the `/Im1` resource reference and the `total` xref count together.
 Three rules hold that document together and are easy to break by accident:
 
 - **It is ALL CAPS except the brand wordmark, the serial and the credit line.** Every ordinary
-  string goes through `toAscii`, which uppercases before it sanitises. The `KYROlll` wordmark,
-  the `KYROlll-…` serial and the `PROD. KYROlll` credit use `toAsciiExact`, which sanitises to
+  string goes through `toAscii`, which uppercases before it sanitises. The `kyrolll` wordmark,
+  the `kyrolll-…` serial and the `PROD. kyrolll` credit use `toAsciiExact`, which sanitises to
   ASCII without uppercasing, so they keep the brand's authored case on the page. The two
   signature faces are upright Helvetica, not a script font — that is why no third font object
   exists and the whole document is Helvetica / Helvetica-Bold.
@@ -1509,9 +1509,9 @@ Three rules hold that document together and are easy to break by accident:
   under it. The per-gap growth is capped at 2.6 pt and a reflow that would cost the single page
   is discarded (the first pass is kept). Wrapping never depends on the vertical cadence, so both
   passes break every line identically. The LICENSOR stamp holds the 3D flower and, tight
-  beside it, the official `KYROlll 0001` graphic (`/Im2`) as one centred lockup — the
+  beside it, the official `kyrolll 0001` graphic (`/Im2`) as one centred lockup — the
   graphic is cropped to its ink, so no black margin pads the gap and no duplicate vector
-  wordmark or legend line is printed on the plate. The vector `KYROlll 0001` fallback is
+  wordmark or legend line is printed on the plate. The vector `kyrolll 0001` fallback is
   drawn in that same slot only when the graphic fails to decode.
 
 Letter-spacing uses the text-space `Tc` operator, so each run stays one string and the PDF
@@ -1650,10 +1650,10 @@ opt-in. Its `context` is a small record (`surface`, `page`) — never the messag
 address again.
 
 With Supabase off (a local preview or a static host) the desk falls back to its **own**
-Formspree form — `https://formspree.io/f/mrpplrlg` (the **KYROIII — SUPPORT TICKETS**
+Formspree form — `https://formspree.io/f/mrpplrlg` (the **kyrolll — SUPPORT TICKETS**
 form), held in `support.js` as `SUPPORT_ENDPOINT` with no resolution against
 `KYROlll_NEWSLETTER` / `KYROlll_SITE`. Only one channel is posted to: a ticket can never
-reach the **KYROIII — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`) the gates
+reach the **kyrolll — FREE DOWNLOADS** form (`https://formspree.io/f/mvkkkoew`) the gates
 use, and the download flow never reaches the ticket form. That fallback payload carries
 **only** the three core fields — `email`, `subject` and `message` — with
 `Accept: application/json`, so no timestamp, page, referrer, `device`, viewport or language
@@ -1736,11 +1736,11 @@ Tests that ship with the repo:
   its `disabled` attribute is stripped — and it signs `Jordan Vega` **and** inks the pad with
   real pointer strokes, then lands on
   the download page: its 3D flower branding, the metadata chips, the file rows under their
-  studio names (`KYROIII - FLESH (130 BPM - AM).mp3`, `… .wav`, `… - TRACKED STEMS.zip`) and the
-  certificate block (a minted `KYROlll-YYYY-FLESH-NNNNNN` serial, no raw text). It then downloads
+  studio names (`kyrolll - FLESH (130 BPM - AM).mp3`, `… .wav`, `… - TRACKED STEMS.zip`) and the
+  certificate block (a minted `kyrolll-YYYY-FLESH-NNNNNN` serial, no raw text). It then downloads
   the PDF license (asserting it saves directly as
-  `KYROIII - LICENSE - FLESH (KYROlll-YYYY-FLESH-NNNNNN).pdf`) and asserts
-  the mandatory `PROD. KYROlll` credit (clause 2.0, set as its own bold line), the
+  `kyrolll - LICENSE - FLESH (kyrolll-YYYY-FLESH-NNNNNN).pdf`) and asserts
+  the mandatory `PROD. kyrolll` credit (clause 2.0, set as its own bold line), the
   commercial grant, the package's `includes`, the embedded
   flower image, the centred masthead, the **ALL-CAPS** rule (no lowercase in any drawn string),
   the monochrome palette (every colour an equal-channel grey, so zero blue), the footer barcode +
@@ -1751,7 +1751,7 @@ Tests that ship with the repo:
   silver pen left. Nothing
   draws behind the LICENSEE signature any more (no `.sign-watermark`, no `.license-cert__watermark`
   and no `/GS1` in the PDF); the flower's second draw is the LICENSOR approval stamp, asserted in
-  the right column with its `KYROlll 0001` wordmark graphic tight against the flower and no
+  the right column with its `kyrolll 0001` wordmark graphic tight against the flower and no
   duplicate vector text block (and the assertions that the removed
   `OFFICIAL VERIFIED SEAL` / `AUTHORIZED LICENSOR` lines are gone), and the
   hand-drawn issuance's micro-line is asserted to carry the full name that signed it. It also

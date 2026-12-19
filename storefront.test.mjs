@@ -306,7 +306,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.managerCard, false, 'the desktop app is no longer a second showcase card');
   assert.equal(tools.room, false, 'the MANAGER control-room section is gone');
   assert.equal(tools.roomDownloads, 0, 'no duplicate download rows survive the removal');
-  assert.equal(tools.buildsTitle, 'KYROlll MANAGER', 'the MANAGER lives in the all-builds plaque');
+  assert.equal(tools.buildsTitle, 'kyrolll MANAGER', 'the MANAGER lives in the all-builds plaque');
   assert.equal(tools.hub, true, 'the catalog is headed by a hub bar');
   assert.equal(tools.hubCount, '01', 'the hub counts the product cards');
   assert.equal(tools.hubVersion, '1.0.18', 'the hub carries the live MANAGER version');
@@ -335,13 +335,13 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.match(tools.brand, /assets\/kyrolll-wordmark\.png/, 'the header wears the official wordmark graphic');
   assert.equal(tools.brandText, '', 'the wordmark is the supplied graphic, not typeset text');
   assert.equal(tools.brandAlt, '', 'the anchor label carries the name, so the mark is decorative');
-  assert.equal(tools.brandLabel, 'KYROlll home', 'the mark keeps the exact KYROlll casing for assistive tech');
+  assert.equal(tools.brandLabel, 'kyrolll home', 'the mark keeps the exact kyrolll casing for assistive tech');
   assert.equal(tools.brandNoteTransform, 'none', 'inline brand mentions keep their casing too');
-  assert.equal(tools.brandNote, 'KYROlll', 'the card title wears the same wordmark');
-  assert.match(tools.pluginAlt, /^KYROlll SOUL/, 'the artwork description uses the same casing');
+  assert.equal(tools.brandNote, 'kyrolll', 'the card title wears the same wordmark');
+  assert.match(tools.pluginAlt, /^kyrolll SOUL/, 'the artwork description uses the same casing');
   assert.equal(
     tools.command.trim(),
-    'xattr -dr com.apple.quarantine "/Applications/KYROlll"* && open -a "/Applications/KYROlll MANAGER.app"',
+    'xattr -dr com.apple.quarantine "/Applications/kyrolll"* && open -a "/Applications/kyrolll MANAGER.app"',
     'the unblock guide carries the exact Terminal command'
   );
   assert.equal(tools.overflow, 0, 'the tools view never scrolls sideways');
@@ -924,7 +924,7 @@ test('the app gate verifies the code and records the subscriber in Supabase', as
   assert.equal(emptyPaste.disabled, true, 'the code step stays locked');
 
   // A pasted code is cleaned to its digits and verified in place.
-  await page.evaluate(() => { window.__clip = 'Your KYROlll code is 123456'; });
+  await page.evaluate(() => { window.__clip = 'Your kyrolll code is 123456'; });
   await page.locator('.app-gate [data-app-paste]').click();
   await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => Boolean(document.querySelector('.app-gate'))), false,
@@ -1775,9 +1775,9 @@ test('signing in the sheet unlocks the files in the same row, with no redirect',
   assert.equal(unlocked.inRow, true, 'the files open inside the package row that was signed');
   assert.equal(unlocked.rowSelected, 1, 'the row stays the selected one');
   assert(unlocked.files >= 1, 'the unlocked files are listed inline');
-  assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the license serial is shown inline');
+  assert.match(unlocked.serial, /^kyrolll-\d{4}-/, 'the license serial is shown inline');
   assert.equal(unlocked.pdf, 1, 'the license PDF is offered inline');
-  assert.match(unlocked.fileName, /^KYROIII - /, 'the file carries its studio name');
+  assert.match(unlocked.fileName, /^kyrolll - /, 'the file carries its studio name');
   assert.equal(unlocked.fixed, 0, 'the files are never a fixed overlay');
   assert.equal(unlocked.overflow, 0, 'the inline shelf never scrolls sideways');
 
@@ -1996,7 +1996,7 @@ test('GREEN FLESH claims, closes and locks exactly like every other beat', async
   assert.equal(unlocked.sheetOpen, true, 'the record stays focused after the signature');
   assert(unlocked.files >= 1, 'the beat hands over its files');
   assert.equal(unlocked.pdf, 1, 'the license download is offered');
-  assert.match(unlocked.serial, /^KYROlll-\d{4}-/, 'the serial is minted for the beat');
+  assert.match(unlocked.serial, /^kyrolll-\d{4}-/, 'the serial is minted for the beat');
   assert.equal(unlocked.locked, true, 'the claim is recorded the moment the signature lands');
   assert.equal(unlocked.owned, true, 'the claim belongs to this browser');
 
@@ -2643,8 +2643,8 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
 
   const terms = await page.evaluate(() => document.querySelector('.sign-terms').innerText.replace(/\s+/g, ' '));
   assert.match(terms, /MANDATORY PRODUCER CREDIT/);
-  assert.match(terms, /PROD\. KYROLLL/, 'the rendered credit is the brand wordmark');
-  assert.doesNotMatch(terms, /PROD\. KYROLLL X/, 'the sampled artist is not a co-producer');
+  assert.match(terms, /PROD\. kyrolll/, 'the rendered credit is the brand wordmark');
+  assert.doesNotMatch(terms, /PROD\. kyrolll X/, 'the sampled artist is not a co-producer');
   assert.match(terms, /SOURCE RECORD WHITEHEAD BROS - LOVE GOES ON/,
     'the license names the source record as the sample credit');
   assert.match(terms, /IN THE TRACK AND RELEASE CREDITS ON EVERY PLATFORM/,
@@ -2690,9 +2690,9 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
   }));
   assert.equal(shelf.files.length, 3, 'the shelf hands over exactly the audio and stems');
   assert.deepEqual(shelf.files.map((row) => row.label), ['UNTAGGED MP3', 'HIGH-QUALITY WAV', 'TRACKED STEMS']);
-  assert.match(shelf.files[0].name, /KYROIII - TEXAS TAPE \(119 BPM - D\)\.mp3$/);
-  assert.match(shelf.files[1].name, /KYROIII - TEXAS TAPE \(119 BPM - D\)\.wav$/);
-  assert.match(shelf.files[2].name, /KYROIII - TEXAS TAPE \(119 BPM - D\) - TRACKED STEMS\.zip$/);
+  assert.match(shelf.files[0].name, /kyrolll - TEXAS TAPE \(119 BPM - D\)\.mp3$/);
+  assert.match(shelf.files[1].name, /kyrolll - TEXAS TAPE \(119 BPM - D\)\.wav$/);
+  assert.match(shelf.files[2].name, /kyrolll - TEXAS TAPE \(119 BPM - D\) - TRACKED STEMS\.zip$/);
   assert.equal(shelf.license, 1, 'the PDF license sits beside the files');
   assert.deepEqual(shelf.handover, [
     'assets/previews/love-goes-on.mp3',
@@ -2710,13 +2710,13 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
     page.locator('.gate-panel__card--files [data-gate-license]').click(),
   ]);
   const pdf = await fs.readFile(await licenseDownload.path(), 'latin1');
-  assert.match(licenseDownload.suggestedFilename(), /^KYROIII - LICENSE - TEXAS TAPE /,
+  assert.match(licenseDownload.suggestedFilename(), /^kyrolll - LICENSE - TEXAS TAPE /,
     'the license is named for the beat');
   assert.equal(pdf.slice(0, 5), '%PDF-');
-  assert(pdf.includes('(KYROlll) Tj'), 'the certificate prints the producer credit');
-  assert.equal(pdf.includes('PROD. KYROlll'), false, 'the credit carries no title prefix');
-  assert.equal(pdf.includes('KYROlll X'), false, 'the sampled artist is not a co-producer');
-  assert(pdf.includes('SPELLING NOTE: KYROlll IS SPELLED WITH THREE LOWERCASE L \\(lll\\), NOT THREE UPPERCASE I \\(III\\).'),
+  assert(pdf.includes('(kyrolll) Tj'), 'the certificate prints the producer credit');
+  assert.equal(pdf.includes('PROD. kyrolll'), false, 'the credit carries no title prefix');
+  assert.equal(pdf.includes('kyrolll X'), false, 'the sampled artist is not a co-producer');
+  assert(pdf.includes('SPELLING NOTE: kyrolll IS SPELLED WITH THREE LOWERCASE L \\(lll\\), NOT THREE UPPERCASE I \\(III\\).'),
     'the certificate spells out the three lowercase ells');
   assert(pdf.includes('SAMPLE CREDIT'), 'the certificate labels the sample credit');
   assert(pdf.includes('WHITEHEAD BROS - LOVE GOES ON'), 'the certificate names the source record');
@@ -2726,18 +2726,18 @@ test('the TEXAS TAPE gate delivers the audio, its stems and the license, never t
   await context.close();
 });
 
-test('the license stays one page and carries the KYROlll credit, serial and note for every beat type', async () => {
+test('the license stays one page and carries the kyrolll credit, serial and note for every beat type', async () => {
   const page = await browser.newPage({ acceptDownloads: true, reducedMotion: 'reduce', viewport: { width: 1024, height: 900 } });
   const now = '2026-12-10T12:00:00Z';
   const cases = [
-    { slug: 'flesh', credit: 'KYROlll', note: 'THE BEAT IS ORIGINAL' },
-    { slug: 'no-cap', credit: 'KYROlll X nickzbeatz', note: 'CREDIT THE LOOP' },
-    { slug: 'beat-0009', credit: 'KYROlll', note: 'COVER ART LICENSE' },
+    { slug: 'flesh', credit: 'kyrolll', note: 'THE BEAT IS ORIGINAL' },
+    { slug: 'no-cap', credit: 'kyrolll X nickzbeatz', note: 'CREDIT THE LOOP' },
+    { slug: 'beat-0009', credit: 'kyrolll', note: 'COVER ART LICENSE' },
   ];
   for (const entry of cases) {
     await page.goto(`${base}/download.html?beat=${entry.slug}&package=exclusive&t=test&sign=Jordan%20Vega&now=${encodeURIComponent(now)}`, { waitUntil: 'domcontentloaded' });
     const serial = await page.locator('#license-serial').innerText();
-    assert.match(serial, /^KYROlll-\d{4}-/, `${entry.slug}: the id starts with KYROlll`);
+    assert.match(serial, /^kyrolll-\d{4}-/, `${entry.slug}: the id starts with kyrolll`);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.locator('[data-license-pdf]').click(),

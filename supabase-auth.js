@@ -1,4 +1,4 @@
-/* Dependency-free Supabase Auth bridge for the KYROIII storefront.
+/* Dependency-free Supabase Auth bridge for the kyrolll storefront.
    Talks to the Auth REST API directly (no supabase-js, no build step) using
    only the public URL + publishable key from supabase-config.js. Exposes
    window.KYROlll_AUTH: requestOtp, verifyOtp, getSession, isVerified, etc.

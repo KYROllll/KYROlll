@@ -1,6 +1,6 @@
 // Browser checks for the branded flower loading indicator.
 //
-// The store answers every wait with the official KYROIII flower: a beat's cover
+// The store answers every wait with the official kyrolll flower: a beat's cover
 // art and its audio preview both report "loading" by turning the same flower the
 // hero shows. These tests hold an image and an audio file mid-fetch, prove the
 // indicator is present and turning, then release the file and prove it steps

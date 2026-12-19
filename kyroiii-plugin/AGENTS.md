@@ -1,4 +1,4 @@
-# AGENTS.md — KYROlll SOUL (plug-in workspace)
+# AGENTS.md — kyrolll SOUL (plug-in workspace)
 
 This folder is its own product. Nothing here is part of the static storefront in
 the repository root: do not edit root `style.css`, the storefront scripts,
@@ -7,7 +7,7 @@ colours into the store.
 
 ## What this is
 
-A free, one-knob vintage sample-character processor — **KYROlll SOUL** — built
+A free, one-knob vintage sample-character processor — **kyrolll SOUL** — built
 with JUCE 8 as AU, VST3 and Standalone. `SOUL` (0–100 %) is the whole instrument;
 `OUTPUT` (±12 dB) and `BYPASS` are utilities. The visual language is a clean,
 sharp black-and-white instrument: deep matte black panels, pure white line work,
@@ -57,7 +57,7 @@ colour somewhere else.
 
 The type hierarchy is technical: mono captions, units and serials at 6–10 px
 (`theme::mono`), the heavy grotesque wordmark (`theme::wordmark`), and the large
-mono value readout. The wordmark renders as `KYROlll`; every other visible label
+mono value readout. The wordmark renders as `kyrolll`; every other visible label
 is authored in ALL CAPS (uppercase transformations may not be relied on — type
 the caps).
 

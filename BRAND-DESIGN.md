@@ -1,4 +1,4 @@
-# KYROIII — underground / pearl study
+# kyrolll — underground / pearl study
 
 ## Brand assets
 
@@ -80,7 +80,7 @@ lead-in band, the thin bright perimeter edge and the photographic centre label a
 therefore real image pixels — nothing in the stylesheet paints a rim, a marbling
 plume, a flake field or a tint, and there is no palette module or `--vinyl-*`
 colour property. The centre label is the original logo artwork — the white
-KYROIII flower on its own solid black plate (`assets/kyrolll-flower-label.png`,
+kyrolll flower on its own solid black plate (`assets/kyrolll-flower-label.png`,
 the raster the official logo SVG embeds, pixels untouched) — printed dead centre
 on a 30% circle that clears the photographed label's 28.06%, and it is the only
 layer above the disc. It never rotates, carries no filter and declares no
@@ -132,7 +132,7 @@ continue to be enforced by the existing checkout logic.
 
 ## Hero
 
-The hero is a centered single column: the layered KYROIII wordmark (with the
+The hero is a centered single column: the layered kyrolll wordmark (with the
 brown brush X), the `THAT MY FAVORITE` tagline with its green / pink glitch
 accents and pixel heart, a minimal "EXPLORE BEATS" cue, then the flower as the
 dominant centerpiece. The catalog and compact 2+1 lease offer follow the hero

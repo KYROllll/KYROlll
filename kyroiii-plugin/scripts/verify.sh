@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fast, dependency-free checks for the KYROlll SOUL workspace.
+# Fast, dependency-free checks for the kyrolll SOUL workspace.
 # Runs without CMake or JUCE: layout, shell syntax, preset JSON, brand tokens
 # and the headless DSP test suite (compiled with the system C++ compiler).
 set -euo pipefail
@@ -70,7 +70,7 @@ pass "version ${version}"
 #-------------------------------------------------------------------------------
 # 4. Brand tokens stay in the plug-in palette
 #-------------------------------------------------------------------------------
-grep -q 'KYROlll' src/plugin/PluginEditor.cpp || fail "wordmark missing from the editor"
+grep -q 'kyrolll' src/plugin/PluginEditor.cpp || fail "wordmark missing from the editor"
 grep -q 'drawTrackedText (graphics, "SOUL"' src/plugin/PluginEditor.cpp || fail "product name missing"
 grep -q 'flower_mark_png' src/ui/BrandAssets.cpp || fail "flower emblem is not embedded"
 grep -q 'theme::white' src/ui/SoulControls.cpp || fail "white line work missing from the controls"

@@ -1,9 +1,9 @@
-/* KYROIII — the elite PDF license generator.
+/* kyrolll — the elite PDF license generator.
  *
  * A dependency-free PDF writer. Every issued license is a single dark branded
  * certificate, redesigned around one centered hero: the 3D flower mark in the
  * middle of the masthead — floating free, with no box, frame or plate around
- * it — the KYROIII wordmark beneath it, a full-width divider, then the title,
+ * it — the kyrolll wordmark beneath it, a full-width divider, then the title,
  * the hero serial block, one ruled metadata row, the numbered clauses and two
  * pre-filled signature blocks over a document-control footer with a vector
  * barcode.
@@ -19,7 +19,7 @@
  * stamp: the 3D flower mark — the same `/DCTDecode` image that leads the masthead
  * — set inside a razor-sharp architectural brand plate. A crisp white outer
  * hairline and a silver inner hairline (with the master frame's white corner
- * ticks) open the box; the flower and the official `KYROlll 0001` wordmark
+ * ticks) open the box; the flower and the official `kyrolll 0001` wordmark
  * graphic then sit tight together as one centred lockup, with no duplicate
  * vector wordmark or extra legend on the plate.
  * Nothing is drawn behind the LICENSEE signature any more: the customer signs on
@@ -27,18 +27,19 @@
  * in the LICENSEE metadata micro-line even when a hand-drawn mark is used.
  *
  * The document is 100% ALL CAPS: every string runs through `toAscii`, which
- * uppercases it, so no lowercase letter can reach the page. The palette is
+ * uppercases it; only the brand wordmark, the license serial and the producer
+ * credit keep their authored lowercase branding. The palette is
  * strictly monochromatic — deep matte black (#0B0B0B), crisp pure white
  * (#FFFFFF) and silver (#A1A1A1) — every channel equal, so there is no blue (or
  * any other hue) anywhere in the document: not a line, not an accent, not a
  * border. The borders themselves are pure white and silver: a crisp white outer
  * frame with a silver inner hairline, silver rules and silver column separators.
  *
- * Every issuance mints a fresh serial (`KYROlll-<year>-<SLUG>-<6 random digits>`
+ * Every issuance mints a fresh serial (`kyrolll-<year>-<SLUG>-<6 random digits>`
  * from `crypto.getRandomValues`), so no two licenses ever share an id, and the
  * serial shown on `download.html` is exactly the one printed in the PDF. The
  * serial and the brand wordmark are the two strings that keep their authored
- * case (`KYROlll`, never shouted into `KYROLLL`); everything else is uppercase.
+ * case (`kyrolll`, never shouted into `KYROLLL`); everything else is uppercase.
  *
  * One layout rule holds the whole document together: it must stay on a single
  * page. `FOOT_Y` is the hard floor the flow may not cross, and `ensure(...)`
@@ -55,7 +56,7 @@
  * release (see `KYROlll_CREDIT` / `creditFor` in `catalog.js`); the beat is
  * retired and never licensed again. A drop that ships an original hand-drawn
  * cover adds two clauses: an exclusive license to use that artwork as the
- * official release cover, and KYROIII's retained 100% ownership/copyright/IP in
+ * official release cover, and kyrolll's retained 100% ownership/copyright/IP in
  * the drawing itself (for exhibitions, prints, art books and merchandise). The
  * masthead subtitle and clauses state that grant, and the document still fits on
  * one page.
@@ -65,9 +66,9 @@
 
   const FLOWER_SRC = "assets/kyrolll-flower-label.png?v=1";
   const SEAL_SRC = "assets/kyrolll-0001.jpg?v=2";
-  const SERIAL_PREFIX = "KYROlll";
+  const SERIAL_PREFIX = "kyrolll";
   const SUPPORT_EMAIL = "kyrolll00@gmail.com";
-  const STORE_URL = "WWW.KYROLLL.STORE";
+  const STORE_URL = "www.kyrolll.store";
   const SEAL_FLOWER = 28;          // points — the 3D flower inside the stamp's left compartment
   const SEAL_PLATE_H = 46;         // height of the LICENSOR approval stamp plate
   const SIG_LEAD = 22;             // clearance above the signature band (the stamp's room)
@@ -95,9 +96,10 @@
 
   /* Helvetica is the base-14 font, so nothing is embedded; the only characters
      it cannot draw are the typographic ones, which fold to ASCII first. Every
-     string in the document goes through here, and the very first thing it does
-     is force uppercase — so the finished PDF can never contain a lowercase
-     letter, whatever the source data says. */
+     ordinary string in the document goes through here, and the very first thing
+     it does is force uppercase. Only the brand wordmark, license serial and
+     producer credit pass through `toAsciiExact` to keep their lowercase brand
+     casing. */
   function toAscii(value) {
     return String(value == null ? "" : value)
       .toUpperCase()
@@ -110,8 +112,8 @@
   }
 
   /* The brand wordmark and the license serial keep their authored case: the
-     name is `KYROlll` (five caps, three lowercase ells) and must not be shouted
-     into `KYROLLL`. This sanitises to printable ASCII without uppercasing. */
+     name is lowercase `kyrolll` and must not be shouted into `KYROLLL`. This
+     sanitises to printable ASCII without uppercasing. */
   function toAsciiExact(value) {
     return String(value == null ? "" : value)
       .replace(/[\u2014\u2013]/g, "-")
@@ -178,7 +180,7 @@
     return out;
   }
 
-  /* `KYROlll-2026-FLESH-482913` / `KYROlll-2026-THE-FLOW-482913` — one unique
+  /* `kyrolll-2026-FLESH-482913` / `kyrolll-2026-THE-FLOW-482913` — one unique
      serial per issued license. The slug keeps its internal hyphens (so a
      multi-word beat reads as itself), but never a leading or trailing one. */
   function makeLicenseId(beat) {
@@ -262,7 +264,7 @@
 
   /* ---------------------------------------------------- the seal graphic */
 
-  /* The official "KYROlll 0001" wordmark graphic, embedded beside the flower
+  /* The official "kyrolll 0001" wordmark graphic, embedded beside the flower
      emblem in the LICENSOR approval stamp. It degrades to the typed wordmark
      when the asset cannot be decoded, so the PDF is never blocked by it. */
   let sealCache;
@@ -449,7 +451,7 @@
       return put(cx - w / 2, baseline, str, font, size, color, tracking);
     };
     /* The same run, but case-preserving — used only for the brand wordmark and
-       the license serial, which keep their authored `KYROlll` casing. */
+       the license serial, which keep their authored `kyrolll` casing. */
     const putExact = (x, baseline, str, font, size, color, tracking) => {
       const text = toAsciiExact(str);
       raw("BT /" + font + " " + size + " Tf " + (tracking || 0) + " Tc " + color + " " +
@@ -529,7 +531,7 @@
        instead of taking a separate line below. The right-hand run steps its
        size down until it clears the label, so a long collaboration credit can
        never collide with the heading. It is case-preserving (`putExact`),
-       because the credit's `KYROlll` is the brand wordmark. */
+       because the credit's `kyrolll` is the brand wordmark. */
     const heading = (label, rightValue) => {
       ensure(26);
       gap(4);
@@ -628,10 +630,10 @@
     };
 
     /* The LICENSOR approval stamp: a precision architectural brand plate, aligned
-       with the LICENSOR (KYROIII) column above its signature line. A crisp white
+       with the LICENSOR (kyrolll) column above its signature line. A crisp white
        outer hairline and a silver inner hairline — carrying the same white corner
        ticks the master frame wears — open the box; the 3D flower mark and the
-       official `KYROlll 0001` wordmark graphic then read as one tight lockup,
+       official `kyrolll 0001` wordmark graphic then read as one tight lockup,
        centred on the plate with the wordmark's ink a couple of points from the
        flower's petals. The graphic is cropped to its ink at load, so its black
        margin never pads the gap, and no duplicate vector wordmark is printed on
@@ -661,7 +663,7 @@
       const gap = flower ? 2.4 : 0;
       const sealH = 12;
       const sealW = seal ? sealH * (seal.width / seal.height) : 0;
-      const fallbackW = seal ? 0 : trackedWidthExact("KYROlll 0001", "F1", 8, 0.6);
+      const fallbackW = seal ? 0 : trackedWidthExact("kyrolll 0001", "F1", 8, 0.6);
       const lockW = fInk + gap + (seal ? sealW : fallbackW);
       const lockX = x + (w - lockW) / 2;
       if (flower) {
@@ -676,7 +678,7 @@
         /* Fallback only when the graphic cannot decode: the vector issue
            wordmark takes the same slot beside the flower, so the plate still
            carries its inscription and no other copy is added. */
-        putExact(lockX + fInk + gap, bottom + h / 2 - 3, "KYROlll 0001", "F1", 8, WHITE, 0.6);
+        putExact(lockX + fInk + gap, bottom + h / 2 - 3, "kyrolll 0001", "F1", 8, WHITE, 0.6);
       }
     };
 
@@ -705,7 +707,7 @@
 
       /* Masthead — the centered hero: the mark, the wordmark, the programme name,
        then the divider the title hangs under. The wordmark is the official
-       `KYROlll 0001` graphic (the same asset the seal carries), centred under
+       `kyrolll 0001` graphic (the same asset the seal carries), centred under
        the flower; the vector wordmark is only the fallback for a decode that
        failed, so the page is never left brand-less. */
       if (seal) {
@@ -717,7 +719,7 @@
         raw("q " + wordW.toFixed(2) + " 0 0 " + wordH.toFixed(2) + " " +
           (MID - wordW / 2).toFixed(2) + " " + (MARK_TOP - MARK - 28.5).toFixed(2) + " cm /Im2 Do Q");
       } else {
-        putCenterExact(MID, MARK_TOP - MARK - 25, "KYROlll", "F2", 26, WHITE, 1.4);
+        putCenterExact(MID, MARK_TOP - MARK - 25, "kyrolll", "F2", 26, WHITE, 1.4);
       }
       putCenter(MID, MARK_TOP - MARK - 40, "100% EXCLUSIVE OWNERSHIP - ARCHIVE GRANT", "F1", 7.5, MUTED, 1.9);
       rule(MARK_TOP - MARK - 54, FRAME, 0.9);
@@ -763,15 +765,15 @@
 
       /* The credit is the subject of the clause, so it prints on the clause's own
        heading line, right-aligned — `2.0 MANDATORY PRODUCER CREDIT` on the
-       left, `KYROlll` (or the collaboration credit) on the right. That keeps
+       left, `kyrolll` (or the collaboration credit) on the right. That keeps
        the name beside the rule that requires it, reclaims the line it used to
        occupy below, and keeps the single-page artwork license on one page. */
-      heading("2.0    MANDATORY PRODUCER CREDIT", data.credit || "KYROlll");
-      /* The wordmark's three trailing ells are the brand, not capital I's. This
-       note is set with `putExact` so the lowercase sample (`lll`) actually
-       prints lowercase — the one place besides the wordmark, serial and credit
-       where the authored case is load-bearing. */
-      putExact(COL_X + 12, y, "SPELLING NOTE: KYROlll IS SPELLED WITH THREE LOWERCASE L (lll), NOT THREE UPPERCASE I (III).",
+      heading("2.0    MANDATORY PRODUCER CREDIT", data.credit || "kyrolll");
+      /* The lowercase wordmark and its trailing ells are the brand. This note
+       is set with `putExact` so the lowercase brand and sample (`lll`) print
+       lowercase — the one place besides the wordmark, serial and credit where
+       the authored case is load-bearing. */
+      putExact(COL_X + 12, y, "SPELLING NOTE: kyrolll IS SPELLED WITH THREE LOWERCASE L (lll), NOT THREE UPPERCASE I (III).",
       "F1", 6.5, MUTED, 0.6);
       gap(10);
       /* Streaming platforms surface a producer in the track/release credits rather
@@ -815,7 +817,7 @@
       /* Two clean, straight, pre-filled signature blocks close the contract: the
        licensee, stamped with the signature captured in the gate's review-and-sign
        step (falling back to the address submitted there), and the licensor
-       KYROIII, closed by its official approval stamp. The licensee name is set
+       kyrolll, closed by its official approval stamp. The licensee name is set
        upright — no script face — on its own white rule under a micro-label, so
        the block reads as a signed instrument rather than a blank to fill in. */
       ensure(SIG_LEAD + 66 + 4);
@@ -861,8 +863,8 @@
        sitting cleanly above its signature line, in place of a plain name. */
       hline(sigX2, sigX2 + sigW, sigTop - 42, FRAME, 0.9);
       licensorStamp(sigX2, sigTop - 42 + 10, sigW, SEAL_PLATE_H);
-      putExact(sigX2, sigTop - 55, "LICENSOR (KYROlll)", "F1", 7, MUTED, 1.2);
-      putExact(sigX2, sigTop - 66, "AUTHORIZED SIGNATORY - KYROlll", "F1", 6.5, MUTED, 0.9);
+      putExact(sigX2, sigTop - 55, "LICENSOR (kyrolll)", "F1", 7, MUTED, 1.2);
+      putExact(sigX2, sigTop - 66, "AUTHORIZED SIGNATORY - kyrolll", "F1", 6.5, MUTED, 0.9);
       gap(84);
       const endY = y;
       if (current !== null) { pages.push(current); current = null; }
@@ -901,8 +903,8 @@
     /* Vector barcode graphic + the official store link, bottom-right of the
        footer. The bars are crisp white — black bars would be invisible on the
        black field — and their widths come from the license id, so every issued
-       document carries its own mark. The link is printed uppercase to the left
-       of the bars, on the same baseline. */
+       document carries its own mark. The link keeps the lowercase kyrolll
+       domain to the left of the bars, on the same baseline. */
     function barcodeBlock() {
       const barsW = 116;
       const barsX = PAGE_W - M - 16 - barsW;
@@ -911,7 +913,7 @@
       /* Deterministic from the serial: the same license id always yields the
          same barcode, a different one always yields a different pattern. */
       let seed = 7;
-      const serial = toAscii(data.serial || "KYROlll");
+      const serial = toAsciiExact(data.serial || "kyrolll");
       for (let i = 0; i < serial.length; i += 1) seed = (seed * 31 + serial.charCodeAt(i)) % 2147483647;
       let bc = "1 1 1 rg\n";
       let x = barsX;
@@ -930,7 +932,7 @@
     pages.forEach((content, i) => {
       const right = "PAGE " + (i + 1) + " OF " + pageCount;
       const center = toAsciiExact(data.serial || "");
-      const left = toAscii("SUPPORT " + SUPPORT_EMAIL);
+      const left = toAsciiExact("SUPPORT " + SUPPORT_EMAIL);
       const footer =
         HAIR + " 0.6 RG\n" +
         rule(footRuleY, HAIR, 0.6) + "\n" +
@@ -972,7 +974,7 @@
     } else {
       putObject(5, toBytes("5 0 obj << >> endobj\n"));
     }
-    /* The official "KYROlll 0001" wordmark graphic, embedded beside the flower
+    /* The official "kyrolll 0001" wordmark graphic, embedded beside the flower
        emblem in the LICENSOR approval stamp. Object 6 keeps the page numbering
        stable whether or not the asset decodes. */
     if (seal) {
@@ -1057,11 +1059,11 @@
     return safe || "BEAT";
   }
 
-  /* `KYROIII - LICENSE - FLESH (KYRO-2026-FLESH-123456).pdf` — the beat, the
+  /* `kyrolll - LICENSE - FLESH (kyrolll-2026-FLESH-123456).pdf` — the beat, the
      serial and the document, all readable straight off the filename. */
   function safeFileName(beat, serial) {
     const tag = String(serial || "").replace(/[^A-Za-z0-9-]/g, "");
-    return "KYROIII - LICENSE - " + beatLabel(beat) + (tag ? " (" + tag + ")" : "") + ".pdf";
+    return "kyrolll - LICENSE - " + beatLabel(beat) + (tag ? " (" + tag + ")" : "") + ".pdf";
   }
 
   function buildDocument(beat, pack, serial, signature, flower, seal) {
@@ -1087,8 +1089,8 @@
          `PROD. ` prefix is dropped here and only here. */
       credit: (() => {
         const derived = (window.KYROlll_HELPERS && window.KYROlll_HELPERS.creditFor &&
-          window.KYROlll_HELPERS.creditFor(beat)) || "KYROlll";
-        return String(derived).replace(/^PROD\.\s+/i, "") || "KYROlll";
+          window.KYROlll_HELPERS.creditFor(beat)) || "kyrolll";
+        return String(derived).replace(/^PROD\.\s+/i, "") || "kyrolll";
       })(),
       /* Which credit note clause 2.0 prints: a loop collaboration credits its
          contributor(s); a sample-based drop credits the source record; every
@@ -1162,7 +1164,7 @@
     if (flowerCache !== undefined && sealCache !== undefined) {
       try { saveBuilt(beat, pack, sid, signature, flowerCache, sealCache, downloads); }
       catch (err) {
-        if (typeof console !== "undefined") console.error("KYROIII license PDF failed:", err);
+        if (typeof console !== "undefined") console.error("kyrolll license PDF failed:", err);
         if (downloads && downloads.showToast) downloads.showToast("LICENSE UNAVAILABLE - TRY AGAIN");
       }
       return;
@@ -1174,7 +1176,7 @@
       /* The still image is the only fragile part and it already degrades to a
          text-only document, so a throw here is a real bug — surface it rather
          than swallowing it. */
-      if (typeof console !== "undefined") console.error("KYROIII license PDF failed:", err);
+      if (typeof console !== "undefined") console.error("kyrolll license PDF failed:", err);
       if (downloads && downloads.showToast) downloads.showToast("LICENSE UNAVAILABLE - TRY AGAIN");
     }
   }

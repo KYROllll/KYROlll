@@ -1,4 +1,4 @@
-# KYROlll SOUL
+# kyrolll SOUL
 
 A free one-knob vintage sample-character processor, built with JUCE 8 as AU,
 VST3 and a Standalone app for macOS.
@@ -16,7 +16,7 @@ a square response display beside it. The display draws one white trace that
 stays flat at **0 %** and grows taller, richer and quicker as SOUL rises.
 
 ```
-        ✿  KYROlll
+        ✿  kyrolll
           SOUL        ┌ RESPONSE ── 45% ┐
                       │    ╱╲    ╱╲     │
       ( SOUL )        │   ╱  ╲  ╱  ╲    │
@@ -69,16 +69,16 @@ cmake --build build --parallel
 Build artefacts:
 
 ```
-build/KyroSoul_artefacts/Release/AU/KYROlll SOUL.component
-build/KyroSoul_artefacts/Release/VST3/KYROlll SOUL.vst3
-build/KyroSoul_artefacts/Release/Standalone/KYROlll SOUL.app
+build/KyroSoul_artefacts/Release/AU/kyrolll SOUL.component
+build/KyroSoul_artefacts/Release/VST3/kyrolll SOUL.vst3
+build/KyroSoul_artefacts/Release/Standalone/kyrolll SOUL.app
 ```
 
 Install for the current user:
 
 ```bash
-cp -R "build/KyroSoul_artefacts/Release/AU/KYROlll SOUL.component" ~/Library/Audio/Plug-Ins/Components/
-cp -R "build/KyroSoul_artefacts/Release/VST3/KYROlll SOUL.vst3" ~/Library/Audio/Plug-Ins/VST3/
+cp -R "build/KyroSoul_artefacts/Release/AU/kyrolll SOUL.component" ~/Library/Audio/Plug-Ins/Components/
+cp -R "build/KyroSoul_artefacts/Release/VST3/kyrolll SOUL.vst3" ~/Library/Audio/Plug-Ins/VST3/
 auval -v aufx Ksl1 Kyro
 ```
 

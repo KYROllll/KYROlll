@@ -1,4 +1,4 @@
-/* KYROIII — the free-download layer.
+/* kyrolll — the free-download layer.
  *
  * Unifies the "DOWNLOAD FREE" package menu, the two-step gate (email + license
  * agreement) and the actual browser downloads. No cart, no checkout, no backend.
@@ -34,7 +34,7 @@
  * the customer signs on a clean field, never over the brand's flower.
  *
  * Files are handed over under their professional studio names —
- * `KYROIII - <BEAT> (<BPM> BPM - <KEY>).<ext>` — built from the beat's own
+ * `kyrolll - <BEAT> (<BPM> BPM - <KEY>).<ext>` — built from the beat's own
  * metadata, so an engineer can read the tempo and key off the filename.
  *
  * The only outbound request is the single analytics POST at SIGN & UNLOCK: a
@@ -54,7 +54,7 @@
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   // The authoritative free-download form. `catalog.js` exposes the same URL as
   // `KYROlll_SITE.formspreeEndpoint`; this hardcoded fallback keeps every free
-  // download on the `KYROIII — FREE DOWNLOADS` form even if a page ships without
+  // download on the `kyrolll — FREE DOWNLOADS` form even if a page ships without
   // that config, and a future paid form can live beside it without ever catching
   // a free beat by accident.
   const FREE_FORMSPREE_ENDPOINT = "https://formspree.io/f/mvkkkoew";
@@ -154,7 +154,7 @@
   /* ------------------------------------------------- professional file names
      A studio engineer should be able to read the tempo and the key straight
      off the filename, so every hand-over is renamed on the way out:
-     `KYROIII - FLESH (130 BPM - AM).mp3`. Audio files take that convention
+     `kyrolll - FLESH (130 BPM - AM).mp3`. Audio files take that convention
      exactly; a non-audio hand-over (the tracked-stems archive) uses the
      explicit studio name authored in `catalog.js`, so a zip is never mistaken
      for a take. Only the extension stays lowercase — everything else is in the
@@ -170,7 +170,7 @@
   function proFileName(beat, item) {
     if (!beat || !item || !item.file) return (item && item.name) || "";
     const ext = (String(item.file).match(/\.[A-Za-z0-9]+$/) || [""])[0].toLowerCase();
-    const stem = "KYROIII - " + callName(beat) + " (" + beat.bpm + " BPM - " +
+    const stem = "kyrolll - " + callName(beat) + " (" + beat.bpm + " BPM - " +
       String(beat.key || "").toUpperCase() + ")";
     if (AUDIO_EXT.test(ext)) return stem + ext;
     if (/\.(png|jpe?g|webp|gif|svg)$/i.test(ext)) {
@@ -244,7 +244,7 @@
      in the flow URL and the page adopts it, so the Formspree record, the serial
      on screen and the serial printed in the PDF are the same string. On the
      store `license-pdf.js` is not loaded yet, so the fallback reproduces its
-     exact `KYROlll-<year>-<SLUG>-<6 digits>` contract locally. */
+     exact `kyrolll-<year>-<SLUG>-<6 digits>` contract locally. */
   function makeLicenseSerial(beat) {
     const pdf = window.KYROlll_LICENSE_PDF;
     if (pdf && pdf.makeLicenseId) return pdf.makeLicenseId(beat);
@@ -256,7 +256,7 @@
     const values = new Uint32Array(6);
     if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(values);
     else for (let i = 0; i < values.length; i += 1) values[i] = Math.floor(Math.random() * 4294967296);
-    return "KYROlll-" + year + "-" + slug + "-" + Array.prototype.map.call(values, (value) => String(value % 10)).join("");
+    return "kyrolll-" + year + "-" + slug + "-" + Array.prototype.map.call(values, (value) => String(value % 10)).join("");
   }
 
   /* The complete record Formspree receives. This is the one and only POST in the
@@ -267,7 +267,7 @@
     const shortTitle = callName(beat);
     const name = String(fullName == null ? "" : fullName).trim() || String(email || "").trim();
     return {
-      _subject: "KYROIII STORE — [" + pack.name + "] " + shortTitle + " (" + name + ")",
+      _subject: "kyrolll STORE — [" + pack.name + "] " + shortTitle + " (" + name + ")",
       email: String(email == null ? "" : email).trim(),
       fullName: String(fullName == null ? "" : fullName).trim(),
       beatTitle: String(beat.title || ""),
@@ -1053,7 +1053,7 @@
         '<label class="gate-optin"><input type="checkbox" id="gate-optin" name="opt_in" checked required><span>' + (optin || "EMAIL ME FUTURE BEAT DROPS &amp; UPDATES") + '</span></label>' +
         '<input type="hidden" name="embed" value="1">' +
         '<input type="hidden" name="tag" value="beat-download">' +
-        '<input type="hidden" name="_subject" value="KYROIII BEAT DOWNLOAD">' +
+        '<input type="hidden" name="_subject" value="kyrolll BEAT DOWNLOAD">' +
       '</form>';
   }
 
@@ -1082,7 +1082,7 @@
             'name="opt_in" checked required><span>UPDATES</span></label>' +
           '<input type="hidden" name="embed" value="1">' +
           '<input type="hidden" name="tag" value="beat-download">' +
-          '<input type="hidden" name="_subject" value="KYROIII BEAT DOWNLOAD">' +
+          '<input type="hidden" name="_subject" value="kyrolll BEAT DOWNLOAD">' +
         '</form>' +
         '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
         '<div class="gate-panel__actions gate-panel__actions--mini">' +
@@ -1173,7 +1173,7 @@
       '</div>' +
       '<p class="gate-panel__hint">100% EXCLUSIVE OWNERSHIP — MANDATORY CREDIT: ' +
         escapeHTML((window.KYROlll_HELPERS && window.KYROlll_HELPERS.creditFor &&
-          window.KYROlll_HELPERS.creditFor(beat)) || "PROD. KYROlll") +
+          window.KYROlll_HELPERS.creditFor(beat)) || "PROD. kyrolll") +
         (window.KYROlll_HELPERS && window.KYROlll_HELPERS.hasCoverArt &&
           window.KYROlll_HELPERS.hasCoverArt(beat) ? ' — ORIGINAL COVER ART INCLUDED' : '') + '</p>';
     resizeHost();
@@ -1417,7 +1417,7 @@
       '<li>' + escapeHTML(line) + '</li>').join("");
     const helpers = window.KYROlll_HELPERS || {};
     const hasArt = !!(helpers.hasCoverArt && helpers.hasCoverArt(beat));
-    const credit = (helpers.creditFor && helpers.creditFor(beat)) || "PROD. KYROlll";
+    const credit = (helpers.creditFor && helpers.creditFor(beat)) || "PROD. kyrolll";
     const sample = (helpers.sampleCreditFor && helpers.sampleCreditFor(beat)) || "";
     const hasLoop = !!(beat && (Array.isArray(beat.loopCredit)
       ? beat.loopCredit.some((name) => String(name || "").trim())
@@ -1847,7 +1847,7 @@
       const serial = makeLicenseSerial(beat);
       const payload = analyticsPayload(beat, pack, email, typedName(), serial, optin, strokes.length);
       postAnalytics(payload).then((res) => {
-        if (!res.ok && typeof console !== "undefined") console.warn("KYROIII analytics post failed:", res.error);
+        if (!res.ok && typeof console !== "undefined") console.warn("kyrolll analytics post failed:", res.error);
       });
       /* The drop opt-in itself is not a Formspree submission: it goes straight
          to the store's shared Supabase subscriber register. Best-effort, so a
@@ -2087,7 +2087,7 @@
   /* ------------------------------------------------------ drop subscribers
      Record the gate's opt-in in the store's subscriber register
      (`drop_subscribers` in Supabase, written by supabase-subscribers.js). The
-     beat gate is source "beat"; the KYROlll MANAGER gate records "app" from
+     beat gate is source "beat"; the kyrolll MANAGER gate records "app" from
      studio.js. Only an opted-in address is written and nothing is kept in the
      browser, so the register is the single source for drop mail.
 

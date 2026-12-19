@@ -1,6 +1,6 @@
 # Architecture
 
-KYROlll SOUL is split into a JUCE-free DSP core, a thin `AudioProcessor`
+kyrolll SOUL is split into a JUCE-free DSP core, a thin `AudioProcessor`
 adapter and a faceplate-only editor. Nothing in `src/core/` includes JUCE, so
 the sound can be tested and changed without building the plug-in at all.
 

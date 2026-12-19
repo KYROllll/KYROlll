@@ -1,4 +1,4 @@
-/* KYROIII — branded flower loading indicator.
+/* kyrolll — branded flower loading indicator.
  *
  * The store never shows a blank grey box while a beat's artwork is arriving:
  * the original flat brand mark, turning cleanly, stands in for the image until

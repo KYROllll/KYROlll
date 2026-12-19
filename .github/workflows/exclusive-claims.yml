@@ -48,7 +48,7 @@ jobs:
             echo "No claim changes."
             exit 0
           fi
-          git config user.name "KYROIII CLAIMS"
+          git config user.name "kyrolll CLAIMS"
           git config user.email "actions@users.noreply.github.com"
           git add data/exclusive-claims.json
           git commit -m "Sync exclusive claims"

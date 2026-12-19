@@ -163,7 +163,7 @@ void SoulAudioProcessorEditor::paint (juce::Graphics& graphics)
         header.removeFromLeft (float (emblem.getBounds().getWidth()) + 16.0f);
 
     auto wordmarkRow = header.removeFromTop (34.0f);
-    kyro::theme::drawTrackedText (graphics, "KYROlll", wordmarkRow,
+    kyro::theme::drawTrackedText (graphics, "kyrolll", wordmarkRow,
                                   -1.4f, juce::Justification::centredLeft,
                                   kyro::theme::wordmark (28.0f), kyro::theme::white);
 
@@ -228,7 +228,7 @@ void SoulAudioProcessorEditor::paint (juce::Graphics& graphics)
                                   kyro::theme::mono (6.0f), kyro::theme::dim);
 
     kyro::theme::drawTrackedText (graphics,
-                                  "MODEL SM-01   //   MATTE BLACK SERIES   //   KYROlll AUDIO",
+                                  "MODEL SM-01   //   MATTE BLACK SERIES   //   kyrolll AUDIO",
                                   serialBounds.toFloat(),
                                   1.3f, juce::Justification::centred,
                                   kyro::theme::mono (6.5f),

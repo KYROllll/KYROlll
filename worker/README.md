@@ -1,4 +1,4 @@
-# KYROlll media relay
+# kyrolll media relay
 
 GitHub release assets rewrite spaces and parentheses in their filenames to dots,
 and they send no CORS headers, so a static storefront cannot save a WAV or a
@@ -26,7 +26,7 @@ window.KYROlll_MEDIA_RELAY = "https://kyrolll-media-relay.<your-subdomain>.worke
 
 The store probes `?probe=1` on load. When the relay answers `204`, every WAV and
 stems hand-over is streamed through it and saved under the exact studio filename
-(`KYROlll - GREEN FLESH (138 BPM - B).wav`). If the probe fails, downloads keep
+(`kyrolll - GREEN FLESH (138 BPM - B).wav`). If the probe fails, downloads keep
 working through the direct GitHub link (saved as the asset's own name).
 
 ## Test without deploying
