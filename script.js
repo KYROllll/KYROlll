@@ -20,6 +20,7 @@ function paintSeo(beat, detail, params) {
 }
 
 const attr = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+const titleHTML = (value) => attr(value).replace(/\bkyrolll\b/gi, '<span class="brand-name">kyrolll</span>');
 
 // A navigation can happen while a gate is still mounted (a deep link, the back
 // button), and the scroll lock belongs to `downloads.js`: it is released by
@@ -267,7 +268,7 @@ function beatDetailInner(beat) {
       <div class="card__meta beat-detail__head">
         <div class="card__name">
           <h1 class="card__title-link beat-detail__title">
-              <span>${beat.title}</span>
+              <span>${titleHTML(beat.title)}</span>
           </h1>
         </div>
         ${meta}
@@ -461,12 +462,38 @@ function clearReleaseWatch() {
   releaseInterval = 0;
   releaseTimeout = 0;
 }
+/* A drop with `autoOpenOnRelease` opens its own action the instant it lands:
+   the detailed card is already on screen, so the download menu unfolds under
+   its trigger (the storefront home auto-opens the focused record instead). */
+function autoOpenReleasedBeat(beat) {
+  if (!beat || !beat.autoOpenOnRelease) return;
+  if (typeof window.dispatchEvent === "function" && typeof window.CustomEvent === "function") {
+    window.dispatchEvent(new window.CustomEvent("kyrolll:release-unlocked", {
+      detail: { beatId: beat.id, slug: beat.slug }
+    }));
+  }
+  const api = window.KYROlll_DOWNLOADS;
+  if (!api || typeof api.openMenu !== "function") return;
+  const card = grid.querySelector('.beat-detail');
+  if (!card) return;
+  const trigger = card.querySelector('[data-download-trigger][data-beat-id="' + String(beat.id).replace(/"/g, '\\"') + '"]');
+  if (trigger && !trigger.disabled) api.openMenu(trigger, beat.id);
+}
 function refreshReleaseWatch() {
   clearReleaseWatch();
   const h = window.KYROlll_HELPERS;
   if (!h || !h.isReleased) return;
   const pending = CATALOG.filter((beat) => !h.isReleased(beat));
   if (!pending.length) return;
+  const pendingIds = new Set(pending.map((beat) => beat.id));
+  let settled = false;
+  const settleDue = () => {
+    if (settled) return;
+    settled = true;
+    const autoBeats = pending.filter((beat) => h.isReleased(beat) && beat.autoOpenOnRelease);
+    rebuildCatalog();
+    autoBeats.forEach(autoOpenReleasedBeat);
+  };
   const tick = () => {
     let due = false;
     grid.querySelectorAll("[data-countdown]").forEach((el) => {
@@ -475,12 +502,14 @@ function refreshReleaseWatch() {
       if (h.isReleased(beat)) { due = true; return; }
       el.textContent = h.formatCountdown(h.msUntilRelease(beat));
     });
-    if (due) rebuildCatalog();
+    if (pending.some((beat) => pendingIds.has(beat.id) && h.isReleased(beat))) due = true;
+    if (due) settleDue();
   };
   tick();
+  if (settled) return;
   releaseInterval = setInterval(tick, 1000);
   const waits = pending.map((beat) => h.msUntilRelease(beat));
-  releaseTimeout = setTimeout(() => rebuildCatalog(), Math.max(0, Math.min.apply(null, waits)) + 50);
+  releaseTimeout = setTimeout(settleDue, Math.max(0, Math.min.apply(null, waits)) + 50);
 }
 
 function beatFromAnchor(anchor) {

@@ -390,6 +390,34 @@
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap-stems.zip", name: "kyrolll - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
+    },
+    // kyrolll MELTDOWN — MT-201. Locked until 25 December 2026 at 00:00 in the
+    // store's release timezone (Asia/Jerusalem by default). The wall-clock
+    // `releaseAt` carries no offset on purpose: `releaseTimezone` (or
+    // `?tz=`, or `window.KYROlll_RELEASE_TIMEZONE`) decides which midnight it
+    // means. When the live countdown hits zero the store opens its focused
+    // record automatically (`autoOpenOnRelease`).
+    {
+      id: "MT-201",
+      slug: "meltdown",
+      aliases: ["MT-201", "meltdown"],
+      title: "[FREE 100%] kyrolll MELTDOWN",
+      shortTitle: "MELTDOWN",
+      img: "assets/beat-cover.webp",
+      bpm: 150,
+      key: "Fm",
+      preview: "assets/previews/the-flow.mp3",
+      youtube: "https://www.youtube.com/@KYROlll00",
+      releaseAt: "2026-12-25T00:00:00",
+      releaseTimezone: "Asia/Jerusalem",
+      autoOpenOnRelease: true,
+      deliverables: {
+        exclusive: [
+          { file: "assets/previews/the-flow.mp3", name: "kyrolll - MELTDOWN (150 BPM - FM).mp3", label: "UNTAGGED MP3" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/meltdown.wav", name: "kyrolll - MELTDOWN (150 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
+          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/meltdown-stems.zip", name: "kyrolll - MELTDOWN (150 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
+        ]
+      }
     }
   ];
 
@@ -404,24 +432,115 @@
   // before this file loads, or append `?now=<iso|epoch>` to the URL. The override
   // is read once, as a fixed instant, and then advances with real time — so a
   // countdown genuinely counts down instead of freezing.
-  function parseWhen(value) {
+  const DEFAULT_RELEASE_TIMEZONE = "Asia/Jerusalem";
+  function queryParam(name) {
+    if (typeof location === "undefined" || !location.search) return "";
+    try {
+      if (typeof URLSearchParams !== "undefined") {
+        return new URLSearchParams(location.search).get(name) || "";
+      }
+    } catch (error) { /* fall through to the manual parse */ }
+    const match = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search);
+    if (!match) return "";
+    try { return decodeURIComponent(match[1].replace(/\+/g, " ")); } catch (error) { return match[1]; }
+  }
+  function releaseTimezoneFor(beat) {
+    let tz = queryParam("tz").trim();
+    if (!tz && typeof window !== "undefined") {
+      tz = String(window.KYROlll_RELEASE_TIMEZONE || window.KYROlll_TIMEZONE || "").trim();
+    }
+    if (!tz && beat && typeof beat.releaseTimezone === "string") tz = beat.releaseTimezone.trim();
+    return tz || DEFAULT_RELEASE_TIMEZONE;
+  }
+  function naiveIsoParts(text) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(text);
+    if (!match) return null;
+    return {
+      year: Number(match[1]), month: Number(match[2]), day: Number(match[3]),
+      hour: Number(match[4]), minute: Number(match[5]),
+      second: match[6] ? Number(match[6]) : 0,
+      ms: match[7] ? Number((match[7] + "00").slice(0, 3)) : 0
+    };
+  }
+  function zonedTimeToEpoch(parts, timeZone) {
+    const target = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, parts.ms);
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    });
+    const offsetAt = (utcMs) => {
+      const values = {};
+      formatter.formatToParts(new Date(utcMs)).forEach((part) => {
+        if (part.type !== "literal") values[part.type] = Number(part.value);
+      });
+      const asUtc = Date.UTC(values.year, values.month - 1, values.day, values.hour, values.minute, values.second);
+      return asUtc - utcMs;
+    };
+    let guess = target - offsetAt(target);
+    const corrected = target - offsetAt(guess);
+    if (corrected !== guess) guess = target - offsetAt(corrected);
+    return guess;
+  }
+  function parseWhen(value, timeZone) {
     if (value == null || value === "") return null;
     const text = String(value).trim();
     const asNumber = typeof value === "number" ? value : (/^-?\d+$/.test(text) ? Number(text) : NaN);
     if (Number.isFinite(asNumber)) return asNumber;
+    const parts = naiveIsoParts(text);
+    if (parts && timeZone) {
+      try {
+        const zoned = zonedTimeToEpoch(parts, timeZone);
+        if (Number.isFinite(zoned)) return zoned;
+      } catch (error) { /* fall back to the platform parser */ }
+    }
     const parsed = Date.parse(text);
     return Number.isFinite(parsed) ? parsed : null;
   }
   const CLOCK_OFFSET = (function () {
     let override = null;
-    if (typeof window !== "undefined") override = parseWhen(window.KYROlll_NOW);
-    if (override == null && typeof location !== "undefined" && location.search) {
-      try { override = parseWhen(new URLSearchParams(location.search).get("now")); } catch (error) { override = null; }
-    }
+    if (typeof window !== "undefined") override = parseWhen(window.KYROlll_NOW, releaseTimezoneFor(null));
+    if (override == null) override = parseWhen(queryParam("now"), releaseTimezoneFor(null));
     return override == null ? 0 : override - Date.now();
   })();
   function timeNow() { return Date.now() + CLOCK_OFFSET; }
-  function releaseAtMs(beat) { return parseWhen(beat && beat.releaseAt); }
+  /* Dev/preview-only unlock: `?previewunlock=<seconds>` (or `?meltdown=preview`
+     for an 8-second run) moves the chosen scheduled drop's release to a few
+     seconds from now in memory only. It never rewrites the catalog or the
+     production launch date. `?previewbeat=<id>` picks another beat; by default
+     it targets MELTDOWN. Leave it out and the real releaseAt is used. */
+  function previewUnlockSettings() {
+    if (typeof window === "undefined") return null;
+    const configured = window.KYROlll_PREVIEW_UNLOCK;
+    let seconds = null;
+    let beatKey = "";
+    if (typeof configured === "number") seconds = configured;
+    else if (configured && typeof configured === "object") {
+      if (configured.seconds != null) seconds = Number(configured.seconds);
+      if (configured.beat) beatKey = String(configured.beat);
+    }
+    const raw = queryParam("previewunlock");
+    if (raw !== "") seconds = Number(raw);
+    else if (queryParam("meltdown") === "preview" && seconds == null) seconds = 8;
+    const queryBeat = queryParam("previewbeat");
+    if (queryBeat) beatKey = queryBeat;
+    if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return null;
+    if (queryParam("meltdown") === "preview" && !beatKey) beatKey = "MT-201";
+    return { seconds: seconds, beat: beatKey || "MT-201" };
+  }
+  const PREVIEW_UNLOCK = previewUnlockSettings();
+  const PREVIEW_UNLOCK_AT = PREVIEW_UNLOCK ? timeNow() + PREVIEW_UNLOCK.seconds * 1000 : null;
+  function releaseAtMs(beat) {
+    const at = parseWhen(beat && beat.releaseAt, releaseTimezoneFor(beat));
+    if (at == null) return null;
+    if (PREVIEW_UNLOCK && PREVIEW_UNLOCK_AT != null) {
+      const keys = [beat.id, beat.slug].concat(Array.isArray(beat.aliases) ? beat.aliases : [])
+        .map((key) => String(key == null ? "" : key));
+      if (PREVIEW_UNLOCK.beat === "*" || keys.includes(PREVIEW_UNLOCK.beat)) {
+        return Math.min(at, PREVIEW_UNLOCK_AT);
+      }
+    }
+    return at;
+  }
   // True when the beat has no schedule or its instant has passed.
   function isReleased(beat, when) {
     const at = releaseAtMs(beat);

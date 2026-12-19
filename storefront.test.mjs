@@ -162,12 +162,12 @@ test('the home is a solid black compact grid with the category menu', async () =
       })(),
     };
   });
-  assert.equal(home.cards, 11, 'all eleven releases are in the grid');
-  assert.equal(home.count, '11', 'the release count is derived from the catalog');
+  assert.equal(home.cards, 12, 'all twelve releases are in the grid');
+  assert.equal(home.count, '12', 'the release count is derived from the catalog');
   assert.equal(home.columns, 4, 'the desktop grid is four compact columns');
   assert.equal(home.canvas, 0, 'the falling-petal canvas is gone');
   assert.equal(home.bg, 'rgb(0, 0, 0)', 'the page sits on solid pitch black');
-  assert.match(home.first, /^11 \| NO CAP \| 100 BPM \/ FM/, 'the newest release leads the grid and carries the highest archive number');
+  assert.match(home.first, /^12 \| kyrolll MELTDOWN \| 150 BPM \/ FM/, 'the newest release leads the grid and carries the highest archive number');
   assert.equal(home.main, 'none', 'the old catalog document is not below the archive');
   assert.equal(home.room, 0, 'the vinyl room is gone from the home route');
   assert.equal(home.overflow, 0, 'the home never scrolls sideways');

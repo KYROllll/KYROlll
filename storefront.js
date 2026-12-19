@@ -119,6 +119,8 @@
   const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[char]));
+  /* The wordmark stays lowercase inside an otherwise shouted title. */
+  const brandHTML = (value) => esc(value).replace(/\bkyrolll\b/gi, '<span class="brand-name">kyrolll</span>');
 
   /* The archive counts down: the newest release carries the highest number
      (e.g. 09), so the oldest record stays 01 as the collection grows. */
@@ -167,7 +169,7 @@
       </span>
       <span class="yx-card__row">
         <span class="yx-card__index">${String(newest.length - index).padStart(2, "0")}</span>
-        <span class="yx-card__name">${esc(name)}</span>
+        <span class="yx-card__name">${brandHTML(name)}</span>
         <span class="yx-card__specs">${esc(specsFor(beat))}</span>
       </span>
       <span class="yx-card__type">${esc(type)}</span>
@@ -272,7 +274,7 @@
     focusArt.alt = `${name} cover art`;
     trackFocusCover();
     focusIndex.textContent = numberFor(beat);
-    focusTitle.textContent = name;
+    focusTitle.innerHTML = brandHTML(name);
     focusType.textContent = type;
     focusSpecs.textContent = specsFor(beat);
     focus.classList.remove("is-art");
@@ -774,6 +776,7 @@
     if (!HELPERS.isReleased) return;
     const pending = newest.filter((beat) => !isReleased(beat));
     if (!pending.length) return;
+    const pendingIds = new Set(pending.map((beat) => beat.id));
     const tick = () => {
       /* `renderGrid()` re-arms this watch, which calls `tick()` again; while a
          drop is being handed over the old countdown nodes and the focused
@@ -800,10 +803,17 @@
           state.releaseTimeout = window.setTimeout(tick, 800);
           return;
         }
+        const newlyReleased = pending.filter((beat) => pendingIds.has(beat.id) && isReleased(beat));
+        newlyReleased.forEach((beat) => pendingIds.delete(beat.id));
+        const autoBeat = newlyReleased.find((beat) => beat.autoOpenOnRelease);
         state.releaseBusy = true;
         try {
           renderGrid();
           if (state.beat) renderFocus(state.beat, true);
+          if (autoBeat && state.view === "beats" && !state.art
+              && !document.documentElement.classList.contains("gate-open")) {
+            openItem(autoBeat.id, true);
+          }
         } finally {
           state.releaseBusy = false;
         }
