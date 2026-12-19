@@ -111,6 +111,14 @@
     });
   }
 
+  function releases() {
+    set({
+      title: `PLUGIN DROP — kyrolll MELTDOWN (MT-201) | ${SITE}`,
+      description: `PLUGIN DROP ON ${SITE}: kyrolll MELTDOWN (MT-201) — A THERMAL CIRCUIT MELTER FOR AU AND VST3. LOCKED UNTIL 25 DECEMBER 2026; REAL RELEASE FILES OPEN WITH THE COUNTDOWN.`,
+      canonical: "/?view=releases",
+    });
+  }
+
   function artworkView() {
     set({
       title: `ARTWORK — ORIGINAL HAND-DRAWN COVERS | ${SITE}`,
@@ -143,6 +151,7 @@
     home,
     beat: beatPage,
     tools,
+    releases,
     artwork,
     artworkView,
     notFound,

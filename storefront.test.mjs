@@ -162,12 +162,12 @@ test('the home is a solid black compact grid with the category menu', async () =
       })(),
     };
   });
-  assert.equal(home.cards, 12, 'all twelve releases are in the grid');
-  assert.equal(home.count, '12', 'the release count is derived from the catalog');
+  assert.equal(home.cards, 11, 'all eleven beat releases are in the grid');
+  assert.equal(home.count, '11', 'the release count is derived from the beat catalog');
   assert.equal(home.columns, 4, 'the desktop grid is four compact columns');
   assert.equal(home.canvas, 0, 'the falling-petal canvas is gone');
   assert.equal(home.bg, 'rgb(0, 0, 0)', 'the page sits on solid pitch black');
-  assert.match(home.first, /^12 \| kyrolll MELTDOWN \| 150 BPM \/ FM/, 'the newest release leads the grid and carries the highest archive number');
+  assert.match(home.first, /^11 \| NO CAP \| 100 BPM \/ FM/, 'MELTDOWN is not a beat card; NO CAP leads the beat grid');
   assert.equal(home.main, 'none', 'the old catalog document is not below the archive');
   assert.equal(home.room, 0, 'the vinyl room is gone from the home route');
   assert.equal(home.overflow, 0, 'the home never scrolls sideways');
@@ -185,8 +185,9 @@ test('the home is a solid black compact grid with the category menu', async () =
   assert.equal(home.active, 'FREE BEATS', 'FREE BEATS is the active category');
   assert.deepEqual(home.nav, [
     { text: 'FREE BEATS', disabled: false },
+    { text: 'PLUGIN DROP', disabled: false },
     { text: 'TOOLS', disabled: false },
-  ], 'FREE BEATS and TOOLS are the top-level categories');
+  ], 'FREE BEATS, PLUGIN DROP and TOOLS are the top-level categories');
 
   // With no registered artwork the collection is absent, not an empty shell.
   const locked = await page.evaluate(() => ({
@@ -255,9 +256,9 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     title: document.querySelector('#yx-tools-title').textContent,
     homeDisplay: getComputedStyle(document.querySelector('#catalog')).display,
     toolsDisplay: getComputedStyle(document.querySelector('#yx-tools')).display,
-    cards: document.querySelectorAll('.studio-card').length,
-    plugin: Boolean(document.querySelector('.studio-card--plugin')),
-    managerCard: Boolean(document.querySelector('.studio-card--manager')),
+    cards: document.querySelectorAll('#yx-tools .studio-card').length,
+    plugin: Boolean(document.querySelector('#yx-tools .studio-card--plugin')),
+    managerCard: Boolean(document.querySelector('#yx-tools .studio-card--manager')),
     room: Boolean(document.querySelector('.studio-room')),
     roomDownloads: document.querySelectorAll('[data-studio-download]').length,
     hub: Boolean(document.querySelector('.studio-hub')),
@@ -267,10 +268,10 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     buildsPosition: getComputedStyle(document.querySelector('#studio-builds')).position,
     buildsCord: Boolean(document.querySelector('#studio-builds .studio-builds__cord')),
     buildsHang: Boolean(document.querySelector('#studio-builds .studio-builds__hang')),
-    pluginWidth: document.querySelector('.studio-card--plugin').getBoundingClientRect().width,
+    pluginWidth: document.querySelector('#yx-tools .studio-card--plugin').getBoundingClientRect().width,
     buildsTitle: document.querySelector('#studio-builds-title')?.textContent,
-    pluginArt: document.querySelector('.studio-card--plugin .studio-card__plugin-img')?.getAttribute('src'),
-    mediaMark: document.querySelector('.studio-card--plugin .studio-media-load img')?.getAttribute('src'),
+    pluginArt: document.querySelector('#yx-tools .studio-card--plugin .studio-card__plugin-img')?.getAttribute('src'),
+    mediaMark: document.querySelector('#yx-tools .studio-card--plugin .studio-media-load img')?.getAttribute('src'),
     buildsHidden: document.querySelector('#studio-builds')?.hidden,
     buildsToggle: document.querySelector('[data-studio-builds-toggle]')?.getAttribute('aria-expanded'),
     versions: [...document.querySelectorAll('[data-studio-version]')].map((node) => node.textContent),
@@ -289,7 +290,7 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
     brandText: document.querySelector('.site-brand').textContent.trim(),
     brandNoteTransform: getComputedStyle(document.querySelector('.brand-name')).textTransform,
     brandNote: document.querySelector('.studio-card__title .brand-name').textContent,
-    pluginAlt: document.querySelector('.studio-card--plugin .studio-card__plugin-img').getAttribute('alt'),
+    pluginAlt: document.querySelector('#yx-tools .studio-card--plugin .studio-card__plugin-img').getAttribute('alt'),
     command: document.querySelector('[data-studio-command]').textContent,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     perspective: getComputedStyle(document.querySelector('.studio-card')).perspective,
@@ -349,12 +350,12 @@ test('the TOOLS category shows the plug-in and MANAGER with live downloads and t
   assert.equal(tools.entrance, 'studioRise', 'the cards animate in');
 
   // The pointer tilts the card in depth without moving its layout box.
-  const card = page.locator('.studio-card--plugin');
+  const card = page.locator('#yx-tools .studio-card--plugin');
   const box = await card.boundingBox();
   await page.mouse.move(box.x + box.width * .82, box.y + box.height * .18);
   await page.waitForTimeout(160);
   const tilt = await page.evaluate(() => {
-    const node = document.querySelector('.studio-card--plugin');
+    const node = document.querySelector('#yx-tools .studio-card--plugin');
     return {
       rx: node.style.getPropertyValue('--rx'),
       ry: node.style.getPropertyValue('--ry'),
@@ -1038,6 +1039,127 @@ test('the tools catalog adopts a newer GitHub release without a site edit', asyn
   const target = await page.evaluate(() => document.querySelector('.studio-dl-frame')?.getAttribute('src'));
   assert.match(target, /releases\/download\/v1\.0\.19\/KYROlll-MANAGER-Setup-1\.0\.19\.exe$/,
     'the download button targets the newer release asset');
+
+  for (const failure of errors) assert.fail(`page error: ${failure}`);
+  await context.close();
+});
+
+test('kyrolll MELTDOWN is a plugin drop, locked until the countdown lands', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await stubStudioNetwork(page);
+
+  const releaseAt = Date.parse('2026-12-25T00:00:00+02:00');
+  const before = new Date(releaseAt - 60000).toISOString();
+  await page.goto(`${base}/?view=releases&now=${encodeURIComponent(before)}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#yx-releases:not([hidden])');
+  await page.waitForTimeout(200);
+
+  const locked = await page.evaluate(() => {
+    const section = document.querySelector('#yx-releases');
+    const card = section.querySelector('[data-meltdown-card]');
+    const art = section.querySelector('[data-meltdown-art]');
+    const lock = section.querySelector('[data-meltdown-lock]');
+    const toggle = section.querySelector('[data-meltdown-builds-toggle]');
+    const plaque = document.querySelector('#meltdown-builds');
+    return {
+      url: location.search,
+      active: document.querySelector('.site-nav__link.is-active').textContent.trim(),
+      title: document.querySelector('#yx-releases-title').textContent,
+      beatInGrid: document.querySelectorAll('#yx-grid [data-yx-beat="MT-201"], #yx-grid [data-yx-beat="meltdown"]').length,
+      beatText: /MELTDOWN/i.test(document.querySelector('#yx-grid').innerText),
+      lockedClass: card.classList.contains('is-locked'),
+      lockedState: section.querySelector('[data-meltdown-status]').textContent,
+      countdown: section.querySelector('[data-meltdown-countdown]').textContent,
+      artSrc: art.getAttribute('src'),
+      artHidden: art.hidden,
+      lockHidden: lock.hidden,
+      toggleDisabled: toggle.disabled,
+      rows: section.querySelectorAll('[data-meltdown-download]').length,
+      links: section.querySelectorAll('a[href]').length,
+      audio: section.querySelectorAll('audio, .beat-preview, .yx-player').length,
+      plaqueHidden: plaque.hidden,
+    };
+  });
+  assert.match(locked.url, /view=releases/, 'the plugin drop is its own view');
+  assert.equal(locked.active, 'PLUGIN DROP', 'the plugin drop is the active category');
+  assert.equal(locked.title, 'PLUGIN DROP');
+  assert.equal(locked.beatInGrid, 0, 'MELTDOWN is not a FREE BEATS card');
+  assert.equal(locked.beatText, false, 'the beat archive never lists MELTDOWN');
+  assert.equal(locked.lockedClass, true, 'the card starts locked before the countdown lands');
+  assert.equal(locked.lockedState, 'LOCKED');
+  assert.match(locked.countdown, /^\d\d:\d\d:\d\d:\d\d$/, 'the locked card carries a D:H:M:S countdown');
+  assert.equal(locked.artSrc, null, 'no real plugin artwork is loaded before unlock');
+  assert.equal(locked.artHidden, true, 'the artwork image stays hidden before unlock');
+  assert.equal(locked.lockHidden, false, 'the LOCKED overlay is visible');
+  assert.equal(locked.toggleDisabled, true, 'the download CTA is disabled before unlock');
+  assert.equal(locked.rows, 0, 'no download rows exist before unlock');
+  assert.equal(locked.links, 0, 'the locked view exposes no link');
+  assert.equal(locked.audio, 0, 'the plugin drop has no beat player');
+  assert.equal(locked.plaqueHidden, true, 'the build plaque stays closed while locked');
+
+  // Stand a few real seconds before the release: the page stays open, ticks to
+  // zero and unlocks itself with the real artwork and release actions.
+  const soon = new Date(releaseAt - 3500).toISOString();
+  await page.goto(`${base}/?view=releases&now=${encodeURIComponent(soon)}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#yx-releases:not([hidden])');
+  await page.waitForFunction(() => !document.querySelector('[data-meltdown-card]').classList.contains('is-locked'), null, { timeout: 9000 });
+  await page.waitForFunction(() => {
+    const art = document.querySelector('[data-meltdown-art]');
+    return art && art.getAttribute('src') && art.complete && art.naturalWidth > 0;
+  }, null, { timeout: 9000 });
+
+  const unlocked = await page.evaluate(() => {
+    const section = document.querySelector('#yx-releases');
+    const art = section.querySelector('[data-meltdown-art]');
+    const toggle = section.querySelector('[data-meltdown-builds-toggle]');
+    const plaque = document.querySelector('#meltdown-builds');
+    return {
+      lockedClass: section.querySelector('[data-meltdown-card]').classList.contains('is-locked'),
+      artSrc: art.getAttribute('src'),
+      artHidden: art.hidden,
+      artWidth: art.naturalWidth,
+      artAlt: art.getAttribute('alt'),
+      lockHidden: section.querySelector('[data-meltdown-lock]').hidden,
+      toggleDisabled: toggle.disabled,
+      cta: toggle.textContent.replace(/\s+/g, ' ').trim(),
+      rows: [...section.querySelectorAll('[data-meltdown-download]')].map((row) => ({
+        key: row.getAttribute('data-meltdown-download'),
+        tag: row.tagName,
+        href: row.getAttribute('href'),
+        file: row.getAttribute('data-meltdown-file'),
+      })),
+      plaqueHidden: plaque.hidden,
+    };
+  });
+  assert.equal(unlocked.lockedClass, false, 'the countdown unlocks the card automatically');
+  assert.match(unlocked.artSrc, /assets\/studio\/kyrolll-meltdown-plugin\.jpg/, 'the real MELTDOWN plugin image is revealed');
+  assert.equal(unlocked.artHidden, false);
+  assert.ok(unlocked.artWidth > 0, 'the real plugin image loaded');
+  assert.match(unlocked.artAlt, /^kyrolll MELTDOWN/);
+  assert.equal(unlocked.lockHidden, true, 'the LOCKED overlay departs');
+  assert.equal(unlocked.toggleDisabled, false, 'the download CTA becomes live');
+  assert.match(unlocked.cta, /GET kyrolll MELTDOWN/i, 'the CTA names the real release');
+  assert.deepEqual(unlocked.rows.map((row) => row.key), ['meltdown-mac-au', 'meltdown-mac-vst3'], 'the two real macOS builds are wired');
+  assert.deepEqual(unlocked.rows.map((row) => row.tag), ['BUTTON', 'BUTTON'], 'release rows are buttons, not outbound links');
+  assert.ok(unlocked.rows.every((row) => !row.href), 'no row emits an href');
+  assert.match(unlocked.rows[0].file, /kyrolll-MELTDOWN-1\.0\.0-macOS-AU\.zip$/);
+  assert.match(unlocked.rows[1].file, /kyrolll-MELTDOWN-1\.0\.0-macOS-VST3\.zip$/);
+  assert.equal(unlocked.plaqueHidden, false, 'the release plaque opens when the drop unlocks');
+
+  // A release row opens the same app gate as MANAGER, with the plugin context.
+  await page.locator('[data-meltdown-download="meltdown-mac-au"]').click();
+  await page.waitForSelector('.app-gate');
+  const gate = await page.evaluate(() => ({
+    kicker: document.querySelector('.app-gate .gate-panel__kicker')?.textContent,
+    title: document.querySelector('#app-gate-title')?.textContent,
+    consent: document.querySelector('#app-gate-optin')?.checked,
+  }));
+  assert.equal(gate.kicker, 'kyrolll MELTDOWN');
+  assert.equal(gate.title, 'UNLOCK YOUR PLUGIN DOWNLOAD');
+  assert.equal(gate.consent, false, 'the gate starts with explicit consent unticked');
 
   for (const failure of errors) assert.fail(`page error: ${failure}`);
   await context.close();

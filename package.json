@@ -4,7 +4,8 @@
   "scripts": {
     "build:brand": "node build-brand-assets.mjs",
     "start": "node server.mjs",
-    "test": "node --test preview-player.test.mjs",
+    "test": "node scripts/verify-meltdown-release.mjs && node --test preview-player.test.mjs",
+    "verify:meltdown": "node scripts/verify-meltdown-release.mjs",
     "sync:claims": "node scripts/sync-exclusive-claims.mjs",
     "announce:drops": "node scripts/send-drop-announcement.mjs",
     "test:store": "node --test storefront.test.mjs",

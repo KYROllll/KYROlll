@@ -31,6 +31,7 @@
   const home = document.querySelector(".yx-home:not(.yx-art):not(.yx-tools)");
   const artView = document.getElementById("yx-artwork");
   const toolsView = document.getElementById("yx-tools");
+  const releasesView = document.getElementById("yx-releases");
   const artGrid = document.getElementById("yx-art-grid");
   const artCount = document.querySelector("[data-yx-art-count]");
   const focus = document.getElementById("yx-focus");
@@ -112,6 +113,7 @@
     if (state.beat) { SEO.beat(state.beat); return; }
     if (state.art) { SEO.artwork(state.art); return; }
     if (state.view === "tools") { SEO.tools(); return; }
+    if (state.view === "releases") { SEO.releases(); return; }
     if (state.view === "art") { SEO.artworkView(); return; }
     SEO.home();
   }
@@ -595,6 +597,7 @@
 
   const normalizeView = (kind) => {
     if (kind === "tools") return "tools";
+    if (kind === "releases" || kind === "release" || kind === "plugin-drop") return "releases";
     return (kind === "art" || kind === "artwork") ? "art" : "beats";
   };
 
@@ -605,6 +608,7 @@
     state.view = next;
     document.documentElement.classList.toggle("view-artwork", next === "art");
     document.documentElement.classList.toggle("view-tools", next === "tools");
+    document.documentElement.classList.toggle("view-releases", next === "releases");
     if (home) {
       home.hidden = next !== "beats";
       home.inert = next !== "beats";
@@ -616,6 +620,10 @@
     if (toolsView) {
       toolsView.hidden = next !== "tools";
       toolsView.inert = next !== "tools";
+    }
+    if (releasesView) {
+      releasesView.hidden = next !== "releases";
+      releasesView.inert = next !== "releases";
     }
     navLinks.forEach((link) => {
       const active = normalizeView(link.getAttribute("data-yx-view")) === next;
@@ -630,6 +638,10 @@
         url.searchParams.delete("focus");
       } else if (next === "tools") {
         url.searchParams.set("view", "tools");
+        url.searchParams.delete("artwork");
+        url.searchParams.delete("focus");
+      } else if (next === "releases") {
+        url.searchParams.set("view", "releases");
         url.searchParams.delete("artwork");
         url.searchParams.delete("focus");
       } else {
@@ -658,6 +670,11 @@
     if (query.get("view") === "tools") {
       if (state.beat) closeFocus(false, true);
       if (state.view !== "tools") setView("tools", false, false);
+      return;
+    }
+    if (query.get("view") === "releases") {
+      if (state.beat) closeFocus(false, true);
+      if (state.view !== "releases") setView("releases", false, false);
       return;
     }
     if (state.view !== "beats") setView("beats", false, false);
@@ -958,9 +975,10 @@
   renderArtGrid();
   const startInArt = params.get("view") === "artwork" || params.has("artwork");
   const startInTools = !startInArt && params.get("view") === "tools";
-  setView(startInArt ? "art" : startInTools ? "tools" : "beats", false, false);
+  const startInReleases = !startInArt && !startInTools && params.get("view") === "releases";
+  setView(startInArt ? "art" : startInTools ? "tools" : startInReleases ? "releases" : "beats", false, false);
   if (startInArt && params.get("artwork")) openArtwork(params.get("artwork"), false);
-  else if (!startInArt && !startInTools && params.get("focus")) openItem(params.get("focus"), false);
+  else if (!startInArt && !startInTools && !startInReleases && params.get("focus")) openItem(params.get("focus"), false);
 
   // Exposed for the smoke check and for the room's old callers, without making
   // any of this a public contract.

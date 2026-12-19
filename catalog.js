@@ -390,36 +390,63 @@
           { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/no-cap-stems.zip", name: "kyrolll - NO CAP (100 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
         ]
       }
-    },
-    // kyrolll MELTDOWN — MT-201. Locked until 25 December 2026 at 00:00 in the
-    // store's release timezone (Asia/Jerusalem by default). The wall-clock
-    // `releaseAt` carries no offset on purpose: `releaseTimezone` (or
-    // `?tz=`, or `window.KYROlll_RELEASE_TIMEZONE`) decides which midnight it
-    // means. When the live countdown hits zero the store opens its focused
-    // record automatically (`autoOpenOnRelease`).
-    {
-      id: "MT-201",
-      slug: "meltdown",
-      aliases: ["MT-201", "meltdown"],
-      title: "[FREE 100%] kyrolll MELTDOWN",
-      shortTitle: "MELTDOWN",
-      img: "assets/beat-cover.webp",
-      bpm: 150,
-      key: "Fm",
-      preview: "assets/previews/the-flow.mp3",
-      youtube: "https://www.youtube.com/@KYROlll00",
-      releaseAt: "2026-12-25T00:00:00",
-      releaseTimezone: "Asia/Jerusalem",
-      autoOpenOnRelease: true,
-      deliverables: {
-        exclusive: [
-          { file: "assets/previews/the-flow.mp3", name: "kyrolll - MELTDOWN (150 BPM - FM).mp3", label: "UNTAGGED MP3" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/meltdown.wav", name: "kyrolll - MELTDOWN (150 BPM - FM).wav", label: "HIGH-QUALITY WAV" },
-          { file: "https://github.com/KYROllll/KYROlll/releases/download/media-v1/meltdown-stems.zip", name: "kyrolll - MELTDOWN (150 BPM - FM) - TRACKED STEMS.zip", label: "TRACKED STEMS" }
-        ]
-      }
     }
   ];
+
+  // kyrolll MELTDOWN — MT-201 is a plug-in drop, not a beat. It lives in the
+  // dedicated PLUGIN DROP / RELEASES view, follows the same release/gate model
+  // as kyrolll MANAGER, and stays strictly locked until 2026-12-25T00:00:00 in
+  // the store's release timezone. The artwork and download files are never
+  // exposed before the clock lands.
+  window.KYROlll_PLUGIN_DROP = {
+    id: "MT-201",
+    slug: "meltdown",
+    name: "kyrolll MELTDOWN",
+    shortName: "MELTDOWN",
+    model: "MT-201",
+    version: "1.0.0",
+    releaseDate: "2026-12-25",
+    releaseAt: "2026-12-25T00:00:00",
+    releaseTimezone: "Asia/Jerusalem",
+    bundleId: "com.kyrolll.meltdown",
+    manufacturer: "kyrolll",
+    formats: ["AU", "VST3"],
+    platforms: ["MACOS UNIVERSAL", "WINDOWS X64"],
+    eyebrow: "THERMAL CIRCUIT MELTER.",
+    tagline: "FEED AUDIO INTO A HEAT-DRIVEN CIRCUIT AND WATCH CORE TEMP CLIMB: PITCH DROOPS UNDER SAG, TRANSIENTS MELT INTO A LIQUID SMEAR, THE CLOCK CORRODES AND A RESONANT CHAR STAGE COLOURS THE SOUND.",
+    image: "assets/studio/kyrolll-meltdown-plugin.jpg",
+    imageWidth: 1020,
+    imageHeight: 1254,
+    features: [
+      "4X OVERSAMPLED SAG, SMEAR, CORROSION AND CHAR — WARM, LIQUID AND CRITICAL MODES.",
+      "THERMAL CORE TEMP PORTHOLE, EMBER VENTS, OVERLOAD SURGE AND TRUE BYPASS.",
+      "PLUG-IN STATE SURVIVES SAVE AND RELOAD; 0% MIX IS BIT-EXACT DRY."
+    ],
+    downloads: [
+      {
+        key: "meltdown-mac-au",
+        platform: "macOS",
+        format: "AU",
+        osLabel: "MACOS",
+        archLabel: "APPLE SILICON + INTEL · AU",
+        fileLabel: "ZIP · 8 MB",
+        file: "kyrolll-MELTDOWN-1.0.0-macOS-AU.zip",
+        url: "assets/releases/meltdown/kyrolll-MELTDOWN-1.0.0-macOS-AU.zip",
+        size: 8021307
+      },
+      {
+        key: "meltdown-mac-vst3",
+        platform: "macOS",
+        format: "VST3",
+        osLabel: "MACOS",
+        archLabel: "APPLE SILICON + INTEL · VST3",
+        fileLabel: "ZIP · 8 MB",
+        file: "kyrolll-MELTDOWN-1.0.0-macOS-VST3.zip",
+        url: "assets/releases/meltdown/kyrolll-MELTDOWN-1.0.0-macOS-VST3.zip",
+        size: 8237390
+      }
+    ]
+  };
 
   // ---------------------------------------------------------- release clock
   // A beat may carry `releaseAt` (an ISO timestamp with its own offset). Until
@@ -503,43 +530,11 @@
     return override == null ? 0 : override - Date.now();
   })();
   function timeNow() { return Date.now() + CLOCK_OFFSET; }
-  /* Dev/preview-only unlock: `?previewunlock=<seconds>` (or `?meltdown=preview`
-     for an 8-second run) moves the chosen scheduled drop's release to a few
-     seconds from now in memory only. It never rewrites the catalog or the
-     production launch date. `?previewbeat=<id>` picks another beat; by default
-     it targets MELTDOWN. Leave it out and the real releaseAt is used. */
-  function previewUnlockSettings() {
-    if (typeof window === "undefined") return null;
-    const configured = window.KYROlll_PREVIEW_UNLOCK;
-    let seconds = null;
-    let beatKey = "";
-    if (typeof configured === "number") seconds = configured;
-    else if (configured && typeof configured === "object") {
-      if (configured.seconds != null) seconds = Number(configured.seconds);
-      if (configured.beat) beatKey = String(configured.beat);
-    }
-    const raw = queryParam("previewunlock");
-    if (raw !== "") seconds = Number(raw);
-    else if (queryParam("meltdown") === "preview" && seconds == null) seconds = 8;
-    const queryBeat = queryParam("previewbeat");
-    if (queryBeat) beatKey = queryBeat;
-    if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return null;
-    if (queryParam("meltdown") === "preview" && !beatKey) beatKey = "MT-201";
-    return { seconds: seconds, beat: beatKey || "MT-201" };
-  }
-  const PREVIEW_UNLOCK = previewUnlockSettings();
-  const PREVIEW_UNLOCK_AT = PREVIEW_UNLOCK ? timeNow() + PREVIEW_UNLOCK.seconds * 1000 : null;
+  /* The release instant is the only key to a scheduled drop. There is no
+     client-side preview-unlock bypass: a drop opens exactly when its clock
+     lands. `?now=` / `window.KYROlll_NOW` remains the deterministic test clock. */
   function releaseAtMs(beat) {
-    const at = parseWhen(beat && beat.releaseAt, releaseTimezoneFor(beat));
-    if (at == null) return null;
-    if (PREVIEW_UNLOCK && PREVIEW_UNLOCK_AT != null) {
-      const keys = [beat.id, beat.slug].concat(Array.isArray(beat.aliases) ? beat.aliases : [])
-        .map((key) => String(key == null ? "" : key));
-      if (PREVIEW_UNLOCK.beat === "*" || keys.includes(PREVIEW_UNLOCK.beat)) {
-        return Math.min(at, PREVIEW_UNLOCK_AT);
-      }
-    }
-    return at;
+    return parseWhen(beat && beat.releaseAt, releaseTimezoneFor(beat));
   }
   // True when the beat has no schedule or its instant has passed.
   function isReleased(beat, when) {
